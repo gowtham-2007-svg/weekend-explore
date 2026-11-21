@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "userId": "user_3FzSdACYAfjc7WSErhw4jdgY7BA",
+    "name": "Gowtham N",
+    "email": "yadhur689@gmail.com",
+    "imageUrl": "https://img.clerk.com/eyJ0eXBlIjoiZGVmYXVsdCIsImlpZCI6Imluc18zRnhOUWdrcFNQT09pOUZ6M3hVV2N3SjBVRmkiLCJyaWQiOiJ1c2VyXzNGelNkQUNZQWZqYzdXU0VyaHc0amRnWTdCQSIsImluaXRpYWxzIjoiR04ifQ",
+    "handle": "gowtham_n",
+    "role": "Founder & Lead Developer • Weekend Explore Official",
+    "region": "Karnataka, India",
+    "provider": "google",
+    "updatedAt": "2026-11-21T07:24:07.754Z",
+    "createdAt": "2026-11-21T07:18:02.923Z"
+  }
+]

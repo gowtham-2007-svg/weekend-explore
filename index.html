@@ -159,7 +159,8 @@
         <script>
             (function() {
                 try {
-                    if (localStorage.getItem('we_auth_session')) {
+                    var hasAuth = localStorage.getItem('we_has_authenticated_once') === 'true' || !!localStorage.getItem('we_auth_session') || !!localStorage.getItem('we_user_profile');
+                    if (hasAuth && sessionStorage.getItem('we_explicit_logout') !== 'true') {
                         document.getElementById('mandatory-auth-overlay').style.display = 'none';
                     } else {
                         document.documentElement.style.overflow = 'hidden';
@@ -504,9 +505,9 @@
 
     <!-- Core app scripts - execute in dependency order -->
     <script defer src="reviews.js?v=18"></script>
-    <script defer src="scripts.js?v=1055"></script>
+    <script defer src="scripts.js?v=1056"></script>
     <script defer src="shortcut.js?v=3"></script>
-    <script defer src="profile.js?v=1125"></script>
+    <script defer src="profile.js?v=1126"></script>
     <script defer src="ai-agent.js?v=36"></script>
     <script defer src="onboarding.js?v=16"></script>
 

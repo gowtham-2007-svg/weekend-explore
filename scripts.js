@@ -9824,9 +9824,21 @@ function initPlaceImageSliders() {
 
     const AUTH_STORAGE_KEY = 'we_auth_session';
     const AUTH_PROMPT_SHOWN_KEY = 'we_auth_prompt_shown';
+    const HAS_AUTH_KEY = 'we_has_authenticated_once';
 
     const authNavBtn = document.getElementById('nav-auth-btn');
     const userButtonDiv = (document.getElementById('nav-user-profile-anchor') || document.getElementById('user-button'));
+
+    function hasUserAuthenticatedBefore() {
+        try {
+            if (sessionStorage.getItem('we_explicit_logout') === 'true') return false;
+            return localStorage.getItem(HAS_AUTH_KEY) === 'true' ||
+                   !!localStorage.getItem(AUTH_STORAGE_KEY) ||
+                   !!localStorage.getItem('we_user_profile');
+        } catch (e) {
+            return false;
+        }
+    }
 
     // Robust extraction of user's genuine name from Google / Clerk authentication
     function getGoogleAuthUserName(user) {
@@ -9931,6 +9943,7 @@ function initPlaceImageSliders() {
                 lastVerified: Date.now()
             };
             localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(sessionData));
+            localStorage.setItem(HAS_AUTH_KEY, 'true');
             sessionStorage.removeItem('we_explicit_logout');
         } catch (e) {
             console.warn('[AUTH SESSION] Failed to persist session:', e);
@@ -9944,11 +9957,13 @@ function initPlaceImageSliders() {
         } catch (e) {}
     }
 
-    // Check if user is authenticated (active Clerk session or persisted session)
+    // Check if user is authenticated (active Clerk session, persisted session, or returning verified user)
     function isUserAuthenticated() {
+        if (sessionStorage.getItem('we_explicit_logout') === 'true') return false;
         if (window.Clerk && window.Clerk.user) return true;
-        const stored = getStoredSession();
-        return !!stored;
+        if (getStoredSession()) return true;
+        if (hasUserAuthenticatedBefore()) return true;
+        return false;
     }
 
     // Expose global auth helper so reviews, AI agent, and analytics can access user info seamlessly
@@ -9978,6 +9993,7 @@ function initPlaceImageSliders() {
         },
         signOut: async function () {
             clearStoredSession();
+            localStorage.removeItem(HAS_AUTH_KEY);
             sessionStorage.setItem('we_explicit_logout', 'true');
             if (window.Clerk) {
                 try {
@@ -9992,21 +10008,42 @@ function initPlaceImageSliders() {
     };
 
     // Immediate optimistic UI hydration from stored session:
-    // Enforces mandatory authentication gate before opening the homepage
+    // Returning users (2nd visit onwards) are never asked again; homepage opens immediately
     function applyOptimisticAuthState() {
         const stored = getStoredSession();
         const mandatoryOverlay = document.getElementById('mandatory-auth-overlay');
+        const hasAuthBefore = hasUserAuthenticatedBefore();
 
-        if (stored) {
-            // User was previously authenticated — unlock website & maintain authenticated state
+        if (stored || hasAuthBefore) {
+            // Returning user (2nd visit onwards or active session) — DO NOT ASK AGAIN
+            if (mandatoryOverlay) mandatoryOverlay.style.display = 'none';
+            document.body.style.overflow = '';
+            document.documentElement.style.overflow = '';
+
+            let profileName = (stored && stored.name) || '';
+            let profileImg = (stored && stored.imageUrl) || '';
+            if (!profileName) {
+                try {
+                    const rawProf = localStorage.getItem('we_user_profile');
+                    if (rawProf) {
+                        const parsed = JSON.parse(rawProf);
+                        if (parsed && parsed.name) {
+                            profileName = parsed.name;
+                            profileImg = parsed.imageUrl || '';
+                        }
+                    }
+                } catch (e) {}
+            }
+            if (!profileName) profileName = 'Explorer';
+
             if (authNavBtn) authNavBtn.style.display = 'none';
             if (userButtonDiv) {
                 userButtonDiv.style.display = 'flex';
-                const initial = (stored.name || 'E').charAt(0).toUpperCase();
+                const initial = profileName.charAt(0).toUpperCase();
                 userButtonDiv.innerHTML = `
-                    <div class="we-user-avatar-btn" id="we-unified-user-avatar" onclick="window.ExplorerProfile && window.ExplorerProfile.open(); event.stopPropagation();" title="${stored.name || 'Account'} - Open Explorer Profile" style="position:relative;width:38px;height:38px;border-radius:50%;background:#bd232f;border:2px solid #ffffff;padding:2px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;box-shadow:0 2px 10px rgba(189,35,47,0.35);transition:transform 0.2s cubic-bezier(0.16,1,0.3,1);">
+                    <div class="we-user-avatar-btn" id="we-unified-user-avatar" onclick="window.ExplorerProfile && window.ExplorerProfile.open(); event.stopPropagation();" title="${profileName} - Open Explorer Profile" style="position:relative;width:38px;height:38px;border-radius:50%;background:#bd232f;border:2px solid #ffffff;padding:2px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;box-shadow:0 2px 10px rgba(189,35,47,0.35);transition:transform 0.2s cubic-bezier(0.16,1,0.3,1);">
                         <div style="width:100%;height:100%;border-radius:50%;background:#bd232f;border:1.5px solid #ffffff;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.95rem;overflow:hidden;">
-                            ${stored.imageUrl ? `<img src="${stored.imageUrl}" style="width:100%;height:100%;object-fit:cover;" alt="${stored.name}">` : initial}
+                            ${profileImg ? `<img src="${profileImg}" style="width:100%;height:100%;object-fit:cover;" alt="${profileName}">` : initial}
                         </div>
                         <span style="position:absolute;bottom:-2px;right:-2px;width:15px;height:15px;border-radius:50%;background:#bd232f;color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #ffffff;">★</span>
                     </div>
@@ -10017,11 +10054,8 @@ function initPlaceImageSliders() {
                     if (window.ExplorerProfile) window.ExplorerProfile.open();
                 };
             }
-            if (mandatoryOverlay) mandatoryOverlay.style.display = 'none';
-            document.body.style.overflow = '';
-            document.documentElement.style.overflow = '';
         } else {
-            // Mandatory Auth Gate: site remains locked until authenticated
+            // First time visitor — site asks for authentication before opening homepage
             if (mandatoryOverlay) {
                 mandatoryOverlay.style.display = 'flex';
                 document.body.style.overflow = 'hidden';
@@ -10185,13 +10219,60 @@ function initPlaceImageSliders() {
                 }
             }
         } else {
-            // User is NOT signed in with Clerk
-            // If Clerk is fully loaded and confirms no user, clear session
-            if (window.Clerk && window.Clerk.loaded) {
-                clearStoredSession();
+            // Check if user has authenticated previously (2nd visit onwards)
+            if (hasUserAuthenticatedBefore()) {
+                // DO NOT ASK AGAIN on 2nd visit: Homepage is open & accessible!
+                if (mandatoryOverlay) mandatoryOverlay.style.display = 'none';
+                document.body.style.overflow = '';
+                document.documentElement.style.overflow = '';
+
+                const stored = getStoredSession();
+                let profileName = (stored && stored.name) || '';
+                let profileImg = (stored && stored.imageUrl) || '';
+                if (!profileName) {
+                    try {
+                        const rawProf = localStorage.getItem('we_user_profile');
+                        if (rawProf) {
+                            const parsed = JSON.parse(rawProf);
+                            if (parsed && parsed.name) {
+                                profileName = parsed.name;
+                                profileImg = parsed.imageUrl || '';
+                            }
+                        }
+                    } catch (e) {}
+                }
+                if (!profileName) profileName = 'Explorer';
+
+                if (authNavBtn) authNavBtn.style.display = 'none';
+                if (userButtonDiv) {
+                    userButtonDiv.style.display = 'flex';
+                    const initial = profileName.charAt(0).toUpperCase();
+                    userButtonDiv.innerHTML = `
+                        <div class="we-user-avatar-btn" id="we-unified-user-avatar" onclick="window.ExplorerProfile && window.ExplorerProfile.open(); event.stopPropagation();" title="${profileName} - Open Explorer Profile" style="position:relative;width:38px;height:38px;border-radius:50%;background:#bd232f;border:2px solid #ffffff;padding:2px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;box-shadow:0 2px 10px rgba(189,35,47,0.35);transition:transform 0.2s cubic-bezier(0.16,1,0.3,1);">
+                            <div style="width:100%;height:100%;border-radius:50%;background:#bd232f;border:1.5px solid #ffffff;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.95rem;overflow:hidden;">
+                                ${profileImg ? `<img src="${profileImg}" style="width:100%;height:100%;object-fit:cover;" alt="${profileName}">` : initial}
+                            </div>
+                            <span style="position:absolute;bottom:-2px;right:-2px;width:15px;height:15px;border-radius:50%;background:#bd232f;color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #ffffff;">★</span>
+                        </div>
+                    `;
+                    userButtonDiv.onclick = (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (window.ExplorerProfile) window.ExplorerProfile.open();
+                    };
+                }
+
+                if (window.ExplorerProfile && typeof window.ExplorerProfile.syncUI === 'function') {
+                    window.ExplorerProfile.syncUI();
+                }
+
+                window.dispatchEvent(new CustomEvent('we-auth-state-changed', {
+                    detail: { authenticated: true, user: stored }
+                }));
+                return;
             }
 
-            // Enforce Mandatory Auth Gate: site remains locked until authenticated
+            // User is a brand new first-time visitor with NO prior authentication:
             if (mandatoryOverlay) {
                 mandatoryOverlay.style.display = 'flex';
             }

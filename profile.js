@@ -588,6 +588,7 @@
           localStorage.removeItem('we_profile_' + myState.userId);
         }
         localStorage.removeItem('we_auth_session');
+        localStorage.removeItem('we_has_authenticated_once');
         sessionStorage.setItem('we_explicit_logout', 'true');
 
         const toast = document.createElement('div');
