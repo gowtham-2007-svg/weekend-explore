@@ -59,7 +59,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 
     <!-- ── Own Stylesheets (versioned = long-cache safe) ── -->
-    <link rel="stylesheet" href="styles.css?v=115">
+    <link rel="stylesheet" href="styles.css?v=117">
     <link rel="stylesheet" href="ai-agent.css?v=36">
     <link rel="stylesheet" href="onboarding.css?v=16">
     <link rel="stylesheet" href="reviews.css?v=16">
@@ -154,10 +154,34 @@
         </div>
     </div>
 
-    <!-- Mandatory Auth Overlay -->
-    <div id="mandatory-auth-overlay"
-        style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:99999;display:none;align-items:center;justify-content:center;">
-        <div id="sign-in-container"></div>
+    <!-- Mandatory Auth Overlay (Site is locked until authenticated) -->
+    <div id="mandatory-auth-overlay" class="mandatory-auth-backdrop" style="display: flex;">
+        <script>
+            (function() {
+                try {
+                    if (localStorage.getItem('we_auth_session')) {
+                        document.getElementById('mandatory-auth-overlay').style.display = 'none';
+                    } else {
+                        document.documentElement.style.overflow = 'hidden';
+                        if (document.body) document.body.style.overflow = 'hidden';
+                    }
+                } catch (e) {}
+            })();
+        </script>
+        <div class="mandatory-auth-wrapper">
+            <div class="mandatory-auth-header">
+                <div class="mandatory-auth-logo">
+                    <span class="brand-text-main" style="color: #ffffff;">Weekend</span><span class="brand-text-sub" style="color: #ff6b6b; font-weight: 800;">Explorer</span>
+                </div>
+                <p class="mandatory-auth-sub">Welcome! Please sign in to explore curated destinations, hidden gems, and AI travel guides across South India.</p>
+            </div>
+            <div id="sign-in-container">
+                <div class="clerk-mount-spinner" style="padding: 30px; text-align: center; color: rgba(255,255,255,0.85); font-size: 0.95rem; font-family: 'Outfit', sans-serif;">
+                    <div style="width: 28px; height: 28px; border: 3px solid rgba(255,255,255,0.25); border-top-color: #ff4d5a; border-radius: 50%; animation: weSpin 0.75s linear infinite; margin: 0 auto 12px;"></div>
+                    <span>Loading secure sign-in...</span>
+                </div>
+            </div>
+        </div>
     </div>
 
     <header class="main-header">
@@ -480,7 +504,7 @@
 
     <!-- Core app scripts - execute in dependency order -->
     <script defer src="reviews.js?v=18"></script>
-    <script defer src="scripts.js?v=1053"></script>
+    <script defer src="scripts.js?v=1055"></script>
     <script defer src="shortcut.js?v=3"></script>
     <script defer src="profile.js?v=1125"></script>
     <script defer src="ai-agent.js?v=36"></script>

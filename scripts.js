@@ -689,8 +689,8 @@ const mangaloreCategoryData = {
                 openHours: '11:30 AM – 3:30 PM, 7:00 PM – 10:00 PM',
                 busRoutes: `<strong>Bus Numbers:</strong> 1, 1A, 1B, 7, 14<br><strong>📍 Board At:</strong> State Bank Bus Stand or KSRTC Bus Stand<br><div class="bus-route-flow-container">🟢 State Bank Bus Stand<br>│<br>⚪ Hampankatta<br>│<br>⚪ Jyothi Circle<br>│<br>🔴 Machali Bus Stop<br>│<br>🚶 Walk 2 min<br>│<br>🍤 Machali Restaurant</div>`,
                 bestFoods: [
-                    { name: 'Anjal Fish Fry', img: 'https://images.indianexpress.com/2016/04/anjal-masala-fry_820_nikhil-pai.jpg', price: '₹290 (Approx)' },
-                    { name: 'Fish Thali', img: 'assets/places/girimanjas_fish_thali.jpg,h_766,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/798804_28241958932a44f682b26db6b35a8987~mv2.jpg', price: '₹190 (Approx)' },
+                    { name: 'Anjal Fish Fry', img: 'assets/places/girimanjas_tawa_fry.jpg', price: '₹290 (Approx)' },
+                    { name: 'Fish Thali', img: 'assets/places/girimanjas_fish_thali.jpg', price: '₹190 (Approx)' },
                     { name: 'Prawns Ghee Roast', img: 'assets/places/charminar_chicken_ghee_roast.jpg', price: '₹280 (Approx)' },
                     { name: 'Crab Masala Fry', img: 'https://www.seriouseats.com/thmb/3dFjzacZ0gSdlibO6UpuBwBeSaw=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/__opt__aboutcom__coeus__resources__content_migration__serious_eats__seriouseats.com__recipes__images__2014__03__25.03.201420Spicy-Indian-Crab-Masala-Fry-cd7dc3ba0d8b4f3489c13c4989ddeb4c.jpg', price: '₹350 (Approx)' }
                 ]
@@ -716,7 +716,7 @@ const mangaloreCategoryData = {
                 busRoutes: `<strong>Bus Numbers:</strong> 14, 14A, 21, 21A, 30<br><strong>📍 Board At:</strong> State Bank Bus Stand or KSRTC Bus Stand<br><div class="bus-route-flow-container">🟢 State Bank Bus Stand<br>│<br>⚪ Jyothi Circle<br>│<br>⚪ Balmatta<br>│<br>🔴 Balmatta Bus Stop<br>│<br>🚶 Walk 2 min<br>│<br>🍗 Shetty Lunch Home</div>`,
                 bestFoods: [
                     { name: 'Chicken Ghee Roast', img: 'assets/places/charminar_chicken_ghee_roast.jpg', price: '₹340 (Approx)' },
-                    { name: 'Kane (Lady Fish) Fry', img: 'https://images.indianexpress.com/2016/04/anjal-masala-fry_820_nikhil-pai.jpg', price: '₹280 (Approx)' },
+                    { name: 'Kane (Lady Fish) Fry', img: 'assets/places/girimanjas_tawa_fry.jpg', price: '₹280 (Approx)' },
                     { name: 'Neer Dosa with Curry', img: 'https://www.idfreshfood.com/wp-content/uploads/2020/12/gsrgergge.jpg', price: '₹120 (Approx)' },
                     { name: 'Silver Fish Rava Fry', img: 'https://i.pinimg.com/originals/9e/c8/24/9ec824618f757fb1dad66ccdc0640103.jpg', price: '₹220 (Approx)' }
                 ]
@@ -1046,7 +1046,7 @@ const mangaloreCategoryData = {
             },
             {
                 name: 'Fish Fry',
-                image: 'https://images.indianexpress.com/2016/04/anjal-masala-fry_820_nikhil-pai.jpg',
+                image: 'assets/places/girimanjas_tawa_fry.jpg',
                 description: 'Freshly caught Anjal (Seer fish) coated in a fiery, homemade red chili masala paste and shallow-fried to perfection.',
                 bestTime: 'Lunch Time',
                 bestChoice: 'Anjal Masala Rava Fry at Machali'
@@ -3422,7 +3422,7 @@ const bangaloreEastWestCategoryData = {
 const cityFoods = {
     'mangaluru': [
         { img: 'https://myfoodstory.com/wp-content/uploads/2015/11/chicken-kori-rotti-mangalorean-chicken-curry-recipe.1024x1024-1024x617.jpg', name: 'Chicken Kori Rotti' },
-        { img: 'https://images.indianexpress.com/2016/04/anjal-masala-fry_820_nikhil-pai.jpg', name: 'Fish Fry' },
+        { img: 'assets/places/girimanjas_tawa_fry.jpg', name: 'Fish Fry' },
         { img: 'https://www.lifeberrys.com/img/article/cuisine-6-1631691337-lb.jpg', name: 'Mangalore Bun' },
         { img: 'assets/places/charminar_chicken_ghee_roast.jpg', name: 'Ghee Roast' }
     ],
@@ -4712,7 +4712,7 @@ function renderDestination(id) {
                 
                 ${isPremiumCity ? `
                 <div class="category-card famous-food-header-card" data-cat-id="food" style="cursor: default;">
-                    <div style="position: absolute; top: 12px; left: 12px; color: #0b1a30; font-size: 0.75rem; font-weight: 800; z-index: 5; text-transform: uppercase; letter-spacing: 0.8px; text-shadow: 0 0 6px #ffffff, 0 0 3px #ffffff, 0 1px 2px rgba(0,0,0,0.2);">
+                    <div class="famous-food-badge">
                         Famous Food
                     </div>
                     <div class="category-img swiper food-swiper" style="will-change: transform; perspective: 1000px; width: 100%; height: 100%;">
@@ -9992,17 +9992,17 @@ function initPlaceImageSliders() {
     };
 
     // Immediate optimistic UI hydration from stored session:
-    // Prevents "Sign In" button flicker (FOUS) and avoids any accidental sign-in popups on page load/refresh
+    // Enforces mandatory authentication gate before opening the homepage
     function applyOptimisticAuthState() {
         const stored = getStoredSession();
         const mandatoryOverlay = document.getElementById('mandatory-auth-overlay');
 
         if (stored) {
-            // User was previously authenticated — maintain authenticated state across refreshes & navigation
+            // User was previously authenticated — unlock website & maintain authenticated state
             if (authNavBtn) authNavBtn.style.display = 'none';
             if (userButtonDiv) {
                 userButtonDiv.style.display = 'flex';
-                const initial = (stored.name || 'D').charAt(0).toUpperCase();
+                const initial = (stored.name || 'E').charAt(0).toUpperCase();
                 userButtonDiv.innerHTML = `
                     <div class="we-user-avatar-btn" id="we-unified-user-avatar" onclick="window.ExplorerProfile && window.ExplorerProfile.open(); event.stopPropagation();" title="${stored.name || 'Account'} - Open Explorer Profile" style="position:relative;width:38px;height:38px;border-radius:50%;background:#bd232f;border:2px solid #ffffff;padding:2px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;box-shadow:0 2px 10px rgba(189,35,47,0.35);transition:transform 0.2s cubic-bezier(0.16,1,0.3,1);">
                         <div style="width:100%;height:100%;border-radius:50%;background:#bd232f;border:1.5px solid #ffffff;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.95rem;overflow:hidden;">
@@ -10018,6 +10018,16 @@ function initPlaceImageSliders() {
                 };
             }
             if (mandatoryOverlay) mandatoryOverlay.style.display = 'none';
+            document.body.style.overflow = '';
+            document.documentElement.style.overflow = '';
+        } else {
+            // Mandatory Auth Gate: site remains locked until authenticated
+            if (mandatoryOverlay) {
+                mandatoryOverlay.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+                document.documentElement.style.overflow = 'hidden';
+            }
+            openSignInModal();
         }
     }
 
@@ -10181,8 +10191,14 @@ function initPlaceImageSliders() {
                 clearStoredSession();
             }
 
-            if (mandatoryOverlay) mandatoryOverlay.style.display = 'none';
-            document.body.style.overflow = 'auto';
+            // Enforce Mandatory Auth Gate: site remains locked until authenticated
+            if (mandatoryOverlay) {
+                mandatoryOverlay.style.display = 'flex';
+            }
+            document.body.style.overflow = 'hidden';
+            document.documentElement.style.overflow = 'hidden';
+            openSignInModal();
+
             if (authNavBtn) {
                 authNavBtn.style.display = 'flex';
                 authNavBtn.classList.remove('logged-in');
@@ -10205,20 +10221,44 @@ function initPlaceImageSliders() {
 
         const mandatoryOverlay = document.getElementById('mandatory-auth-overlay');
         const signInContainer = document.getElementById('sign-in-container');
-        if (mandatoryOverlay && signInContainer) {
-            if (mandatoryOverlay.style.display === 'flex') return;
+        if (mandatoryOverlay) {
             mandatoryOverlay.style.display = 'flex';
             document.body.style.overflow = 'hidden';
-            try {
-                window.Clerk.mountSignIn(signInContainer, {
-                    routing: 'virtual',
-                    afterSignInUrl: window.location.href,
-                    afterSignUpUrl: window.location.href
-                });
-            } catch (err) {
-                signInContainer.innerHTML = `<div style="background: white; padding: 2rem; border-radius: 12px; color: #d93025; font-weight: 600;">Error: ${err.message}</div>`;
+            document.documentElement.style.overflow = 'hidden';
+        }
+
+        if (signInContainer) {
+            if (window.Clerk && typeof window.Clerk.mountSignIn === 'function') {
+                try {
+                    signInContainer.innerHTML = '';
+                    window.Clerk.mountSignIn(signInContainer, {
+                        routing: 'virtual',
+                        afterSignInUrl: window.location.href,
+                        afterSignUpUrl: window.location.href
+                    });
+                } catch (err) {
+                    console.warn('[Clerk mountSignIn warning]', err);
+                }
+            } else {
+                const pollClerk = setInterval(() => {
+                    if (window.Clerk && typeof window.Clerk.mountSignIn === 'function') {
+                        clearInterval(pollClerk);
+                        if (!isUserAuthenticated()) {
+                            try {
+                                signInContainer.innerHTML = '';
+                                window.Clerk.mountSignIn(signInContainer, {
+                                    routing: 'virtual',
+                                    afterSignInUrl: window.location.href,
+                                    afterSignUpUrl: window.location.href
+                                });
+                            } catch (err) {
+                                console.warn('[Clerk mountSignIn warning]', err);
+                            }
+                        }
+                    }
+                }, 100);
             }
-        } else if (window.Clerk) {
+        } else if (window.Clerk && typeof window.Clerk.openSignIn === 'function') {
             window.Clerk.openSignIn({
                 afterSignInUrl: window.location.href,
                 afterSignUpUrl: window.location.href
@@ -10240,55 +10280,15 @@ function initPlaceImageSliders() {
         });
     }
 
-    // Controlled one-time trigger for first-visit onboarding only.
-    // NEVER repeatedly asks users to authenticate across page refreshes, navigation, or future visits.
+    // Controlled trigger: ensures visitors are prompted to authenticate before accessing homepage
     window.triggerSignInPopup = function () {
-        // If user is already authenticated (current session or persisted), do nothing
         if (isUserAuthenticated()) return;
-
-        // If user already saw/dismissed the prompt, or explicitly logged out, never ask again
-        if (localStorage.getItem(AUTH_PROMPT_SHOWN_KEY) === 'true' || sessionStorage.getItem('we_explicit_logout') === 'true') {
-            return;
-        }
-
-        // Mark as prompted so they are never nagged repeatedly
-        localStorage.setItem(AUTH_PROMPT_SHOWN_KEY, 'true');
-
-        setTimeout(() => {
-            if (isUserAuthenticated()) return;
-            if (window.Clerk) {
-                openSignInModal();
-            } else {
-                const checkClerkForPopup = setInterval(() => {
-                    if (window.Clerk) {
-                        clearInterval(checkClerkForPopup);
-                        if (!isUserAuthenticated()) {
-                            openSignInModal();
-                        }
-                    }
-                }, 100);
-            }
-        }, 1500);
+        openSignInModal();
     };
 
-    // Close sign in modal if clicking blurred background & record prompt dismissed
-    const mOverlay = document.getElementById('mandatory-auth-overlay');
-    if (mOverlay) {
-        mOverlay.addEventListener('click', (e) => {
-            if (e.target === mOverlay) {
-                mOverlay.style.display = 'none';
-                document.body.style.overflow = 'auto';
-                localStorage.setItem(AUTH_PROMPT_SHOWN_KEY, 'true');
-                const signInContainer = document.getElementById('sign-in-container');
-                if (window.Clerk && signInContainer) {
-                    try {
-                        window.Clerk.unmountSignIn(signInContainer);
-                    } catch (err) {}
-                }
-            }
-        });
-    }
 
+
+    
     // Multi-tab synchronization: keep session state consistent across all browser tabs
     window.addEventListener('storage', (e) => {
         if (e.key === AUTH_STORAGE_KEY) {
