@@ -21,6 +21,38 @@
 
   const MY_PROFILE_KEY = 'we_my_profile_v3';
 
+  // Purge legacy default "Explorer" from cached storage so user's authentic name displays
+  try {
+    const rawProfile = localStorage.getItem(MY_PROFILE_KEY);
+    if (rawProfile) {
+      const p = JSON.parse(rawProfile);
+      if (p && (!p.name || p.name.trim().toLowerCase() === 'explorer')) {
+        localStorage.removeItem(MY_PROFILE_KEY);
+      }
+    }
+    const rawSession = localStorage.getItem('we_auth_session');
+    if (rawSession) {
+      const s = JSON.parse(rawSession);
+      if (s && s.name && s.name.trim().toLowerCase() === 'explorer') {
+        delete s.name;
+        localStorage.setItem('we_auth_session', JSON.stringify(s));
+      }
+    }
+  } catch (e) {}
+
+  // Strict validator to prevent generic placeholder names like "Explorer"
+  function isValidName(n) {
+    if (!n || typeof n !== 'string') return false;
+    const clean = n.trim().toLowerCase();
+    return clean.length > 0 &&
+           clean !== 'explorer' &&
+           clean !== 'weekend explorer' &&
+           clean !== 'null' &&
+           clean !== 'undefined' &&
+           clean !== 'anonymous' &&
+           clean !== 'user';
+  }
+
   // Helper: Read session from localStorage if authenticated
   function getStoredSession() {
     try {
@@ -32,77 +64,78 @@
     return null;
   }
 
-  // Robust extraction of user's genuine name from Google / Clerk authentication
+  // Robust extraction of user's genuine name from Google / Clerk authentication & auth inputs
   function getGoogleAuthUserName(user) {
-    if (typeof window.getGoogleAuthUserName === 'function') {
-      const globalResolved = window.getGoogleAuthUserName(user);
-      if (globalResolved) return globalResolved;
+    // 0. Name explicitly entered during authentication on the auth page
+    const entered = (
+      (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('we_auth_entered_name')) ||
+      (typeof localStorage !== 'undefined' && localStorage.getItem('we_auth_entered_name')) ||
+      ''
+    ).trim();
+
+    if (!user) {
+      return isValidName(entered) ? entered : '';
     }
-    if (!user) return '';
 
-    // 1. External Accounts: Look specifically for Google OAuth account
+    // 1. External Accounts: Look specifically for Google OAuth account (supporting both camelCase & snake_case)
     if (Array.isArray(user.externalAccounts) && user.externalAccounts.length > 0) {
-      const googleAcc = user.externalAccounts.find(acc =>
-        acc && (
-          acc.provider === 'google' ||
-          acc.provider === 'oauth_google' ||
-          (acc.verification && acc.verification.strategy && String(acc.verification.strategy).toLowerCase().includes('google'))
-        )
-      ) || user.externalAccounts[0];
+      for (const acc of user.externalAccounts) {
+        if (!acc) continue;
+        const dName = (acc.displayName || acc.display_name || acc.fullName || acc.full_name || '').trim();
+        if (isValidName(dName) && !dName.includes('@')) return dName;
 
-      if (googleAcc) {
-        const gDisplayName = (googleAcc.displayName || googleAcc.fullName || '').trim();
-        if (gDisplayName && !gDisplayName.includes('@') && gDisplayName.toLowerCase() !== 'null' && gDisplayName.toLowerCase() !== 'undefined') {
-          return gDisplayName;
-        }
-        const gFirst = (googleAcc.firstName || '').trim();
-        const gLast = (googleAcc.lastName || '').trim();
-        const gCombined = `${gFirst} ${gLast}`.trim();
-        if (gCombined && gCombined.toLowerCase() !== 'null' && gCombined.toLowerCase() !== 'undefined') {
-          return gCombined;
-        }
-        if (googleAcc.username && !googleAcc.username.includes('@') && googleAcc.username.toLowerCase() !== 'null') {
-          return googleAcc.username.trim();
-        }
+        const fName = (acc.firstName || acc.first_name || '').trim();
+        const lName = (acc.lastName || acc.last_name || '').trim();
+        const combo = `${fName} ${lName}`.trim();
+        if (isValidName(combo)) return combo;
+        if (isValidName(fName)) return fName;
+
+        const uName = (acc.username || '').trim();
+        if (isValidName(uName) && !uName.includes('@')) return uName;
       }
     }
 
-    // 2. Direct Clerk fullName (First + Last)
-    if (user.fullName && user.fullName.trim() && user.fullName.trim().toLowerCase() !== 'null' && user.fullName.trim().toLowerCase() !== 'undefined') {
-      return user.fullName.trim();
-    }
+    // 2. Direct Clerk fullName / full_name / name
+    const directFull = (user.fullName || user.full_name || user.name || '').trim();
+    if (isValidName(directFull)) return directFull;
 
-    // 3. Combined firstName + lastName
-    const first = (user.firstName || '').trim();
-    const last = (user.lastName || '').trim();
-    const combined = `${first} ${last}`.trim();
-    if (combined && combined.toLowerCase() !== 'null' && combined.toLowerCase() !== 'undefined') {
-      return combined;
-    }
+    // 3. Combined firstName + lastName (supporting both camelCase and snake_case)
+    const directFirst = (user.firstName || user.first_name || '').trim();
+    const directLast = (user.lastName || user.last_name || '').trim();
+    const directCombo = `${directFirst} ${directLast}`.trim();
+    if (isValidName(directCombo)) return directCombo;
+    if (isValidName(directFirst)) return directFirst;
+    if (directLast && isValidName(directLast)) return directLast;
 
-    // 4. Single firstName
-    if (first && first.toLowerCase() !== 'null' && first.toLowerCase() !== 'undefined') {
-      return first;
-    }
+    // 4. Entered name during authentication
+    if (isValidName(entered)) return entered;
 
     // 5. Username
-    if (user.username && user.username.trim() && user.username.trim().toLowerCase() !== 'null' && user.username.trim().toLowerCase() !== 'undefined') {
-      return user.username.trim();
+    const directUser = (user.username || '').trim();
+    if (isValidName(directUser) && !directUser.includes('@')) return directUser;
+
+    // 6. Metadata fields
+    const meta = user.unsafeMetadata || user.unsafe_metadata || user.publicMetadata || user.public_metadata;
+    if (meta && typeof meta === 'object') {
+      const metaName = (meta.name || meta.fullName || meta.full_name || meta.firstName || meta.first_name || '').trim();
+      if (isValidName(metaName)) return metaName;
     }
 
-    // 6. Clean name from email address (e.g. gowtham.ramesh@gmail.com -> Gowtham Ramesh)
+    // 7. Clean name from email address (e.g. gowtham.n@gmail.com -> Gowtham N, sowjanyaganesh2004@gmail.com -> Sowjanya Ganesh)
     const email = (user.primaryEmailAddress && user.primaryEmailAddress.emailAddress)
-      || (user.emailAddresses && user.emailAddresses[0] ? user.emailAddresses[0].emailAddress : '');
+      || (user.emailAddresses && user.emailAddresses[0] ? user.emailAddresses[0].emailAddress : '')
+      || (typeof user.email === 'string' ? user.email : '');
     if (email && email.includes('@')) {
       const prefix = email.split('@')[0].replace(/[._+0-9]/g, ' ').trim();
       if (prefix) {
-        const formatted = prefix.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
-        if (formatted) return formatted;
+        const formatted = prefix.split(/\s+/).filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+        if (isValidName(formatted)) return formatted;
       }
     }
 
     return '';
   }
+  window.getGoogleAuthUserName = getGoogleAuthUserName;
 
   // Database Sync Helper: Persists profile data to backend database (MongoDB Atlas, Supabase, Local DB)
   async function syncUserProfileToDatabase(profile) {
@@ -154,38 +187,48 @@
       } catch (e) {}
     }
 
-    // Extract actual name & photo from authenticated Google / Clerk account
+    // Extract actual name & photo from authenticated Google / Clerk account or entered auth name
     const googleName = clerkUser ? getGoogleAuthUserName(clerkUser) : ((session && session.name) || '');
     const googleAvatar = (clerkUser && clerkUser.imageUrl) || (session && session.imageUrl) || '';
     const email = (clerkUser && clerkUser.primaryEmailAddress ? clerkUser.primaryEmailAddress.emailAddress : '') || (session && session.email) || '';
 
     let name = '';
-    if (stored && stored.name && stored.isCustomName) {
-      // Explicit user manual rename
+    // Priority: Custom user rename -> Authenticated Google/Clerk name -> Valid Session name -> Stored profile name -> Auth entered name
+    if (stored && stored.name && stored.isCustomName && isValidName(stored.name)) {
       name = stored.name;
-    } else if (googleName && googleName !== 'Explorer') {
-      // Real Google authenticated name
+    } else if (googleName && isValidName(googleName)) {
       name = googleName;
-    } else if (stored && stored.name && stored.name !== 'Gautam N' && stored.name !== 'Divya Shettar') {
+    } else if (session && session.name && isValidName(session.name)) {
+      name = session.name;
+    } else if (stored && stored.name && isValidName(stored.name)) {
       name = stored.name;
     } else {
-      name = googleName || (stored && stored.name) || 'Explorer';
+      const entered = (
+        (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('we_auth_entered_name')) ||
+        (typeof localStorage !== 'undefined' && localStorage.getItem('we_auth_entered_name')) ||
+        ''
+      ).trim();
+      if (isValidName(entered)) {
+        name = entered;
+      }
     }
 
-    const handle = name ? name.toLowerCase().replace(/[^a-z0-9_]/g, '_') : 'explorer';
+    const handle = name ? name.toLowerCase().replace(/[^a-z0-9_]/g, '_') : '';
 
     let avatar = '';
     if (googleAvatar) {
       avatar = `<img src="${googleAvatar}" class="exp-avatar-img" alt="${escapeHtml(name)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-    } else if (stored && stored.avatar) {
+    } else if (stored && stored.avatar && !stored.avatar.includes('>E<') && name) {
       avatar = stored.avatar;
-    } else {
+    } else if (name) {
       avatar = getAvatarForUser(name);
+    } else {
+      avatar = `<div style="width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg, #bd232f 0%, #e11d48 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:3.2rem;font-weight:800;font-family:'Outfit',sans-serif;">★</div>`;
     }
 
     const role = (stored && stored.role && !stored.role.includes('Founder & Lead Developer'))
       ? stored.role
-      : getRoleForUser(name);
+      : (name ? getRoleForUser(name) : 'Verified Traveler & Reviewer');
 
     const profile = {
       userId: userId,
@@ -201,13 +244,50 @@
       isCustomName: !!(stored && stored.isCustomName)
     };
 
-    // Auto-save and sync to DB if authenticated
-    if (userId && name && name !== 'Explorer') {
+    // Auto-save and sync to DB if authenticated with genuine name
+    if (userId && name && isValidName(name)) {
       saveMyProfileState(profile);
       syncUserProfileToDatabase(profile);
     }
 
+    // If userId or email is available but name is not yet resolved, query backend database
+    if ((userId || email) && !name) {
+      fetchUserProfileFromDB(userId, email);
+    }
+
     return profile;
+  }
+
+  // Asynchronously fetch persistent profile record from server database
+  async function fetchUserProfileFromDB(userId, email) {
+    try {
+      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:';
+      const backendHost = isLocal ? 'http://localhost:3000' : '';
+      const params = new URLSearchParams();
+      if (userId) params.set('userId', userId);
+      if (email) params.set('email', email);
+      const res = await fetch(`${backendHost}/api/user/profile?${params.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.profile && isValidName(data.profile.name)) {
+          const fetchedName = data.profile.name;
+          myState.name = fetchedName;
+          myState.handle = fetchedName.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+          if (data.profile.imageUrl) {
+            myState.imageUrl = data.profile.imageUrl;
+            myState.avatar = `<img src="${data.profile.imageUrl}" class="exp-avatar-img" alt="${escapeHtml(fetchedName)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+          } else {
+            myState.avatar = getAvatarForUser(fetchedName);
+          }
+          saveMyProfileState(myState);
+          const overlay = document.getElementById('exp-profile-overlay');
+          if (overlay && overlay.classList.contains('open') && currentViewingProfile && currentViewingProfile.isSelf) {
+            currentViewingProfile = myState;
+            renderProfileModal(currentViewingProfile);
+          }
+        }
+      }
+    } catch (e) {}
   }
 
   function saveMyProfileState(s) {
@@ -259,7 +339,7 @@
       hash |= 0;
     }
     const palette = palettes[Math.abs(hash) % palettes.length];
-    const initial = (name || 'E').trim().charAt(0).toUpperCase();
+    const initial = (name && isValidName(name)) ? name.trim().charAt(0).toUpperCase() : '★';
 
     return `<div style="width:100%;height:100%;border-radius:50%;background:${palette.bg};color:${palette.text};display:flex;align-items:center;justify-content:center;font-size:3.2rem;font-weight:800;font-family:'Outfit',sans-serif;box-shadow:inset 0 2px 4px rgba(255,255,255,0.3);">${initial}</div>`;
   }
@@ -412,6 +492,9 @@
   // Exposed Global ExplorerProfile API
   window.ExplorerProfile = {
     open: function () {
+      if (window.Clerk && window.Clerk.user) {
+        this.syncWithClerkUser(window.Clerk.user);
+      }
       myState = getMyProfileState();
       myState.isSelf = true;
       currentViewingProfile = myState;
@@ -461,7 +544,7 @@
     syncWithClerkUser: function (user) {
       if (!user) return;
       const googleName = getGoogleAuthUserName(user);
-      if (!googleName) return;
+      if (!googleName || !isValidName(googleName)) return;
 
       const userId = user.id;
       const email = (user.primaryEmailAddress && user.primaryEmailAddress.emailAddress) ||
@@ -623,11 +706,12 @@
 
   // Watch for Clerk loading and user availability
   function watchClerkForProfile() {
-    if (window.Clerk) {
+    if (window.Clerk && window.Clerk.loaded) {
       if (window.Clerk.user) {
         window.ExplorerProfile.syncWithClerkUser(window.Clerk.user);
       }
-      if (typeof window.Clerk.addListener === 'function') {
+      if (typeof window.Clerk.addListener === 'function' && !window._clerkProfileListenerAttached) {
+        window._clerkProfileListenerAttached = true;
         window.Clerk.addListener(({ user }) => {
           if (user) {
             window.ExplorerProfile.syncWithClerkUser(user);
@@ -635,7 +719,7 @@
         });
       }
     } else {
-      setTimeout(watchClerkForProfile, 250);
+      setTimeout(watchClerkForProfile, 150);
     }
   }
   watchClerkForProfile();

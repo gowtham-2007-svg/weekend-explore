@@ -9840,68 +9840,110 @@ function initPlaceImageSliders() {
         }
     }
 
+    // Strict validator to prevent generic placeholder names like "Explorer"
+    function isValidName(n) {
+        if (!n || typeof n !== 'string') return false;
+        const clean = n.trim().toLowerCase();
+        return clean.length > 0 &&
+               clean !== 'explorer' &&
+               clean !== 'weekend explorer' &&
+               clean !== 'null' &&
+               clean !== 'undefined' &&
+               clean !== 'anonymous' &&
+               clean !== 'user';
+    }
+    window.isValidName = isValidName;
+
+    // Dynamic name capture on authentication page (captures any name or identifier entered in sign-in / sign-up)
+    document.addEventListener('input', function(e) {
+        const target = e.target;
+        if (!target) return;
+        const overlay = document.getElementById('mandatory-auth-overlay');
+        if (overlay && (overlay.contains(target) || target.closest('#sign-in-container') || target.closest('.cl-rootBox'))) {
+            const nameAttr = (target.name || '').toLowerCase();
+            const idAttr = (target.id || '').toLowerCase();
+            const autoAttr = (target.getAttribute('autocomplete') || '').toLowerCase();
+            const placeAttr = (target.placeholder || '').toLowerCase();
+            const val = (target.value || '').trim();
+
+            const isNameField = nameAttr.includes('name') || nameAttr.includes('first') ||
+                                idAttr.includes('name') || idAttr.includes('first') ||
+                                autoAttr.includes('name') || autoAttr.includes('given') ||
+                                placeAttr.includes('name') || placeAttr.includes('first');
+
+            if (isNameField && val && isValidName(val)) {
+                sessionStorage.setItem('we_auth_entered_name', val);
+                localStorage.setItem('we_auth_entered_name', val);
+            }
+        }
+    }, true);
+
     // Robust extraction of user's genuine name from Google / Clerk authentication
     function getGoogleAuthUserName(user) {
-        if (!user) return '';
+        // 0. Name explicitly entered during authentication on the auth page
+        const entered = (
+            (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('we_auth_entered_name')) ||
+            (typeof localStorage !== 'undefined' && localStorage.getItem('we_auth_entered_name')) ||
+            ''
+        ).trim();
 
-        // 1. External Accounts: Look specifically for Google OAuth account
+        if (!user) {
+            return isValidName(entered) ? entered : '';
+        }
+
+        // 1. External Accounts: Look specifically for Google OAuth account (supporting both camelCase & snake_case)
         if (Array.isArray(user.externalAccounts) && user.externalAccounts.length > 0) {
-            const googleAcc = user.externalAccounts.find(acc =>
-                acc && (
-                    acc.provider === 'google' ||
-                    acc.provider === 'oauth_google' ||
-                    (acc.verification && acc.verification.strategy && String(acc.verification.strategy).toLowerCase().includes('google'))
-                )
-            ) || user.externalAccounts[0];
+            for (const acc of user.externalAccounts) {
+                if (!acc) continue;
+                const dName = (acc.displayName || acc.display_name || acc.fullName || acc.full_name || '').trim();
+                if (isValidName(dName) && !dName.includes('@')) return dName;
 
-            if (googleAcc) {
-                const gDisplayName = (googleAcc.displayName || googleAcc.fullName || '').trim();
-                if (gDisplayName && !gDisplayName.includes('@') && gDisplayName.toLowerCase() !== 'null' && gDisplayName.toLowerCase() !== 'undefined') {
-                    return gDisplayName;
-                }
-                const gFirst = (googleAcc.firstName || '').trim();
-                const gLast = (googleAcc.lastName || '').trim();
-                const gCombined = `${gFirst} ${gLast}`.trim();
-                if (gCombined && gCombined.toLowerCase() !== 'null' && gCombined.toLowerCase() !== 'undefined') {
-                    return gCombined;
-                }
-                if (googleAcc.username && !googleAcc.username.includes('@') && googleAcc.username.toLowerCase() !== 'null') {
-                    return googleAcc.username.trim();
-                }
+                const fName = (acc.firstName || acc.first_name || '').trim();
+                const lName = (acc.lastName || acc.last_name || '').trim();
+                const combo = `${fName} ${lName}`.trim();
+                if (isValidName(combo)) return combo;
+                if (isValidName(fName)) return fName;
+
+                const uName = (acc.username || '').trim();
+                if (isValidName(uName) && !uName.includes('@')) return uName;
             }
         }
 
-        // 2. Direct Clerk fullName (First + Last)
-        if (user.fullName && user.fullName.trim() && user.fullName.trim().toLowerCase() !== 'null' && user.fullName.trim().toLowerCase() !== 'undefined') {
-            return user.fullName.trim();
-        }
+        // 2. Direct Clerk fullName / full_name / name
+        const directFull = (user.fullName || user.full_name || user.name || '').trim();
+        if (isValidName(directFull)) return directFull;
 
-        // 3. Combined firstName + lastName
-        const first = (user.firstName || '').trim();
-        const last = (user.lastName || '').trim();
-        const combined = `${first} ${last}`.trim();
-        if (combined && combined.toLowerCase() !== 'null' && combined.toLowerCase() !== 'undefined') {
-            return combined;
-        }
+        // 3. Combined firstName + lastName (supporting both camelCase and snake_case)
+        const directFirst = (user.firstName || user.first_name || '').trim();
+        const directLast = (user.lastName || user.last_name || '').trim();
+        const directCombo = `${directFirst} ${directLast}`.trim();
+        if (isValidName(directCombo)) return directCombo;
+        if (directFirst && isValidName(directFirst)) return directFirst;
+        if (directLast && isValidName(directLast)) return directLast;
 
-        // 4. Single firstName
-        if (first && first.toLowerCase() !== 'null' && first.toLowerCase() !== 'undefined') {
-            return first;
-        }
+        // 4. Entered name during authentication
+        if (isValidName(entered)) return entered;
 
         // 5. Username
-        if (user.username && user.username.trim() && user.username.trim().toLowerCase() !== 'null' && user.username.trim().toLowerCase() !== 'undefined') {
-            return user.username.trim();
+        const directUser = (user.username || '').trim();
+        if (isValidName(directUser) && !directUser.includes('@')) return directUser;
+
+        // 6. Metadata fields
+        const meta = user.unsafeMetadata || user.unsafe_metadata || user.publicMetadata || user.public_metadata;
+        if (meta && typeof meta === 'object') {
+            const metaName = (meta.name || meta.fullName || meta.full_name || meta.firstName || meta.first_name || '').trim();
+            if (isValidName(metaName)) return metaName;
         }
 
-        // 6. Clean name from email (e.g. gowtham.ramesh@gmail.com -> Gowtham Ramesh)
+        // 7. Clean name from email (e.g. gowtham.ramesh@gmail.com -> Gowtham Ramesh)
         const email = (user.primaryEmailAddress && user.primaryEmailAddress.emailAddress)
-            || (user.emailAddresses && user.emailAddresses[0] ? user.emailAddresses[0].emailAddress : '');
+            || (user.emailAddresses && user.emailAddresses[0] ? user.emailAddresses[0].emailAddress : '')
+            || (typeof user.email === 'string' ? user.email : '');
         if (email && email.includes('@')) {
             const prefix = email.split('@')[0].replace(/[._+0-9]/g, ' ').trim();
             if (prefix) {
-                const formatted = prefix.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
-                if (formatted) return formatted;
+                const formatted = prefix.split(/\s+/).filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+                if (isValidName(formatted)) return formatted;
             }
         }
 
@@ -9928,7 +9970,7 @@ function initPlaceImageSliders() {
     function saveStoredSession(user, session) {
         if (!user) return;
         try {
-            const displayName = getGoogleAuthUserName(user) || 'Explorer';
+            const displayName = getGoogleAuthUserName(user);
             const userEmail = (user.primaryEmailAddress && user.primaryEmailAddress.emailAddress)
                 ? user.primaryEmailAddress.emailAddress
                 : (user.emailAddresses && user.emailAddresses[0] ? user.emailAddresses[0].emailAddress : '');
@@ -9974,7 +10016,7 @@ function initPlaceImageSliders() {
                 const u = window.Clerk.user;
                 return {
                     id: u.id,
-                    name: getGoogleAuthUserName(u) || 'Explorer',
+                    name: getGoogleAuthUserName(u),
                     email: (u.primaryEmailAddress ? u.primaryEmailAddress.emailAddress : '') ||
                            (u.emailAddresses && u.emailAddresses[0] ? u.emailAddresses[0].emailAddress : ''),
                     imageUrl: u.imageUrl || ''
@@ -10161,11 +10203,11 @@ function initPlaceImageSliders() {
             if (userButtonDiv) {
                 userButtonDiv.style.display = 'flex';
                 const user = window.Clerk.user;
-                const name = getGoogleAuthUserName(user) || 'Explorer';
-                const initial = (name.charAt(0) || 'E').toUpperCase();
+                const name = getGoogleAuthUserName(user);
+                const initial = (name ? name.charAt(0) : '★').toUpperCase();
                 const avatarImg = user.imageUrl;
                 userButtonDiv.innerHTML = `
-                    <div class="we-user-avatar-btn" id="we-unified-user-avatar" onclick="window.ExplorerProfile && window.ExplorerProfile.open(); event.stopPropagation();" title="${name} - Open Explorer Profile" style="position:relative;width:38px;height:38px;border-radius:50%;background:#bd232f;border:2px solid #ffffff;padding:2px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;box-shadow:0 2px 10px rgba(189,35,47,0.35);transition:transform 0.2s cubic-bezier(0.16,1,0.3,1);">
+                    <div class="we-user-avatar-btn" id="we-unified-user-avatar" onclick="window.ExplorerProfile && window.ExplorerProfile.open(); event.stopPropagation();" title="${name || 'Profile'} - Open Profile" style="position:relative;width:38px;height:38px;border-radius:50%;background:#bd232f;border:2px solid #ffffff;padding:2px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;box-shadow:0 2px 10px rgba(189,35,47,0.35);transition:transform 0.2s cubic-bezier(0.16,1,0.3,1);">
                         <div style="width:100%;height:100%;border-radius:50%;background:#bd232f;border:1.5px solid #ffffff;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.95rem;overflow:hidden;">
                             ${avatarImg ? `<img src="${avatarImg}" style="width:100%;height:100%;object-fit:cover;" alt="${name}">` : initial}
                         </div>
@@ -10197,7 +10239,7 @@ function initPlaceImageSliders() {
             const userId = window.Clerk.user.id;
             if (!localStorage.getItem('welcome_email_triggered_' + userId)) {
                 localStorage.setItem('welcome_email_triggered_' + userId, 'true');
-                const displayName = getGoogleAuthUserName(window.Clerk.user) || 'Explorer';
+                const displayName = getGoogleAuthUserName(window.Clerk.user);
                 const userEmail = (window.Clerk.user.primaryEmailAddress && window.Clerk.user.primaryEmailAddress.emailAddress)
                     ? window.Clerk.user.primaryEmailAddress.emailAddress
                     : (window.Clerk.user.emailAddresses && window.Clerk.user.emailAddresses[0] ? window.Clerk.user.emailAddresses[0].emailAddress : '');
