@@ -661,28 +661,29 @@
     signOut: async function () {
       if (confirm('Are you sure you want to log out of your account?')) {
         this.close();
-        if (window.WeekendAuth && typeof window.WeekendAuth.signOut === 'function') {
-          await window.WeekendAuth.signOut();
-        } else if (window.Clerk && typeof window.Clerk.signOut === 'function') {
-          try { await window.Clerk.signOut(); } catch (e) {}
-        }
         localStorage.removeItem(MY_PROFILE_KEY);
         if (myState && myState.userId) {
           localStorage.removeItem('we_profile_' + myState.userId);
         }
         localStorage.removeItem('we_auth_session');
-        localStorage.removeItem('we_has_authenticated_once');
         sessionStorage.setItem('we_explicit_logout', 'true');
+
+        if (window.WeekendAuth && typeof window.WeekendAuth.signOut === 'function') {
+          await window.WeekendAuth.signOut();
+        } else if (window.Clerk && typeof window.Clerk.signOut === 'function') {
+          try { await window.Clerk.signOut(); } catch (e) {}
+        }
+
+        // Dynamically replace Profile space with Sign In button immediately
+        if (typeof window.updateAuthUI === 'function') {
+          window.updateAuthUI();
+        }
 
         const toast = document.createElement('div');
         toast.textContent = '✓ Successfully logged out';
         toast.style.cssText = 'position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:#111111;border:1.5px solid #ffffff;color:#fff;padding:10px 24px;border-radius:24px;font-size:0.88rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.35);z-index:99999999;';
         document.body.appendChild(toast);
         setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 2500);
-
-        setTimeout(() => {
-          window.location.reload();
-        }, 500);
       }
     },
 
