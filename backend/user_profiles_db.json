@@ -8,7 +8,19 @@
     "role": "Founder & Lead Developer • Weekend Explore Official",
     "region": "Karnataka, India",
     "provider": "google",
-    "updatedAt": "2026-11-21T08:31:27.569Z",
+    "updatedAt": "2026-11-21T08:45:05.002Z",
     "createdAt": "2026-11-21T07:18:02.923Z"
+  },
+  {
+    "userId": "test_user_1",
+    "name": "Gowtham",
+    "email": "gowtham@example.com",
+    "imageUrl": "",
+    "handle": "gowtham",
+    "role": "Verified Traveler & Reviewer",
+    "region": "Karnataka, India",
+    "provider": "google",
+    "updatedAt": "2026-11-29T11:24:28.745Z",
+    "createdAt": "2026-11-29T11:24:28.745Z"
   }
 ]

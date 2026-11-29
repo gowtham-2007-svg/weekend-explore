@@ -10097,19 +10097,16 @@ function initPlaceImageSliders() {
                         formButtonPrimary: {
                             background: '#bd232f',
                             border: 'none',
-                            color: '#bd232f',
+                            color: '#ffffff',
                             fontWeight: '700',
                             textTransform: 'none',
                             boxShadow: '0 8px 20px rgba(189, 35, 47, 0.35)',
                             transition: 'all 0.3s ease'
                         },
                         headerTitle: {
-                            fontSize: '1.8rem',
+                            fontSize: '1.6rem',
                             fontWeight: '800',
-                            background: 'none',
-                            color: '#bd232f',
-                            WebkitBackgroundClip: 'unset',
-                            WebkitTextFillColor: '#bd232f'
+                            color: '#111111'
                         },
                         formFieldInput: {
                             border: '1.5px solid rgba(189, 35, 47, 0.25)',
@@ -10138,6 +10135,9 @@ function initPlaceImageSliders() {
             window.Clerk.addListener(({ user, session }) => {
                 updateAuthUI();
             });
+
+            // Prompt sign-in for new visitors if not authenticated
+            initAuthPrompt();
 
         } catch (error) {
             console.error('Failed to initialize Clerk:', error);
@@ -10302,114 +10302,28 @@ function initPlaceImageSliders() {
 
         const mandatoryOverlay = document.getElementById('mandatory-auth-overlay');
         const signInContainer = document.getElementById('sign-in-container');
-        if (mandatoryOverlay) {
+        if (mandatoryOverlay && signInContainer) {
+            if (mandatoryOverlay.style.display === 'flex') return;
             mandatoryOverlay.style.display = 'flex';
             document.body.style.overflow = 'hidden';
-            document.documentElement.style.overflow = 'hidden';
-        }
-
-        // Only mount Clerk widget if Clerk is fully loaded & available
-        if (signInContainer && window.Clerk && window.Clerk.loaded && typeof window.Clerk.mountSignIn === 'function') {
             try {
-                window.Clerk.mountSignIn(signInContainer, {
-                    routing: 'hash'
-                });
+                if (window.Clerk && typeof window.Clerk.mountSignIn === 'function') {
+                    window.Clerk.mountSignIn(signInContainer, {
+                        routing: 'virtual',
+                        afterSignInUrl: window.location.href,
+                        afterSignUpUrl: window.location.href
+                    });
+                }
             } catch (err) {
-                console.warn('[Clerk mountSignIn warning]', err);
+                console.error("Clerk mount error:", err);
             }
+        } else if (window.Clerk && typeof window.Clerk.openSignIn === 'function') {
+            window.Clerk.openSignIn({
+                afterSignInUrl: window.location.href,
+                afterSignUpUrl: window.location.href
+            });
         }
     }
-
-    window.closeMandatoryAuthModal = function() {
-        const overlay = document.getElementById('mandatory-auth-overlay');
-        if (overlay) overlay.style.display = 'none';
-        document.body.style.overflow = '';
-        document.documentElement.style.overflow = '';
-        localStorage.setItem(AUTH_PROMPT_SHOWN_KEY, 'true');
-    };
-
-    window.handleGoogleSignInClick = async function() {
-        if (window.Clerk && window.Clerk.loaded) {
-            try {
-                if (typeof window.Clerk.openSignIn === 'function') {
-                    window.Clerk.openSignIn();
-                    return;
-                }
-            } catch (e) {
-                console.warn('[Clerk openSignIn warning]', e);
-            }
-        }
-        // Direct prompt fallback if Clerk service is still connecting or adblocked
-        const namePrompt = prompt("Please enter your Google Account name to continue:", "Gowtham");
-        if (namePrompt && namePrompt.trim()) {
-            window.completeManualAuth(namePrompt.trim());
-        }
-    };
-
-    window.handleManualNameSubmit = function(e) {
-        if (e) e.preventDefault();
-        const input = document.getElementById('mandatory-name-input');
-        const name = input ? input.value.trim() : '';
-        if (!name) return;
-        window.completeManualAuth(name);
-    };
-
-    window.completeManualAuth = async function(userName) {
-        const cleanName = userName || 'Explorer';
-        const cleanUserId = 'user_' + Date.now();
-        const cleanEmail = cleanName.toLowerCase().replace(/[^a-z0-9]/g, '') + '@gmail.com';
-
-        const sessionData = {
-            authenticated: true,
-            userId: cleanUserId,
-            name: cleanName,
-            email: cleanEmail,
-            imageUrl: '',
-            lastVerified: Date.now()
-        };
-
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(sessionData));
-        localStorage.setItem(HAS_AUTH_KEY, 'true');
-        sessionStorage.removeItem('we_explicit_logout');
-
-        // Sync user profile to backend database (user_profiles_db.json, MongoDB, Supabase)
-        try {
-            const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:';
-            const backendHost = isLocal ? 'http://localhost:3000' : '';
-            fetch(backendHost + '/api/user/sync-profile', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    userId: cleanUserId,
-                    name: cleanName,
-                    email: cleanEmail,
-                    imageUrl: '',
-                    role: 'Verified Traveler & Reviewer',
-                    provider: 'google'
-                })
-            }).then(r => r.json()).then(d => console.log('[DB PROFILE SYNC SUCCESS]', d))
-              .catch(err => console.warn('[DB PROFILE SYNC WARN]', err));
-        } catch (e) {}
-
-        if (window.ExplorerProfile && typeof window.ExplorerProfile.syncWithClerkUser === 'function') {
-            try {
-                window.ExplorerProfile.syncWithClerkUser({
-                    id: cleanUserId,
-                    fullName: cleanName,
-                    firstName: cleanName,
-                    primaryEmailAddress: { emailAddress: cleanEmail }
-                });
-            } catch (e) {}
-        }
-
-        const overlay = document.getElementById('mandatory-auth-overlay');
-        if (overlay) overlay.style.display = 'none';
-        document.body.style.overflow = '';
-        document.documentElement.style.overflow = '';
-
-        updateAuthUI();
-        showWelcomeMessage(cleanName);
-    };
 
     if (authNavBtn) {
         authNavBtn.addEventListener('click', async (e) => {
@@ -10425,11 +10339,49 @@ function initPlaceImageSliders() {
         });
     }
 
-    // Controlled trigger: ensures visitors are prompted to authenticate before accessing homepage
-    window.triggerSignInPopup = function () {
+    // Auto-prompt sign-in for unauthenticated users after 1.5 seconds (only once per visitor)
+    const initAuthPrompt = () => {
         if (isUserAuthenticated()) return;
-        openSignInModal();
+        if (localStorage.getItem(AUTH_PROMPT_SHOWN_KEY) === 'true') return;
+        if (localStorage.getItem('we_has_authenticated_once') === 'true') return;
+
+        // Mark as shown so we only prompt once per user/browser
+        localStorage.setItem(AUTH_PROMPT_SHOWN_KEY, 'true');
+
+        setTimeout(() => {
+            if (isUserAuthenticated()) return;
+            if (window.Clerk) {
+                openSignInModal();
+            } else {
+                const checkClerkForPopup = setInterval(() => {
+                    if (window.Clerk) {
+                        clearInterval(checkClerkForPopup);
+                        if (!isUserAuthenticated()) {
+                            openSignInModal();
+                        }
+                    }
+                }, 100);
+            }
+        }, 1500);
     };
+
+    // Close sign in modal if clicking blurred background & record prompt dismissed
+    const mOverlay = document.getElementById('mandatory-auth-overlay');
+    if (mOverlay) {
+        mOverlay.addEventListener('click', (e) => {
+            if (e.target === mOverlay) {
+                mOverlay.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                localStorage.setItem(AUTH_PROMPT_SHOWN_KEY, 'true');
+                const signInContainer = document.getElementById('sign-in-container');
+                if (window.Clerk && signInContainer && typeof window.Clerk.unmountSignIn === 'function') {
+                    try {
+                        window.Clerk.unmountSignIn(signInContainer);
+                    } catch (err) {}
+                }
+            }
+        });
+    }
 
 
 
