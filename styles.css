@@ -2171,12 +2171,12 @@ main {
         .dest-header-flex {
             display: flex;
             flex-direction: row;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             align-items: flex-start;
             justify-content: space-between;
             text-align: left;
             width: 100%;
-            gap: 1rem;
+            gap: 0.75rem;
             position: relative;
         }
 
@@ -2376,16 +2376,13 @@ main {
         }
     }
 
-    @media (max-width: 360px) {
-        .dest-header-flex {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
-        .famous-food-header-card {
-            width: 100% !important;
-            height: 132px !important;
-            aspect-ratio: auto !important;
+    @media (max-width: 380px) {
+        .dest-header-flex .back-btn,
+        .dest-header-flex a.back-btn {
+            padding: 0.42rem 0.78rem !important;
+            font-size: 0.78rem !important;
+            max-width: 100%;
+            white-space: nowrap;
         }
     }
 
