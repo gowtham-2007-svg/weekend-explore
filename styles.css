@@ -8199,7 +8199,7 @@ a,
         flex-wrap: nowrap;
         width: max-content;
         will-change: transform;
-        animation: mobLiveScrollRTL 16s linear infinite;
+        animation: mobLiveScrollRTL 20s linear infinite;
     }
 
     .mob-live-cards-scroller:hover .mob-live-cards-marquee,
@@ -8210,17 +8210,19 @@ a,
     .mob-live-action-card {
         position: relative;
         overflow: hidden;
-        flex: 0 0 210px;
-        width: 210px;
-        height: 60px;
+        flex: 0 0 274px;
+        width: 274px;
+        height: 84px;
         margin-right: 12px;
         display: flex;
-        align-items: center;
+        align-items: flex-end;
+        justify-content: space-between;
         gap: 10px;
-        padding: 8px 12px;
-        border: 1px solid rgba(255, 255, 255, 0.24);
+        padding: 12px 14px;
+        background: #9f1a24;
+        border: 1.5px solid rgba(189, 35, 47, 0.35);
         border-radius: 18px;
-        box-shadow: 0 8px 20px rgba(189, 35, 47, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        box-shadow: 0 8px 20px rgba(189, 35, 47, 0.22);
         cursor: pointer;
         text-align: left;
         touch-action: manipulation;
@@ -8228,22 +8230,22 @@ a,
         transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
     }
 
-    .mob-live-card-events {
-        background: linear-gradient(135deg, #bd232f 0%, #8f1621 100%);
-    }
-
-    .mob-live-card-offers {
-        background: linear-gradient(135deg, #dc2b3c 0%, #aa1928 100%);
-    }
-
-    .mob-live-card-orb {
+    .mob-live-card-bg {
         position: absolute;
-        top: -18px;
-        right: -14px;
-        width: 58px;
-        height: 58px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 70%);
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    .mob-live-card-scrim {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(96deg, rgba(162, 20, 31, 0.96) 0%, rgba(189, 35, 47, 0.88) 44%, rgba(189, 35, 47, 0.32) 74%, rgba(0, 0, 0, 0.15) 100%);
         pointer-events: none;
     }
 
@@ -8252,18 +8254,20 @@ a,
         filter: brightness(0.96);
     }
 
-    .mob-live-icon-pill {
-        position: relative;
-        width: 36px;
-        height: 36px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.18);
-        border: 1px solid rgba(255, 255, 255, 0.28);
-        display: flex;
+    .mob-live-badge-pill {
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
+        gap: 5px;
+        width: fit-content;
+        padding: 2px 7px;
+        margin-bottom: 3px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        font-size: 0.58rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
         color: #ffffff;
-        flex-shrink: 0;
     }
 
     @keyframes mobLiveDotPulse {
@@ -8278,20 +8282,16 @@ a,
     }
 
     .mob-live-pulse-dot {
-        position: absolute;
-        top: -2px;
-        right: -2px;
-        width: 8px;
-        height: 8px;
+        width: 6px;
+        height: 6px;
         border-radius: 50%;
         background: #4ade80;
-        border: 1.5px solid #bd232f;
         animation: mobLiveDotPulse 1.8s ease-in-out infinite;
     }
 
     .mob-live-card-body {
         position: relative;
-        z-index: 1;
+        z-index: 2;
         display: flex;
         flex-direction: column;
         min-width: 0;
@@ -8301,32 +8301,31 @@ a,
 
     .mob-live-card-title {
         font-family: 'Outfit', sans-serif;
-        font-size: 0.94rem;
+        font-size: 1.06rem;
         font-weight: 800;
         color: #ffffff;
         line-height: 1.15;
         white-space: nowrap;
-        letter-spacing: -0.01em;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     }
 
     .mob-live-card-sub {
-        font-size: 0.69rem;
+        font-size: 0.72rem;
         font-weight: 600;
-        color: rgba(255, 255, 255, 0.86);
+        color: rgba(255, 255, 255, 0.92);
         white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
 
     .mob-live-arrow-pill {
         position: relative;
-        z-index: 1;
-        width: 26px;
-        height: 26px;
+        z-index: 2;
+        width: 28px;
+        height: 28px;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.2);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        color: #ffffff;
+        background: rgba(255, 255, 255, 0.88);
+        color: #bd232f;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -8334,13 +8333,13 @@ a,
     }
 
     .mob-live-action-card.active {
-        box-shadow: 0 0 0 2.5px #ffffff, 0 8px 24px rgba(189, 35, 47, 0.42) !important;
-        filter: brightness(1.06);
+        box-shadow: 0 0 0 2.5px #ffffff, 0 8px 24px rgba(189, 35, 47, 0.45) !important;
     }
 
     .mob-live-action-card.active .mob-live-arrow-pill {
-        background: #ffffff;
-        color: #bd232f;
+        background: #bd232f;
+        color: #ffffff;
+        border: 1.5px solid #ffffff;
     }
 
     .mob-live-action-card.active .mob-live-card-title,

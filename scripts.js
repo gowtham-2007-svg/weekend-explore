@@ -4789,12 +4789,10 @@ function renderDestination(id) {
                     <div class="mob-live-cards-scroller" role="region" aria-label="Live Sections">
                         <div class="mob-live-cards-marquee" id="mob-live-cards-marquee">
                             <button type="button" class="mob-live-action-card mob-live-card-events" data-tab="events" onclick="switchMangaluruTab('events')">
-                                <span class="mob-live-card-orb" aria-hidden="true"></span>
-                                <span class="mob-live-icon-pill" aria-hidden="true">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor"/></svg>
-                                    <span class="mob-live-pulse-dot"></span>
-                                </span>
+                                <img src="assets/live_events_card.jpg" alt="" class="mob-live-card-bg" decoding="async" loading="eager">
+                                <span class="mob-live-card-scrim" aria-hidden="true"></span>
                                 <span class="mob-live-card-body">
+                                    <span class="mob-live-badge-pill"><span class="mob-live-pulse-dot"></span>LIVE</span>
                                     <span class="mob-live-card-title">Live Events</span>
                                     <span class="mob-live-card-sub">Festivals &amp; nights</span>
                                 </span>
@@ -4803,12 +4801,10 @@ function renderDestination(id) {
                                 </span>
                             </button>
                             <button type="button" class="mob-live-action-card mob-live-card-offers" data-tab="offers" onclick="switchMangaluruTab('offers')">
-                                <span class="mob-live-card-orb" aria-hidden="true"></span>
-                                <span class="mob-live-icon-pill" aria-hidden="true">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-                                    <span class="mob-live-pulse-dot"></span>
-                                </span>
+                                <img src="assets/live_offers_card.jpg" alt="" class="mob-live-card-bg" decoding="async" loading="eager">
+                                <span class="mob-live-card-scrim" aria-hidden="true"></span>
                                 <span class="mob-live-card-body">
+                                    <span class="mob-live-badge-pill"><span class="mob-live-pulse-dot"></span>LIVE</span>
                                     <span class="mob-live-card-title">Live Offers</span>
                                     <span class="mob-live-card-sub">Dining &amp; stays</span>
                                 </span>
@@ -4817,12 +4813,10 @@ function renderDestination(id) {
                                 </span>
                             </button>
                             <button type="button" class="mob-live-action-card mob-live-card-events" data-tab="events" aria-hidden="true" tabindex="-1" onclick="switchMangaluruTab('events')">
-                                <span class="mob-live-card-orb" aria-hidden="true"></span>
-                                <span class="mob-live-icon-pill" aria-hidden="true">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor"/></svg>
-                                    <span class="mob-live-pulse-dot"></span>
-                                </span>
+                                <img src="assets/live_events_card.jpg" alt="" class="mob-live-card-bg" decoding="async" loading="eager">
+                                <span class="mob-live-card-scrim" aria-hidden="true"></span>
                                 <span class="mob-live-card-body">
+                                    <span class="mob-live-badge-pill"><span class="mob-live-pulse-dot"></span>LIVE</span>
                                     <span class="mob-live-card-title">Live Events</span>
                                     <span class="mob-live-card-sub">Festivals &amp; nights</span>
                                 </span>
@@ -4831,12 +4825,10 @@ function renderDestination(id) {
                                 </span>
                             </button>
                             <button type="button" class="mob-live-action-card mob-live-card-offers" data-tab="offers" aria-hidden="true" tabindex="-1" onclick="switchMangaluruTab('offers')">
-                                <span class="mob-live-card-orb" aria-hidden="true"></span>
-                                <span class="mob-live-icon-pill" aria-hidden="true">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-                                    <span class="mob-live-pulse-dot"></span>
-                                </span>
+                                <img src="assets/live_offers_card.jpg" alt="" class="mob-live-card-bg" decoding="async" loading="eager">
+                                <span class="mob-live-card-scrim" aria-hidden="true"></span>
                                 <span class="mob-live-card-body">
+                                    <span class="mob-live-badge-pill"><span class="mob-live-pulse-dot"></span>LIVE</span>
                                     <span class="mob-live-card-title">Live Offers</span>
                                     <span class="mob-live-card-sub">Dining &amp; stays</span>
                                 </span>
