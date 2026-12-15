@@ -8177,20 +8177,23 @@ a,
         display: block !important;
         width: 100%;
         max-width: 100%;
-        overflow: hidden;
-        padding: 4px 0 6px;
+        overflow-x: auto !important;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x;
+        scroll-behavior: auto;
+        scrollbar-width: none;
+        padding: 4px 0 8px;
         position: relative;
-        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
-        mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+        cursor: grab;
     }
 
-    @keyframes mobLiveScrollRTL {
-        0% {
-            transform: translate3d(0, 0, 0);
-        }
-        100% {
-            transform: translate3d(-50%, 0, 0);
-        }
+    .mob-live-cards-scroller::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mob-live-cards-scroller:active {
+        cursor: grabbing;
     }
 
     .mob-live-cards-marquee {
@@ -8198,13 +8201,6 @@ a,
         flex-direction: row;
         flex-wrap: nowrap;
         width: max-content;
-        will-change: transform;
-        animation: mobLiveScrollRTL 20s linear infinite;
-    }
-
-    .mob-live-cards-scroller:hover .mob-live-cards-marquee,
-    .mob-live-cards-scroller:active .mob-live-cards-marquee {
-        animation-play-state: paused;
     }
 
     .mob-live-action-card {

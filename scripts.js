@@ -4291,6 +4291,136 @@ function initLiveNavListeners() {
 }
 window.initLiveNavListeners = initLiveNavListeners;
 
+function initMobileLiveCardsScroller() {
+    if (window._mobLiveScrollerRaf) {
+        cancelAnimationFrame(window._mobLiveScrollerRaf);
+        window._mobLiveScrollerRaf = null;
+    }
+    if (window._mobLiveScrollerAbort) {
+        window._mobLiveScrollerAbort.abort();
+    }
+    const scroller = document.querySelector('.mob-live-cards-scroller');
+    const track = document.getElementById('mob-live-cards-marquee');
+    if (!scroller || !track) return;
+
+    const ac = new AbortController();
+    window._mobLiveScrollerAbort = ac;
+
+    let isPaused = false;
+    let resumeTimer = null;
+    let isPointerDown = false;
+    let pointerStartX = 0;
+    let scrollStartLeft = 0;
+    let didDrag = false;
+    let floatPos = scroller.scrollLeft;
+    let lastTime = performance.now();
+    const speedPxPerSec = 26;
+
+    const getHalfWidth = () => track.scrollWidth / 2;
+
+    const pauseAuto = () => {
+        isPaused = true;
+        if (resumeTimer) clearTimeout(resumeTimer);
+    };
+
+    const scheduleResume = (delay = 1400) => {
+        if (resumeTimer) clearTimeout(resumeTimer);
+        floatPos = scroller.scrollLeft;
+        resumeTimer = setTimeout(() => {
+            floatPos = scroller.scrollLeft;
+            isPaused = false;
+            lastTime = performance.now();
+        }, delay);
+    };
+
+    scroller.addEventListener('touchstart', pauseAuto, { passive: true, signal: ac.signal });
+    scroller.addEventListener('touchend', () => scheduleResume(1400), { passive: true, signal: ac.signal });
+    scroller.addEventListener('touchcancel', () => scheduleResume(1400), { passive: true, signal: ac.signal });
+    scroller.addEventListener('mouseenter', pauseAuto, { signal: ac.signal });
+    scroller.addEventListener('mouseleave', () => {
+        if (isPointerDown) isPointerDown = false;
+        scheduleResume(600);
+    }, { signal: ac.signal });
+
+    // Enable smooth pointer drag in desktop/emulator view without triggering accidental clicks
+    scroller.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return;
+        isPointerDown = true;
+        didDrag = false;
+        pointerStartX = e.clientX;
+        scrollStartLeft = scroller.scrollLeft;
+        pauseAuto();
+    }, { signal: ac.signal });
+    window.addEventListener('pointermove', (e) => {
+        if (!isPointerDown) return;
+        const dx = e.clientX - pointerStartX;
+        if (Math.abs(dx) > 6) didDrag = true;
+        if (didDrag) {
+            const half = getHalfWidth();
+            let next = scrollStartLeft - dx;
+            if (half > 0) {
+                while (next < 0) next += half;
+                while (next >= half) next -= half;
+            }
+            scroller.scrollLeft = next;
+            floatPos = scroller.scrollLeft;
+        }
+    }, { signal: ac.signal });
+    window.addEventListener('pointerup', () => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        if (didDrag) {
+            scroller.dataset.justDragged = '1';
+            setTimeout(() => { delete scroller.dataset.justDragged; }, 80);
+        }
+        scheduleResume(1200);
+    }, { signal: ac.signal });
+
+    scroller.addEventListener('click', (e) => {
+        if (scroller.dataset.justDragged === '1') {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    }, { capture: true, signal: ac.signal });
+
+    scroller.addEventListener('scroll', () => {
+        if (isPaused) {
+            const half = getHalfWidth();
+            if (half > 0 && scroller.scrollLeft >= half) {
+                scroller.scrollLeft -= half;
+            }
+            floatPos = scroller.scrollLeft;
+        }
+    }, { passive: true, signal: ac.signal });
+
+    const step = (now) => {
+        if (!document.body.contains(scroller)) {
+            window._mobLiveScrollerRaf = null;
+            return;
+        }
+        const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+        lastTime = now;
+
+        const cs = getComputedStyle(scroller);
+        if (!isPaused && cs.display !== 'none') {
+            const half = getHalfWidth();
+            if (half > 0) {
+                floatPos += speedPxPerSec * dt;
+                if (floatPos >= half) {
+                    floatPos -= half;
+                }
+                scroller.scrollLeft = floatPos;
+            }
+        } else {
+            floatPos = scroller.scrollLeft;
+        }
+        window._mobLiveScrollerRaf = requestAnimationFrame(step);
+    };
+
+    window._mobLiveScrollerRaf = requestAnimationFrame(step);
+}
+window.initMobileLiveCardsScroller = initMobileLiveCardsScroller;
+
 const MOBILE_CITIES_DATA = {
     mangaluru: {
         id: 'mangaluru',
@@ -4922,6 +5052,7 @@ function renderDestination(id) {
         initBestFoodSliders();
         if (dest.id === 'mangaluru') {
             initLiveNavListeners();
+            initMobileLiveCardsScroller();
             switchMangaluruTab('categories');
         }
 
