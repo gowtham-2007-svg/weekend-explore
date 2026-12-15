@@ -393,6 +393,7 @@
 @media (max-width: 768px) {
   .exp-official-name {
     font-size: 1.65rem !important;
+    word-break: break-word !important;
   }
   
   .exp-official-avatar-ring {
@@ -402,5 +403,30 @@
   
   .exp-official-body {
     padding: 24px 16px calc(32px + env(safe-area-inset-bottom, 16px)) 16px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .exp-official-topbar {
+    padding: max(12px, env(safe-area-inset-top, 12px)) 12px 12px 12px !important;
+  }
+
+  .exp-official-title {
+    font-size: 1rem !important;
+  }
+
+  .exp-official-actions {
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .exp-official-btn-edit,
+  .exp-official-btn-secondary {
+    width: 100% !important;
+  }
+
+  .exp-official-row {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
   }
 }

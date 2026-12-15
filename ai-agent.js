@@ -3229,6 +3229,9 @@
     if (DOM.window) DOM.window.classList.add('wai-open');
     if (DOM.backdrop) DOM.backdrop.classList.add('wai-open');
     if (DOM.trigger) DOM.trigger.style.display = 'none';
+    if (window.innerWidth <= 768) {
+      document.body.style.overflow = 'hidden';
+    }
 
     if (DOM.chatBody && DOM.chatBody.children.length === 0) {
       // Speak the greeting as soon as chat opens
@@ -3244,7 +3247,11 @@
   function closeChat() {
     if (DOM.window) DOM.window.classList.remove('wai-open');
     if (DOM.backdrop) DOM.backdrop.classList.remove('wai-open');
-    if (DOM.trigger) DOM.trigger.style.display = 'flex';
+    document.body.style.overflow = '';
+    const isHome = document.body.classList.contains('is-home-view');
+    if (DOM.trigger) {
+      DOM.trigger.style.display = (!isHome && window.currentCityId) ? 'flex' : 'none';
+    }
   }
 
   function toggleChat() {

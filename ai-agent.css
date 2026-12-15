@@ -585,9 +585,9 @@
 }
 
 @keyframes weekendAiPulse {
-  0% { box-shadow: 0 0 0 0 rgba(189, 35, 47, ); }
-  70% { box-shadow: 0 0 0 10px rgba(189, 35, 47, ); }
-  100% { box-shadow: 0 0 0 0 rgba(189, 35, 47, ); }
+  0% { box-shadow: 0 0 0 0 rgba(189, 35, 47, 0.18); }
+  70% { box-shadow: 0 0 0 10px rgba(189, 35, 47, 0.18); }
+  100% { box-shadow: 0 0 0 0 rgba(189, 35, 47, 0.18); }
 }
 
 @keyframes weekendAiBounce {
@@ -716,20 +716,56 @@
   display: none;
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
-  background-color: rgba(0, 0, 0, 0.4);
+  background-color: rgba(0, 0, 0, 0.45);
   z-index: 99998;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.25s ease;
 }
 
-.wai-backdrop.wai-show {
+.wai-backdrop.wai-show,
+.wai-backdrop.wai-open {
+  display: block;
   opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .wai-trigger-badge {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    right: 14px;
+    padding: 6px 10px 6px 6px;
+  }
+
+  .wai-chat-window {
+    bottom: 0;
+    right: 0;
+    left: 0;
+    width: 100%;
+    height: 85vh;
+    height: 85dvh;
+    max-height: 88dvh;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation: weekendAiSlideUp 0.28s ease-out forwards;
+  }
+
+  .wai-chat-body {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    padding: 14px 12px;
+  }
+
+  .wai-budget-manual-input,
+  .wai-chat-window input,
+  .wai-chat-window textarea,
+  .wai-chat-window select {
+    font-size: 16px !important;
+  }
 }
 
 @media (max-width: 600px) {
   .wai-trigger-badge {
-    bottom: 16px;
-    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    right: 12px;
     padding: 6px 10px 6px 6px;
   }
   
@@ -744,8 +780,8 @@
   }
   
   .wai-trigger-text {
-    font-size: 0.95rem;
-    min-width: 95px;
+    font-size: 0.92rem;
+    min-width: 88px;
   }
   
   .wai-trigger-arrow-circle {
@@ -759,29 +795,71 @@
     right: 0;
     left: 0;
     width: 100%;
-    max-height: 85vh;
+    height: 88vh;
+    height: 88dvh;
+    max-height: 90dvh;
     border-radius: 20px 20px 0 0;
-    animation: weekendAiSlideUp 0.3s ease-out forwards;
+    animation: weekendAiSlideUp 0.25s ease-out forwards;
   }
   
   /* Show backdrop on mobile when chat is open */
   .wai-chat-window.wai-open ~ .wai-backdrop {
     display: block;
+    opacity: 1;
   }
 
   .wai-language-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .wai-tracker-header,
+  .wai-gps-radar-bar {
+    padding: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .wai-node-card {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 380px) {
+  .wai-budget-metric-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .wai-metric-divider {
+    display: none;
+  }
+  .wai-budget-manual-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .wai-weather-chips-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (pointer: coarse) {
+  .wai-trigger-badge,
+  .wai-robot-mascot-svg,
+  .wai-antenna-pulse-wave,
+  .wai-orbit-spark,
+  .wai-trigger-arrow-circle {
+    animation: none !important;
   }
 }
 
 /* --- 10. Sliding Graph & Interactive Sliders --- */
 .wai-slider-card {
   background: #ffffff;
-  border: 1.5px solid rgba(189, 35, 47, );
+  border: 1.5px solid rgba(189, 35, 47, 0.18);
   border-radius: 16px;
   padding: 16px 18px;
   margin-top: 10px;
-  box-shadow: 0 4px 20px rgba(189, 35, 47, );
+  box-shadow: 0 4px 20px rgba(189, 35, 47, 0.18);
   animation: weekendAiChipIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
   max-width: 100%;
 }
@@ -802,13 +880,13 @@
 }
 
 .wai-slider-value-badge {
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
   color: #bd232f;
   font-weight: 700;
   font-size: 1.05rem;
   padding: 4px 12px;
   border-radius: 20px;
-  border: 1px solid rgba(189, 35, 47, );
+  border: 1px solid rgba(189, 35, 47, 0.18);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -848,7 +926,7 @@
 
 .wai-graph-bar.wai-bar-active {
   background: #bd232f;
-  box-shadow: 0 2px 6px rgba(189, 35, 47, );
+  box-shadow: 0 2px 6px rgba(189, 35, 47, 0.18);
 }
 
 /* Range input */
@@ -875,7 +953,7 @@
   background: #ffffff;
   border: 3px solid #bd232f;
   cursor: grab;
-  box-shadow: 0 2px 8px rgba(189, 35, 47, );
+  box-shadow: 0 2px 8px rgba(189, 35, 47, 0.18);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -883,7 +961,7 @@
 .wai-range-slider::-webkit-slider-thumb:active {
   transform: scale(1.15);
   cursor: grabbing;
-  box-shadow: 0 4px 14px rgba(189, 35, 47, );
+  box-shadow: 0 4px 14px rgba(189, 35, 47, 0.18);
 }
 
 .wai-range-slider::-moz-range-thumb {
@@ -893,7 +971,7 @@
   background: #ffffff;
   border: 3px solid #bd232f;
   cursor: grab;
-  box-shadow: 0 2px 8px rgba(189, 35, 47, );
+  box-shadow: 0 2px 8px rgba(189, 35, 47, 0.18);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -928,7 +1006,7 @@
 .wai-slider-preset-chip:hover {
   border-color: #bd232f;
   color: #bd232f;
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
 }
 
 .wai-slider-preset-chip.active {
@@ -948,7 +1026,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(189, 35, 47, );
+  box-shadow: 0 4px 12px rgba(189, 35, 47, 0.18);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -957,7 +1035,7 @@
 
 .wai-slider-confirm-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(189, 35, 47, );
+  box-shadow: 0 6px 16px rgba(189, 35, 47, 0.18);
 }
 
 .wai-slider-card.wai-card-disabled {
@@ -986,10 +1064,10 @@
 
 .wai-movie-card {
   background: #ffffff;
-  border: 1.5px solid rgba(189, 35, 47, );
+  border: 1.5px solid rgba(189, 35, 47, 0.18);
   border-radius: 16px;
   padding: 12px;
-  box-shadow: 0 4px 16px rgba(189, 35, 47, );
+  box-shadow: 0 4px 16px rgba(189, 35, 47, 0.18);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1000,7 +1078,7 @@
 
 .wai-movie-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(189, 35, 47, );
+  box-shadow: 0 8px 24px rgba(189, 35, 47, 0.18);
   border-color: #bd232f;
 }
 
@@ -1054,7 +1132,7 @@
 }
 
 .wai-movie-badge-lang {
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
   color: #bd232f;
 }
 
@@ -1099,7 +1177,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
   color: #bd232f;
   font-weight: 700;
   padding: 2px 8px;
@@ -1305,8 +1383,8 @@
 }
 
 .wai-zero-rupee-header {
-  background: linear-gradient(135deg, rgba(189, 35, 47, ) 0%, rgba(16,185,129,0.08) 100%);
-  border: 1px solid rgba(189, 35, 47, );
+  background: linear-gradient(135deg, rgba(189, 35, 47, 0.18) 0%, rgba(16,185,129,0.08) 100%);
+  border: 1px solid rgba(189, 35, 47, 0.18);
   border-radius: 12px;
   padding: 12px 14px;
   margin-bottom: 10px;
@@ -1347,11 +1425,11 @@
 }
 
 .wai-zero-rupee-chip:hover:not(:disabled) {
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
   border-color: var(--wai-primary);
   color: var(--wai-primary);
   transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(189, 35, 47, );
+  box-shadow: 0 2px 8px rgba(189, 35, 47, 0.18);
 }
 
 .wai-zero-rupee-chip-selected {
@@ -1384,7 +1462,7 @@
   line-height: 1.5;
   margin-bottom: 10px;
   padding-bottom: 8px;
-  border-bottom: 1px dashed rgba(189, 35, 47, );
+  border-bottom: 1px dashed rgba(189, 35, 47, 0.18);
 }
 
 .wai-zero-rupee-plan {
@@ -1396,7 +1474,7 @@
 .wai-zero-rupee-rule-note {
   margin-top: 10px;
   padding: 8px 12px;
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
   border-left: 3px solid var(--wai-primary);
   border-radius: 4px;
   font-size: 0.76rem;
@@ -1420,7 +1498,7 @@
 .wai-zero-rupee-footer {
   margin-top: 8px;
   padding: 10px 14px;
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
   border-radius: 10px;
   font-size: 0.82rem;
   color: #334155;
@@ -1440,7 +1518,7 @@
   border-radius: 14px;
   padding: 12px;
   margin-top: 6px;
-  box-shadow: 0 4px 16px rgba(189, 35, 47, );
+  box-shadow: 0 4px 16px rgba(189, 35, 47, 0.18);
   animation: weekendAiFadeIn 0.3s ease forwards;
   box-sizing: border-box;
   width: 100%;
@@ -1469,7 +1547,7 @@
 
 .wai-itin-pill {
   font-size: 0.68rem;
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
   color: var(--wai-primary, #bd232f);
   padding: 2px 8px;
   border-radius: 12px;
@@ -1481,8 +1559,8 @@
 
 /* Compact Budget Summary Card (Placed at the TOP) */
 .wai-budget-summary-card {
-  background: linear-gradient(135deg, rgba(189, 35, 47, ) 0%, rgba(58, 134, 239, 0.05) 100%);
-  border: 1px solid rgba(189, 35, 47, );
+  background: linear-gradient(135deg, rgba(189, 35, 47, 0.18) 0%, rgba(58, 134, 239, 0.05) 100%);
+  border: 1px solid rgba(189, 35, 47, 0.18);
   border-radius: 10px;
   padding: 10px 12px;
   margin-bottom: 12px;
@@ -1533,7 +1611,7 @@
 .wai-metric-divider {
   width: 1px;
   height: 22px;
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
 }
 
 .wai-budget-progress-track {
@@ -1589,8 +1667,8 @@
 
 .wai-stop-card:hover {
   transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(189, 35, 47, );
-  border-color: rgba(189, 35, 47, );
+  box-shadow: 0 3px 8px rgba(189, 35, 47, 0.18);
+  border-color: rgba(189, 35, 47, 0.18);
 }
 
 /* Time above card content for mobile-first scanning */
@@ -1608,7 +1686,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
   padding: 2px 7px;
   border-radius: 6px;
   letter-spacing: -0.1px;
@@ -1628,7 +1706,7 @@
 
 .wai-stop-price.paid {
   color: var(--wai-primary, #bd232f);
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
 }
 
 .wai-stop-body {
@@ -1720,7 +1798,7 @@
   font-weight: 600;
   color: #bd232f;
   text-decoration: none;
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
   padding: 3px 9px;
   border-radius: 6px;
   transition: all 0.18s ease;
@@ -1735,12 +1813,12 @@
 /* Consolidated Trip Navigation Card at Last */
 .wai-nav-card {
   background: #ffffff;
-  border: 1px solid rgba(189, 35, 47, );
+  border: 1px solid rgba(189, 35, 47, 0.18);
   border-radius: 12px;
   padding: 12px 14px;
   margin-top: 10px;
   margin-bottom: 10px;
-  box-shadow: 0 4px 14px rgba(189, 35, 47, );
+  box-shadow: 0 4px 14px rgba(189, 35, 47, 0.18);
 }
 
 .wai-nav-card-header {
@@ -1808,7 +1886,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
   color: #bd232f;
   font-size: 0.68rem;
   font-weight: 700;
@@ -1832,7 +1910,7 @@
   font-weight: 600;
   color: #bd232f;
   background: #ffffff;
-  border: 1px solid rgba(189, 35, 47, );
+  border: 1px solid rgba(189, 35, 47, 0.18);
   padding: 3px 8px;
   border-radius: 6px;
   text-decoration: none;
@@ -1859,7 +1937,7 @@
   border-radius: 8px;
   font-size: 0.78rem;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(189, 35, 47, );
+  box-shadow: 0 4px 12px rgba(189, 35, 47, 0.18);
   transition: transform 0.18s ease, filter 0.18s ease;
   box-sizing: border-box;
 }
@@ -1951,8 +2029,8 @@
 }
 
 .wai-live-weather-card {
-  background: linear-gradient(135deg, rgba(189, 35, 47, ) 0%, rgba(59, 130, 246, 0.08) 100%);
-  border: 1px solid rgba(189, 35, 47, );
+  background: linear-gradient(135deg, rgba(189, 35, 47, 0.18) 0%, rgba(59, 130, 246, 0.08) 100%);
+  border: 1px solid rgba(189, 35, 47, 0.18);
   border-radius: 12px;
   padding: 12px 14px;
   margin-bottom: 8px;
@@ -2039,7 +2117,7 @@
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(189, 35, 47, );
+  box-shadow: 0 4px 12px rgba(189, 35, 47, 0.18);
   transition: transform 0.18s ease, filter 0.18s ease;
 }
 
@@ -2103,8 +2181,8 @@
   margin: 16px 0 12px;
   border-radius: 18px;
   background: linear-gradient(165deg, #0f0f23 0%, #150f30 50%, #0d0a1a 100%);
-  border: 1.5px solid rgba(189, 35, 47, );
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(189, 35, 47, );
+  border: 1.5px solid rgba(189, 35, 47, 0.18);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(189, 35, 47, 0.18);
   overflow: hidden;
   font-family: inherit;
 }
@@ -2126,14 +2204,14 @@
 
 .wai-tracker-icon {
   font-size: 1.5rem;
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
   width: 38px;
   height: 38px;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(189, 35, 47, );
+  border: 1px solid rgba(189, 35, 47, 0.18);
 }
 
 .wai-tracker-title {
@@ -2150,8 +2228,8 @@
 }
 
 .wai-tracker-badge {
-  background: linear-gradient(135deg, rgba(189, 35, 47, ), rgba(58, 134, 239, 0.3));
-  border: 1.5px solid rgba(189, 35, 47, );
+  background: linear-gradient(135deg, rgba(189, 35, 47, 0.18), rgba(58, 134, 239, 0.3));
+  border: 1.5px solid rgba(189, 35, 47, 0.18);
   border-radius: 20px;
   padding: 4px 12px;
   font-size: 0.85rem;
@@ -2170,7 +2248,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 18px;
-  background: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
@@ -2284,7 +2362,7 @@
   height: 26px;
   border-radius: 50%;
   background: #1e163d;
-  border: 2px solid rgba(189, 35, 47, );
+  border: 2px solid rgba(189, 35, 47, 0.18);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2309,7 +2387,7 @@
 .wai-node-track-line {
   width: 2px;
   flex: 1;
-  background: linear-gradient(180deg, rgba(189, 35, 47, ) 0%, rgba(189, 35, 47, ) 100%);
+  background: linear-gradient(180deg, rgba(189, 35, 47, 0.18) 0%, rgba(189, 35, 47, 0.18) 100%);
   margin: 3px 0;
   min-height: 26px;
 }
@@ -2385,8 +2463,8 @@
 }
 
 .wai-route-node:hover .wai-node-card {
-  background: rgba(189, 35, 47, );
-  border-color: rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
+  border-color: rgba(189, 35, 47, 0.18);
   transform: translateX(2px);
 }
 
@@ -2436,8 +2514,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  background: rgba(189, 35, 47, );
-  border: 1px solid rgba(189, 35, 47, );
+  background: rgba(189, 35, 47, 0.18);
+  border: 1px solid rgba(189, 35, 47, 0.18);
   color: #c084fc;
   padding: 5px 9px;
   border-radius: 7px;
@@ -2450,7 +2528,7 @@
 .wai-node-nav-link:hover {
   background: #bd232f;
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(189, 35, 47, );
+  box-shadow: 0 2px 8px rgba(189, 35, 47, 0.18);
 }
 
 /* Floating Dynamic Island Arrival Banner */
@@ -2550,8 +2628,8 @@
 
 
 .wai-view-profile-btn {
-  background: linear-gradient(135deg, rgba(189, 35, 47, ), rgba(58, 134, 239, 0.35));
-  border: 1px solid rgba(189, 35, 47, );
+  background: linear-gradient(135deg, rgba(189, 35, 47, 0.18), rgba(58, 134, 239, 0.35));
+  border: 1px solid rgba(189, 35, 47, 0.18);
   color: #ffffff;
   padding: 4px 10px;
   border-radius: 20px;
@@ -2567,5 +2645,5 @@
 .wai-view-profile-btn:hover {
   background: #bd232f;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(189, 35, 47, );
+  box-shadow: 0 4px 12px rgba(189, 35, 47, 0.18);
 }

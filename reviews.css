@@ -871,11 +871,15 @@
 @media (max-width: 680px) {
     .website-reviews-modal-overlay {
         padding: 0.35rem;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
     }
 
     .website-reviews-modal-shell {
         max-height: 95vh;
+        max-height: 95dvh;
         height: 94vh;
+        height: 94dvh;
         border-radius: 16px;
     }
 

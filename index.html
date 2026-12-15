@@ -59,45 +59,19 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 
     <!-- ── Own Stylesheets (versioned = long-cache safe) ── -->
-    <link rel="stylesheet" href="styles.css?v=119">
-    <link rel="stylesheet" href="ai-agent.css?v=36">
-    <link rel="stylesheet" href="onboarding.css?v=16">
-    <link rel="stylesheet" href="reviews.css?v=16">
-    <link rel="stylesheet" href="profile.css?v=1124">
+    <link rel="stylesheet" href="styles.css?v=129">
+    <link rel="stylesheet" href="ai-agent.css?v=37">
+    <link rel="stylesheet" href="onboarding.css?v=17">
+    <link rel="stylesheet" href="reviews.css?v=17">
+    <link rel="stylesheet" href="profile.css?v=1125">
 
-    <!-- ── Strict Anti-Zoom Lock (Pinch-to-zoom, Double-tap zoom, Gesture zoom, Ctrl/Cmd zoom) ── -->
+    <!-- ── Non-blocking Zoom Guard (allows smooth native single-finger scroll & rapid taps) ── -->
     <script>
         (function () {
             // Block iOS Safari gesture events (pinch zoom & rotate)
             document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
             document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
             document.addEventListener('gestureend', function (e) { e.preventDefault(); }, { passive: false });
-
-            // Block multi-touch pinch zoom (2 or more fingers)
-            document.addEventListener('touchstart', function (e) {
-                if (e.touches && e.touches.length > 1) {
-                    e.preventDefault();
-                }
-            }, { passive: false });
-
-            document.addEventListener('touchmove', function (e) {
-                if (e.touches && e.touches.length > 1) {
-                    e.preventDefault();
-                }
-            }, { passive: false });
-
-            // Block double-tap to zoom on mobile
-            var lastTouchEnd = 0;
-            document.addEventListener('touchend', function (e) {
-                var now = Date.now();
-                if (now - lastTouchEnd <= 300) {
-                    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-                    if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
-                        e.preventDefault();
-                    }
-                }
-                lastTouchEnd = now;
-            }, { passive: false });
 
             // Block desktop Ctrl/Cmd + Mouse Wheel zoom
             window.addEventListener('wheel', function (e) {
@@ -194,7 +168,7 @@
                         <path d="M19.07 4.93a10 10 0 0 1 0 14.14" class="sound-wave"></path>
                     </svg>
                 </button>
-                <div class="nav-icon">
+                <button type="button" class="nav-icon" id="nav-favorites-btn" aria-label="Favourites" title="My Favorite Foods" style="background:none;border:none;color:inherit;">
                     <!-- Inline SVG instead of external iconify request for favorite icon -->
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round" aria-label="Favourites">
@@ -202,7 +176,7 @@
                             d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
                         </path>
                     </svg>
-                </div>
+                </button>
                 <button class="auth-nav-btn" id="nav-auth-btn" aria-label="Sign In">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                         stroke-linecap="round" stroke-linejoin="round" class="auth-icon">
@@ -368,7 +342,7 @@
                     </a>
                 </li>
                 <li class="drawer-menu-item" style="--item-index: 6;">
-                    <a href="#" id="menu-adventure-intro" onclick="if(window.playAdventureAnimation) window.playAdventureAnimation(); const d=document.getElementById('menu-drawer'); if(d) d.classList.remove('open'); const ov=document.getElementById('drawer-overlay'); if(ov) ov.classList.remove('open'); return false;">
+                    <a href="#" id="menu-adventure-intro" onclick="if(window.closeMenuDrawer) window.closeMenuDrawer(); if(window.playAdventureAnimation) window.playAdventureAnimation(); return false;">
                         <span class="menu-item-icon">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -436,7 +410,7 @@
                     </a>
                 </li>
                 <li class="drawer-menu-item" style="--item-index: 2;">
-                    <a href="#" id="menu-mangaluru-home" onclick="renderHome(); const d=document.getElementById('menu-drawer'); if(d) d.classList.remove('open'); const ov=document.getElementById('drawer-overlay'); if(ov) ov.classList.remove('open'); return false;">
+                    <a href="#" id="menu-mangaluru-home" onclick="if(window.closeMenuDrawer) window.closeMenuDrawer(); renderHome(); return false;">
                         <span class="menu-item-icon">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -481,11 +455,11 @@
 
     <!-- Core app scripts - execute in dependency order -->
     <script defer src="reviews.js?v=18"></script>
-    <script defer src="scripts.js?v=1059"></script>
+    <script defer src="scripts.js?v=1065"></script>
     <script defer src="shortcut.js?v=3"></script>
-    <script defer src="profile.js?v=1127"></script>
-    <script defer src="ai-agent.js?v=36"></script>
-    <script defer src="onboarding.js?v=16"></script>
+    <script defer src="profile.js?v=1128"></script>
+    <script defer src="ai-agent.js?v=37"></script>
+    <script defer src="onboarding.js?v=17"></script>
 
     <!-- Third-party deferred (loaded after own scripts) -->
     <script defer src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>

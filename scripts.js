@@ -3824,9 +3824,12 @@ function clearBackgroundIntervals() {
 }
 
 function initNavbarFavoriteListener() {
-    const navbarFavBtn = document.querySelector('.nav-actions .nav-icon img[src*="favorite-outline"]')?.closest('.nav-icon') || 
+    const navbarFavBtn = document.getElementById('nav-favorites-btn') ||
+                          document.querySelector('.nav-actions .nav-icon') ||
+                          document.querySelector('.nav-actions .nav-icon img[src*="favorite-outline"]')?.closest('.nav-icon') || 
                           document.querySelector('.nav-icon img[alt="Fav"]')?.closest('.nav-icon');
-    if (navbarFavBtn) {
+    if (navbarFavBtn && !navbarFavBtn._hasFavListener) {
+        navbarFavBtn._hasFavListener = true;
         navbarFavBtn.addEventListener('click', (e) => {
             e.preventDefault();
             renderGlobalFavoritesPage();
@@ -4036,11 +4039,23 @@ function renderCategoryPage(categoryId, cityId = currentCityId) {
 console.log("Scripts initializing...");
 const app = document.getElementById('app');
 
+function unlockPageScroll() {
+    const mOverlay = document.getElementById('mandatory-auth-overlay');
+    const authOpen = mOverlay && mOverlay.style.display === 'flex';
+    const onboardingOpen = document.documentElement.classList.contains('we-onboarding-active');
+    if (!authOpen && !onboardingOpen) {
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+    }
+}
+window.unlockPageScroll = unlockPageScroll;
+
 // High-Performance GPU-Accelerated View Transition Runner
 function setAppContent(html, onMounted) {
     if (!app) return;
     document.body.classList.remove('is-home-view');
     clearBackgroundIntervals();
+    unlockPageScroll();
     app.classList.remove('page-transition-enter');
     // Scroll instantly to top before paint to prevent layout jumping
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -4087,7 +4102,7 @@ function switchMangaluruTab(tab) {
     const menuOffers = document.getElementById('menu-live-offers');
     const menuEvents = document.getElementById('menu-live-events');
 
-    const tabBtns = document.querySelectorAll('.mangaluru-tab-btn');
+    const tabBtns = document.querySelectorAll('.mangaluru-tab-btn, .mob-live-action-card');
     tabBtns.forEach(btn => {
         if (btn.getAttribute('data-tab') === tab) {
             btn.classList.add('active');
@@ -4242,10 +4257,7 @@ function initLiveNavListeners() {
         menuCat._hasLiveListener = true;
         menuCat.addEventListener('click', (e) => {
             e.preventDefault();
-            const d = document.getElementById('menu-drawer');
-            if (d) d.classList.remove('open');
-            const ov = document.getElementById('drawer-overlay');
-            if (ov) ov.classList.remove('open');
+            if (typeof window.closeMenuDrawer === 'function') window.closeMenuDrawer();
             switchMangaluruTab('categories');
         });
     }
@@ -4253,10 +4265,7 @@ function initLiveNavListeners() {
         menuOffers._hasLiveListener = true;
         menuOffers.addEventListener('click', (e) => {
             e.preventDefault();
-            const d = document.getElementById('menu-drawer');
-            if (d) d.classList.remove('open');
-            const ov = document.getElementById('drawer-overlay');
-            if (ov) ov.classList.remove('open');
+            if (typeof window.closeMenuDrawer === 'function') window.closeMenuDrawer();
             switchMangaluruTab('offers');
         });
     }
@@ -4264,10 +4273,7 @@ function initLiveNavListeners() {
         menuEvents._hasLiveListener = true;
         menuEvents.addEventListener('click', (e) => {
             e.preventDefault();
-            const d = document.getElementById('menu-drawer');
-            if (d) d.classList.remove('open');
-            const ov = document.getElementById('drawer-overlay');
-            if (ov) ov.classList.remove('open');
+            if (typeof window.closeMenuDrawer === 'function') window.closeMenuDrawer();
             switchMangaluruTab('events');
         });
     }
@@ -4418,7 +4424,7 @@ window.renderMobileOtherCities = function(activeCityId) {
         const c = MOBILE_CITIES_DATA[k];
         return `
             <div class="mob-other-card" onclick="renderDestination('${c.id}')">
-                <img src="${c.image}" alt="${c.name}" class="mob-other-card-img" onerror="this.onerror=null;this.src='assets/destinations/mangaluru_hd.jpg';">
+                <img src="${c.image}" alt="${c.name}" class="mob-other-card-img" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/destinations/mangaluru_hd.jpg';">
                 <div class="mob-other-card-overlay">
                     <div class="mob-other-title-row">
                         <span class="mob-other-card-name">${c.name}</span>
@@ -4528,7 +4534,7 @@ function renderHome() {
                     <div class="mob-search-container">
                         <div class="mob-search-box">
                             <svg class="mob-search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bd232f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                            <input type="text" class="mob-search-field" id="mob-search-input" placeholder="Search beaches, temples, parks in Karnataka..." oninput="filterMobileHomePlaces(this.value)">
+                            <input type="text" class="mob-search-field" id="mob-search-input" placeholder="Search places, beaches, temples..." oninput="filterMobileHomePlaces(this.value)">
                             <button type="button" class="mob-filter-ico-btn" onclick="document.getElementById('mob-search-input').focus()">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bd232f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
                             </button>
@@ -4545,7 +4551,7 @@ function renderHome() {
 
                     <!-- Featured Hero City Card -->
                     <div class="mob-hero-dest-card" id="mob-hero-card" onclick="renderDestination(window.currentMobileCityId || 'mangaluru')">
-                        <img src="assets/destinations/mangaluru_hd.jpg" alt="Featured Destination" id="mob-hero-img" class="mob-hero-dest-img">
+                        <img src="assets/destinations/mangaluru_hd.jpg" alt="Featured Destination" id="mob-hero-img" class="mob-hero-dest-img" decoding="async" fetchpriority="high">
                         <div class="mob-hero-dest-scrim"></div>
                         <div class="mob-hero-dest-glass">
                             <div class="mob-hero-glass-top">
@@ -4779,6 +4785,66 @@ function renderDestination(id) {
                             <span class="live-nav-dot pulse-purple"></span>
                             <span>Live Events</span>
                         </button>
+                    </div>
+                    <div class="mob-live-cards-scroller" role="region" aria-label="Live Sections">
+                        <div class="mob-live-cards-marquee" id="mob-live-cards-marquee">
+                            <button type="button" class="mob-live-action-card mob-live-card-events" data-tab="events" onclick="switchMangaluruTab('events')">
+                                <span class="mob-live-card-orb" aria-hidden="true"></span>
+                                <span class="mob-live-icon-pill" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor"/></svg>
+                                    <span class="mob-live-pulse-dot"></span>
+                                </span>
+                                <span class="mob-live-card-body">
+                                    <span class="mob-live-card-title">Live Events</span>
+                                    <span class="mob-live-card-sub">Festivals &amp; nights</span>
+                                </span>
+                                <span class="mob-live-arrow-pill" aria-hidden="true">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                                </span>
+                            </button>
+                            <button type="button" class="mob-live-action-card mob-live-card-offers" data-tab="offers" onclick="switchMangaluruTab('offers')">
+                                <span class="mob-live-card-orb" aria-hidden="true"></span>
+                                <span class="mob-live-icon-pill" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                                    <span class="mob-live-pulse-dot"></span>
+                                </span>
+                                <span class="mob-live-card-body">
+                                    <span class="mob-live-card-title">Live Offers</span>
+                                    <span class="mob-live-card-sub">Dining &amp; stays</span>
+                                </span>
+                                <span class="mob-live-arrow-pill" aria-hidden="true">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                                </span>
+                            </button>
+                            <button type="button" class="mob-live-action-card mob-live-card-events" data-tab="events" aria-hidden="true" tabindex="-1" onclick="switchMangaluruTab('events')">
+                                <span class="mob-live-card-orb" aria-hidden="true"></span>
+                                <span class="mob-live-icon-pill" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor"/></svg>
+                                    <span class="mob-live-pulse-dot"></span>
+                                </span>
+                                <span class="mob-live-card-body">
+                                    <span class="mob-live-card-title">Live Events</span>
+                                    <span class="mob-live-card-sub">Festivals &amp; nights</span>
+                                </span>
+                                <span class="mob-live-arrow-pill" aria-hidden="true">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                                </span>
+                            </button>
+                            <button type="button" class="mob-live-action-card mob-live-card-offers" data-tab="offers" aria-hidden="true" tabindex="-1" onclick="switchMangaluruTab('offers')">
+                                <span class="mob-live-card-orb" aria-hidden="true"></span>
+                                <span class="mob-live-icon-pill" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                                    <span class="mob-live-pulse-dot"></span>
+                                </span>
+                                <span class="mob-live-card-body">
+                                    <span class="mob-live-card-title">Live Offers</span>
+                                    <span class="mob-live-card-sub">Dining &amp; stays</span>
+                                </span>
+                                <span class="mob-live-arrow-pill" aria-hidden="true">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                                </span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             ` : ''}
@@ -8221,11 +8287,6 @@ function renderFallbackSetupCard(container, placeId, customErrorMsg) {
             <div class="gmaps-code-box">
                 # backend/.env<br>
                 PORT=3000<br>
-                GOOGLE_PLACES_API_KEY=your_actual_api_key_here
-            </div>
-
-            <div style="font-size: 0.8rem; color: var(--text-light); margin-top: 0.5rem; line-height: 1.4;">
-                📍 <strong>Mapped Google Place ID:</strong><br>
                 <code style="word-break: break-all; background: rgba(0,0,0,0.05); padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 4px;">${placeId}</code>
             </div>
         </div>
@@ -8826,8 +8887,10 @@ function initPlaceImageSliders() {
             menuDrawer.classList.remove('active');
             drawerOverlay.classList.remove('active');
             document.body.style.overflow = ''; // Restore body scroll
+            document.documentElement.style.overflow = '';
         }
     }
+    window.closeMenuDrawer = () => toggleDrawer(false);
 
     hamburgerBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -10419,7 +10482,8 @@ function initPlaceImageSliders() {
         mOverlay.addEventListener('click', (e) => {
             if (e.target === mOverlay) {
                 mOverlay.style.display = 'none';
-                document.body.style.overflow = 'auto';
+                document.body.style.overflow = '';
+                document.documentElement.style.overflow = '';
                 localStorage.setItem(AUTH_PROMPT_SHOWN_KEY, 'true');
                 const signInContainer = document.getElementById('sign-in-container');
                 if (window.Clerk && signInContainer && typeof window.Clerk.unmountSignIn === 'function') {
@@ -10932,11 +10996,14 @@ if (document.readyState === 'loading') {
 
     function cleanupModalsAndOverlays() {
         try {
-            const drawer = document.getElementById('drawer');
+            const drawer = document.getElementById('menu-drawer');
+            const hamburgerBtn = document.getElementById('hamburger-menu-btn');
             const drawerOverlay = document.querySelector('.drawer-overlay');
             if (drawer) drawer.classList.remove('active');
+            if (hamburgerBtn) hamburgerBtn.classList.remove('active');
             if (drawerOverlay) drawerOverlay.classList.remove('active');
             document.body.style.overflow = '';
+            document.documentElement.style.overflow = '';
 
             document.querySelectorAll('.menu-modal-overlay').forEach(modal => {
                 modal.classList.remove('active');
