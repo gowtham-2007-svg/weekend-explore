@@ -3839,6 +3839,9 @@ function bindDoubleTapListeners() {
 }
 
 function renderFoodCategoryPage(cityId) {
+    if (window.WeekendHistory) {
+        window.WeekendHistory.pushRoute({ weRouteKey: 'food:' + cityId, weType: 'food', cityId });
+    }
     clearBackgroundIntervals();
 
     const cityData = cityCategoryData[cityId];
@@ -3903,13 +3906,20 @@ function renderFoodCategoryPage(cityId) {
         if (backToCityBtn) {
             backToCityBtn.addEventListener('click', (e) => {
                 e.preventDefault();
-                renderDestination(cityId);
+                if (window.WeekendHistory && window.WeekendHistory.canGoBackTo('dest:' + cityId)) {
+                    window.history.back();
+                } else {
+                    renderDestination(cityId);
+                }
             });
         }
     });
 }
 
 function renderGlobalFavoritesPage() {
+    if (window.WeekendHistory) {
+        window.WeekendHistory.pushRoute({ weRouteKey: 'favorites', weType: 'favorites' });
+    }
     if (typeof setNavbarMode === 'function') setNavbarMode('default');
     const favFoodNames = getFavoriteFoods();
     const savedPlaces = window.WeekendUserData ? window.WeekendUserData.getSavedPlaces() : [];
@@ -4146,6 +4156,9 @@ function renderCategoryPage(categoryId, cityId = currentCityId) {
         renderFoodCategoryPage(cityId);
         return;
     }
+    if (window.WeekendHistory) {
+        window.WeekendHistory.pushRoute({ weRouteKey: 'cat:' + cityId + ':' + categoryId, weType: 'category', cityId, categoryId });
+    }
     const cityData = cityCategoryData[cityId];
     if (!cityData) return;
     const category = cityData[categoryId];
@@ -4311,7 +4324,11 @@ function renderCategoryPage(categoryId, cityId = currentCityId) {
         if (backToCityBtn) {
             backToCityBtn.addEventListener('click', (e) => {
                 e.preventDefault();
-                renderDestination(cityId);
+                if (window.WeekendHistory && window.WeekendHistory.canGoBackTo('dest:' + cityId)) {
+                    window.history.back();
+                } else {
+                    renderDestination(cityId);
+                }
             });
         }
 
@@ -4481,9 +4498,15 @@ function showLaunchingSoonModal(feature = 'Live Events') {
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
     document.body.style.overflow = 'hidden';
+    if (window.WeekendHistory) {
+        window.WeekendHistory.pushOverlay('launching-soon', () => closeLaunchingSoonModal(false));
+    }
 }
 
 function closeLaunchingSoonModal(returnToCategories = false) {
+    if (window.WeekendHistory) {
+        window.WeekendHistory.clearOverlay('launching-soon');
+    }
     const modal = document.getElementById('launching-soon-modal');
     if (modal) {
         modal.classList.add('fade-out');
@@ -4815,6 +4838,9 @@ window.switchMobileHomeCity = function(cityId) {
 
     renderMobileCategories(cityId);
     renderMobileOtherCities(cityId);
+    if (window.WeekendHistory) {
+        window.WeekendHistory.updateHomeCity(cityId);
+    }
 };
 
 window.renderMobileCategories = function(cityId) {
@@ -4875,6 +4901,9 @@ window.filterMobileHomePlaces = function(query) {
 };
 
 function renderHome() {
+    if (window.WeekendHistory) {
+        window.WeekendHistory.pushRoute({ weRouteKey: 'home', weType: 'home' });
+    }
     window.currentCityId = null;
     setNavbarMode('default');
     if (window.WeekendAI && typeof window.WeekendAI.hide === 'function') {
@@ -5026,8 +5055,12 @@ function renderHome() {
         }
         // Initialize mobile home state
         window.currentMobileCityId = window.currentMobileCityId || 'mangaluru';
-        renderMobileCategories(window.currentMobileCityId);
-        renderMobileOtherCities(window.currentMobileCityId);
+        if (window.currentMobileCityId !== 'mangaluru' && typeof window.switchMobileHomeCity === 'function') {
+            window.switchMobileHomeCity(window.currentMobileCityId);
+        } else {
+            renderMobileCategories(window.currentMobileCityId);
+            renderMobileOtherCities(window.currentMobileCityId);
+        }
         if (typeof window.syncMobileHeaderAuth === 'function') window.syncMobileHeaderAuth();
 
         // Add click listeners to cards
@@ -5094,14 +5127,18 @@ function showUnderDevelopmentModal(cityName = 'Bangalore – East & West') {
 }
 
 function renderDestination(id) {
-    document.body.classList.remove('is-home-view');
     if (id === 'bangalore_east_west') {
+        document.body.classList.remove('is-home-view');
         showUnderDevelopmentModal('Bangalore – East & West');
         return;
     }
+    document.body.classList.remove('is-home-view');
     clearBackgroundIntervals();
     const dest = destinations.find(d => d.id === id);
     if (!dest) return;
+    if (window.WeekendHistory) {
+        window.WeekendHistory.pushRoute({ weRouteKey: 'dest:' + id, weType: 'destination', cityId: id });
+    }
 
     currentCityId = id;
     window.currentCityId = id;
@@ -5409,9 +5446,324 @@ function renderDestination(id) {
     });
 }
 
+// Phone Back Button & SPA History Navigation Controller (Android + iOS)
+window.WeekendHistory = (function () {
+    const STORAGE_KEY = 'we_visited_history_v1';
+    let initialized = false;
+    let restoring = false;
+    let visitedStack = [];
+    let currentIdx = 0;
+    let activeOverlay = null;
+    let overlayGen = 0;
+    let pageNavGen = 0;
+    let ignoreNextOverlayPop = false;
+    let skipHomePopSync = false;
+
+    function baseHomeUrl() {
+        return window.location.pathname + window.location.search;
+    }
+
+    function hashForRoute(entry) {
+        if (!entry || entry.weType === 'home') return baseHomeUrl();
+        if (entry.weType === 'destination') return '#city-' + entry.cityId;
+        if (entry.weType === 'category') return '#cat-' + entry.cityId + '--' + entry.categoryId;
+        if (entry.weType === 'food') return '#food-' + entry.cityId;
+        if (entry.weType === 'favorites') return '#favorites';
+        return baseHomeUrl();
+    }
+
+    function parseHash(hashStr) {
+        const h = (hashStr || '').replace(/^#/, '');
+        if (!h || h === 'home') return { weRouteKey: 'home', weType: 'home' };
+        if (h === 'favorites') return { weRouteKey: 'favorites', weType: 'favorites' };
+        if (h.startsWith('city-')) {
+            const cityId = h.slice(5);
+            return cityId ? { weRouteKey: 'dest:' + cityId, weType: 'destination', cityId } : null;
+        }
+        if (h.startsWith('food-')) {
+            const cityId = h.slice(5);
+            return cityId ? { weRouteKey: 'food:' + cityId, weType: 'food', cityId } : null;
+        }
+        if (h.startsWith('cat-')) {
+            const raw = h.slice(4);
+            const sep = raw.indexOf('--');
+            if (sep > 0) {
+                const cityId = raw.slice(0, sep);
+                const categoryId = raw.slice(sep + 2);
+                if (cityId && categoryId) {
+                    return { weRouteKey: 'cat:' + cityId + ':' + categoryId, weType: 'category', cityId, categoryId };
+                }
+            }
+        }
+        return null;
+    }
+
+    function persist() {
+        try {
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+                stack: visitedStack,
+                currentIdx: currentIdx,
+                mobCityId: window.currentMobileCityId || 'mangaluru'
+            }));
+        } catch (e) {}
+    }
+
+    function saveScrollSnapshot() {
+        if (!visitedStack[currentIdx]) return;
+        visitedStack[currentIdx].scrollY = window.scrollY || 0;
+        visitedStack[currentIdx].mobCityId = window.currentMobileCityId || 'mangaluru';
+        try {
+            if (window.history.state && window.history.state.weIdx === currentIdx && !window.history.state.weOverlay) {
+                window.history.replaceState({ ...visitedStack[currentIdx] }, '', window.location.href);
+            }
+        } catch (e) {}
+        persist();
+    }
+
+    function renderEntry(entry) {
+        if (!entry) return;
+        restoring = true;
+        try {
+            if (entry.mobCityId) window.currentMobileCityId = entry.mobCityId;
+            if (entry.weType === 'destination' && entry.cityId) {
+                renderDestination(entry.cityId);
+            } else if (entry.weType === 'category' && entry.cityId && entry.categoryId) {
+                renderCategoryPage(entry.categoryId, entry.cityId);
+            } else if (entry.weType === 'food' && entry.cityId) {
+                renderFoodCategoryPage(entry.cityId);
+            } else if (entry.weType === 'favorites') {
+                renderGlobalFavoritesPage();
+            } else {
+                renderHome();
+            }
+            const targetScroll = Number(entry.scrollY || 0);
+            if (targetScroll > 0) {
+                requestAnimationFrame(() => window.scrollTo({ top: targetScroll, behavior: 'instant' }));
+            }
+        } finally {
+            restoring = false;
+        }
+    }
+
+    function pushRoute(entry) {
+        if (!initialized || restoring) return;
+        const cur = visitedStack[currentIdx];
+        if (cur && cur.weRouteKey === entry.weRouteKey) return;
+
+        pageNavGen++;
+        if (activeOverlay && typeof activeOverlay.closeFn === 'function') {
+            const fn = activeOverlay.closeFn;
+            activeOverlay = null;
+            overlayGen++;
+            restoring = true;
+            try { fn(); } catch (e) {} finally { restoring = false; }
+        }
+
+        if (entry.weType === 'home' && currentIdx > 0 && visitedStack[0] && visitedStack[0].weType === 'home') {
+            const delta = -currentIdx;
+            currentIdx = 0;
+            visitedStack = [visitedStack[0]];
+            visitedStack[0].mobCityId = window.currentMobileCityId || visitedStack[0].mobCityId || 'mangaluru';
+            visitedStack[0].scrollY = 0;
+            persist();
+            skipHomePopSync = true;
+            try {
+                window.history.go(delta);
+            } catch (e) {
+                skipHomePopSync = false;
+            }
+            return;
+        }
+
+        saveScrollSnapshot();
+        const nextIdx = currentIdx + 1;
+        const fullEntry = {
+            ...entry,
+            weIdx: nextIdx,
+            mobCityId: window.currentMobileCityId || 'mangaluru',
+            scrollY: 0
+        };
+        visitedStack = visitedStack.slice(0, nextIdx);
+        visitedStack.push(fullEntry);
+        currentIdx = nextIdx;
+        persist();
+        try {
+            window.history.pushState(fullEntry, '', hashForRoute(fullEntry));
+        } catch (e) {}
+    }
+
+    function pushOverlay(key, closeFn) {
+        if (!initialized || restoring) return;
+        overlayGen++;
+        const basePage = visitedStack[currentIdx] || { weIdx: currentIdx, weRouteKey: 'home', weType: 'home' };
+        const overlayState = { ...basePage, weOverlay: key, weOverlayGen: overlayGen };
+        const hadOverlay = !!(window.history.state && window.history.state.weOverlay);
+        activeOverlay = { key, closeFn, gen: overlayGen };
+        try {
+            if (hadOverlay) {
+                window.history.replaceState(overlayState, '', window.location.href);
+            } else {
+                window.history.pushState(overlayState, '', window.location.href);
+            }
+        } catch (e) {}
+    }
+
+    function clearOverlay(key) {
+        if (restoring || !activeOverlay || (key && activeOverlay.key !== key)) return;
+        const closingGen = activeOverlay.gen;
+        const closingPageGen = pageNavGen;
+        activeOverlay = null;
+        setTimeout(() => {
+            if (!activeOverlay && overlayGen === closingGen && pageNavGen === closingPageGen &&
+                window.history.state && window.history.state.weOverlay === key) {
+                ignoreNextOverlayPop = true;
+                try {
+                    window.history.back();
+                } catch (e) {
+                    ignoreNextOverlayPop = false;
+                }
+            }
+        }, 0);
+    }
+
+    function canGoBackTo(routeKey) {
+        return currentIdx > 0 && visitedStack[currentIdx - 1] && visitedStack[currentIdx - 1].weRouteKey === routeKey;
+    }
+
+    function updateHomeCity(cityId) {
+        if (visitedStack[0] && visitedStack[0].weType === 'home') {
+            visitedStack[0].mobCityId = cityId;
+            if (currentIdx === 0 && window.history.state && window.history.state.weType === 'home' && !window.history.state.weOverlay) {
+                try {
+                    window.history.replaceState({ ...visitedStack[0] }, '', window.location.href);
+                } catch (e) {}
+            }
+            persist();
+        }
+    }
+
+    function getVisitedPages() {
+        return visitedStack.slice(0, currentIdx + 1);
+    }
+
+    window.addEventListener('popstate', (event) => {
+        if (!initialized) return;
+
+        if (ignoreNextOverlayPop) {
+            ignoreNextOverlayPop = false;
+            return;
+        }
+
+        if (activeOverlay && typeof activeOverlay.closeFn === 'function') {
+            const fn = activeOverlay.closeFn;
+            activeOverlay = null;
+            overlayGen++;
+            restoring = true;
+            try { fn(); } catch (e) {} finally { restoring = false; }
+            return;
+        }
+
+        const st = event.state;
+        if (skipHomePopSync && st && st.weType === 'home' && st.weIdx === 0) {
+            skipHomePopSync = false;
+            return;
+        }
+        skipHomePopSync = false;
+
+        let target = (st && st.weRouteKey) ? st : parseHash(window.location.hash);
+        if (!target) {
+            target = { weIdx: 0, weRouteKey: 'home', weType: 'home', mobCityId: (visitedStack[0] && visitedStack[0].mobCityId) || 'mangaluru', scrollY: 0 };
+        }
+
+        if (typeof target.weIdx === 'number' && target.weIdx >= 0) {
+            currentIdx = target.weIdx;
+            if (!visitedStack[currentIdx] || visitedStack[currentIdx].weRouteKey !== target.weRouteKey) {
+                visitedStack[currentIdx] = target;
+            }
+        } else {
+            const foundIdx = visitedStack.findIndex(x => x.weRouteKey === target.weRouteKey);
+            currentIdx = foundIdx >= 0 ? foundIdx : 0;
+        }
+        persist();
+        renderEntry(visitedStack[currentIdx] || target);
+    });
+
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted && typeof window.syncMobileHeaderAuth === 'function') {
+            window.syncMobileHeaderAuth();
+        }
+    });
+
+    function init() {
+        if (initialized) return;
+        let saved = null;
+        try {
+            const raw = sessionStorage.getItem(STORAGE_KEY);
+            if (raw) saved = JSON.parse(raw);
+        } catch (e) {}
+
+        const stateTarget = (window.history.state && window.history.state.weRouteKey) ? window.history.state : null;
+        const hashTarget = parseHash(window.location.hash);
+        const initialTarget = stateTarget || (hashTarget && hashTarget.weType !== 'home' ? hashTarget : null);
+
+        if (saved && Array.isArray(saved.stack) && saved.stack.length > 0 && saved.stack[0].weType === 'home') {
+            visitedStack = saved.stack;
+            if (saved.mobCityId) window.currentMobileCityId = saved.mobCityId;
+        } else {
+            visitedStack = [{
+                weIdx: 0,
+                weRouteKey: 'home',
+                weType: 'home',
+                mobCityId: window.currentMobileCityId || 'mangaluru',
+                scrollY: 0
+            }];
+        }
+
+        initialized = true;
+
+        if (initialTarget && initialTarget.weType !== 'home') {
+            const matchIdx = visitedStack.findIndex(x => x.weRouteKey === initialTarget.weRouteKey);
+            if (matchIdx > 0) {
+                currentIdx = matchIdx;
+                visitedStack[currentIdx] = { ...visitedStack[currentIdx], ...initialTarget, weIdx: currentIdx };
+            } else {
+                currentIdx = visitedStack.length;
+                visitedStack.push({ ...initialTarget, weIdx: currentIdx });
+            }
+            try {
+                window.history.replaceState(visitedStack[currentIdx], '', hashForRoute(visitedStack[currentIdx]));
+            } catch (e) {}
+            persist();
+            renderEntry(visitedStack[currentIdx]);
+        } else {
+            currentIdx = 0;
+            visitedStack = [visitedStack[0]];
+            try {
+                window.history.replaceState(visitedStack[0], '', baseHomeUrl());
+            } catch (e) {}
+            persist();
+            if (visitedStack[0].mobCityId && visitedStack[0].mobCityId !== 'mangaluru' && typeof window.switchMobileHomeCity === 'function') {
+                window.switchMobileHomeCity(visitedStack[0].mobCityId);
+            }
+        }
+    }
+
+    return {
+        init,
+        pushRoute,
+        pushOverlay,
+        clearOverlay,
+        canGoBackTo,
+        updateHomeCity,
+        getVisitedPages,
+        isRestoring: () => restoring
+    };
+})();
+
 // Initial render
 window.renderHome = renderHome;
 renderHome();
+window.WeekendHistory.init();
 initNavbarFavoriteListener();
 
 function openMustWatchModal(category, cityId = currentCityId) {
@@ -5629,12 +5981,18 @@ function openMustWatchModal(category, cityId = currentCityId) {
         }, 100);
 
         const closeModal = () => {
+            if (window.WeekendHistory) {
+                window.WeekendHistory.clearOverlay('must-watch');
+            }
             overlay.classList.remove('active');
             // Wait for transition to complete before removing from DOM
             setTimeout(() => {
                 overlay.remove();
             }, 600);
         };
+        if (window.WeekendHistory) {
+            window.WeekendHistory.pushOverlay('must-watch', closeModal);
+        }
 
         closeBtn.addEventListener('click', closeModal);
         overlay.addEventListener('click', (e) => {
@@ -6109,12 +6467,18 @@ function openCityMustWatchModal(cityId) {
         const closeBtn = document.getElementById('mangaluru-must-watch-close-btn');
 
         const closeModal = () => {
+            if (window.WeekendHistory) {
+                window.WeekendHistory.clearOverlay('city-must-watch');
+            }
             overlay.classList.remove('active');
             // Wait for transition to complete before removing from DOM
             setTimeout(() => {
                 overlay.remove();
             }, 600);
         };
+        if (window.WeekendHistory) {
+            window.WeekendHistory.pushOverlay('city-must-watch', closeModal);
+        }
 
         // Smooth scale entrance
         setTimeout(() => {
@@ -8491,9 +8855,15 @@ function openGeoModal(userLat, userLng, destLat, destLng, destName, distance, du
     }, 20);
 
     const closeDrawer = () => {
+        if (window.WeekendHistory) {
+            window.WeekendHistory.clearOverlay('geo-drawer');
+        }
         overlay.classList.remove('active');
         setTimeout(() => overlay.remove(), 400);
     };
+    if (window.WeekendHistory) {
+        window.WeekendHistory.pushOverlay('geo-drawer', closeDrawer);
+    }
 
     closeBtn.addEventListener('click', closeDrawer);
     overlay.addEventListener('click', (e) => {
@@ -9312,7 +9682,13 @@ function initPlaceImageSliders() {
             menuDrawer.classList.add('active');
             drawerOverlay.classList.add('active');
             document.body.style.overflow = 'hidden'; // Prevent body scroll
+            if (window.WeekendHistory) {
+                window.WeekendHistory.pushOverlay('drawer', () => toggleDrawer(false));
+            }
         } else {
+            if (window.WeekendHistory) {
+                window.WeekendHistory.clearOverlay('drawer');
+            }
             hamburgerBtn.classList.remove('active');
             menuDrawer.classList.remove('active');
             drawerOverlay.classList.remove('active');
@@ -9417,25 +9793,28 @@ function initPlaceImageSliders() {
             overlay.classList.add('active');
         });
 
-        // Close on close button or overlay click
-        const closeBtn = overlay.querySelector('.menu-modal-close');
-        closeBtn.addEventListener('click', () => {
+        const closeInteractive = () => {
+            if (window.WeekendHistory) {
+                window.WeekendHistory.clearOverlay('interactive-modal');
+            }
             overlay.classList.remove('active');
             setTimeout(() => overlay.remove(), 400);
             document.querySelectorAll('.nav-links .nav-link').forEach(link => link.classList.remove('active'));
             if (window.speechSynthesis) {
                 window.speechSynthesis.cancel();
             }
-        });
+        };
+        if (window.WeekendHistory) {
+            window.WeekendHistory.pushOverlay('interactive-modal', closeInteractive);
+        }
+
+        // Close on close button or overlay click
+        const closeBtn = overlay.querySelector('.menu-modal-close');
+        closeBtn.addEventListener('click', closeInteractive);
 
         overlay.addEventListener('click', (e) => {
             if (e.target === overlay) {
-                overlay.classList.remove('active');
-                setTimeout(() => overlay.remove(), 400);
-                document.querySelectorAll('.nav-links .nav-link').forEach(link => link.classList.remove('active'));
-                if (window.speechSynthesis) {
-                    window.speechSynthesis.cancel();
-                }
+                closeInteractive();
             }
         });
 
@@ -11608,13 +11987,6 @@ if (document.readyState === 'loading') {
                 showHomeShortcutToast('Returned to Top');
             } else {
                 showHomeShortcutToast('Home Page');
-                window.location.href = '/';
-            }
-
-            if (window.location.pathname !== '/' || window.location.search || window.location.hash) {
-                try {
-                    window.history.pushState(null, '', '/');
-                } catch (e) {}
             }
         } else {
             window.location.href = '/';

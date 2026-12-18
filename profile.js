@@ -530,6 +530,9 @@
       const overlay = document.getElementById('exp-profile-overlay');
       if (overlay) overlay.classList.add('open');
       document.body.style.overflow = 'hidden';
+      if (window.WeekendHistory) {
+        window.WeekendHistory.pushOverlay('profile', () => window.ExplorerProfile.close());
+      }
     },
 
     openForUser: function (userName, meta) {
@@ -560,12 +563,18 @@
       const overlay = document.getElementById('exp-profile-overlay');
       if (overlay) overlay.classList.add('open');
       document.body.style.overflow = 'hidden';
+      if (window.WeekendHistory) {
+        window.WeekendHistory.pushOverlay('profile', () => window.ExplorerProfile.close());
+      }
     },
 
     close: function () {
       const overlay = document.getElementById('exp-profile-overlay');
       if (overlay) overlay.classList.remove('open');
       document.body.style.overflow = '';
+      if (window.WeekendHistory) {
+        window.WeekendHistory.clearOverlay('profile');
+      }
     },
 
     // Synchronizes authenticated Clerk / Google account data strictly per unique userId

@@ -486,6 +486,9 @@
         requestAnimationFrame(() => {
             modalOverlay.classList.add('active');
         });
+        if (window.WeekendHistory) {
+            window.WeekendHistory.pushOverlay('reviews', closeReviewsModal);
+        }
 
         bindModalEvents();
         startLivePoll();
@@ -508,6 +511,9 @@
     }
 
     function closeReviewsModal() {
+        if (window.WeekendHistory) {
+            window.WeekendHistory.clearOverlay('reviews');
+        }
         stopLivePoll();
         const modalOverlay = document.getElementById('website-reviews-modal-overlay');
         if (modalOverlay) {

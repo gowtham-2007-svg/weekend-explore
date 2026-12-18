@@ -3244,6 +3244,9 @@
     if (window.innerWidth <= 768) {
       document.body.style.overflow = 'hidden';
     }
+    if (window.WeekendHistory) {
+      window.WeekendHistory.pushOverlay('ai-chat', closeChat);
+    }
 
     if (DOM.chatBody && DOM.chatBody.children.length === 0) {
       // Speak the greeting as soon as chat opens
@@ -3257,6 +3260,9 @@
   }
 
   function closeChat() {
+    if (window.WeekendHistory) {
+      window.WeekendHistory.clearOverlay('ai-chat');
+    }
     if (DOM.window) DOM.window.classList.remove('wai-open');
     if (DOM.backdrop) DOM.backdrop.classList.remove('wai-open');
     document.body.style.overflow = '';
