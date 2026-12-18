@@ -3,7 +3,7 @@ const destinations = [
         id: 'mangaluru',
         name: 'Mangaluru',
         image: 'assets/destinations/mangaluru_hd.jpg',
-        color: '#bd232f',
+        color: '#7a0e29',
         famousPlaces: [
             {
                 name: 'Panambur Beach',
@@ -31,7 +31,7 @@ const destinations = [
         id: 'mysuru',
         name: 'Mysuru – North & South',
         image: 'assets/destinations/mysuru_hd.jpg?v=2',
-        color: '#bd232f',
+        color: '#7a0e29',
         famousPlaces: [
             {
                 name: 'Mysore Palace',
@@ -87,7 +87,7 @@ const destinations = [
         id: 'bangalore',
         name: 'Bangalore – North & South',
         image: 'assets/destinations/bangalore_hd.jpg',
-        color: '#bd232f',
+        color: '#7a0e29',
         famousPlaces: [
             {
                 name: 'Lalbagh Botanical Garden',
@@ -184,7 +184,7 @@ const destinations = [
         id: 'manipal',
         name: 'Manipal',
         image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=70&w=600&fm=webp',
-        color: '#bd232f',
+        color: '#7a0e29',
         disabled: false,
         famousPlaces: [
             {
@@ -3886,9 +3886,9 @@ function renderFoodCategoryPage(cityId) {
                                     <span><strong>Best Time:</strong> ${place.bestTime}</span>
                                 </div>
                             </div>
-                            <div class="best-food-box" style="background: rgba(189, 35, 47, 0.05); border-color: #BBF7D0; margin-top: 1rem;">
+                            <div class="best-food-box" style="background: rgba(122, 14, 41, 0.05); border-color: #BBF7D0; margin-top: 1rem;">
                                 <div>
-                                    <div class="best-food-title" style="color: #bd232f;">Best Choice</div>
+                                    <div class="best-food-title" style="color: #7a0e29;">Best Choice</div>
                                     <div class="best-food-name">${place.bestChoice}</div>
                                 </div>
                             </div>
@@ -3953,8 +3953,8 @@ function renderGlobalFavoritesPage() {
                     <div class="place-card" style="display:flex;flex-direction:column;justify-content:space-between;">
                         <div class="place-info">
                             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;">
-                                <span style="font-size:0.75rem;background:#fff1f2;color:#bd232f;padding:3px 10px;border-radius:12px;font-weight:700;">${p.cityName || 'Karnataka'}</span>
-                                <button type="button" onclick="window.WeekendUserData.toggleSavedPlace({name: '${String(p.name).replace(/'/g, "\\'")}', cityId: '${p.cityId || ''}'}); renderGlobalFavoritesPage();" style="background:none;border:1px solid #e2e8f0;border-radius:999px;padding:3px 10px;font-size:0.74rem;font-weight:700;color:#bd232f;cursor:pointer;">Remove</button>
+                                <span style="font-size:0.75rem;background:#fff1f2;color:#7a0e29;padding:3px 10px;border-radius:12px;font-weight:700;">${p.cityName || 'Karnataka'}</span>
+                                <button type="button" onclick="window.WeekendUserData.toggleSavedPlace({name: '${String(p.name).replace(/'/g, "\\'")}', cityId: '${p.cityId || ''}'}); renderGlobalFavoritesPage();" style="background:none;border:1px solid #e2e8f0;border-radius:999px;padding:3px 10px;font-size:0.74rem;font-weight:700;color:#7a0e29;cursor:pointer;">Remove</button>
                             </div>
                             <h3 style="margin:0 0 0.5rem;">${p.name}</h3>
                             <button type="button" class="view-details-btn" onclick="renderDestination('${p.cityId || 'mangaluru'}')" style="margin-top:0.5rem;width:100%;">Explore City →</button>
@@ -3973,8 +3973,8 @@ function renderGlobalFavoritesPage() {
                     <div class="place-card" style="display:flex;flex-direction:column;justify-content:space-between;">
                         <div class="place-info">
                             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
-                                <span style="font-size:0.75rem;background:#bd232f;color:#fff;padding:3px 10px;border-radius:12px;font-weight:700;">${plan.city || 'Trip Plan'}</span>
-                                <button type="button" onclick="window.WeekendUserData.removeSavedPlan('${plan.id}'); renderGlobalFavoritesPage();" style="background:none;border:1px solid #e2e8f0;border-radius:999px;padding:3px 10px;font-size:0.74rem;font-weight:700;color:#bd232f;cursor:pointer;">Remove</button>
+                                <span style="font-size:0.75rem;background:#7a0e29;color:#fff;padding:3px 10px;border-radius:12px;font-weight:700;">${plan.city || 'Trip Plan'}</span>
+                                <button type="button" onclick="window.WeekendUserData.removeSavedPlan('${plan.id}'); renderGlobalFavoritesPage();" style="background:none;border:1px solid #e2e8f0;border-radius:999px;padding:3px 10px;font-size:0.74rem;font-weight:700;color:#7a0e29;cursor:pointer;">Remove</button>
                             </div>
                             <h3 style="margin:0 0 0.35rem;">${plan.city} Itinerary</h3>
                             <p style="margin:0 0 0.75rem;font-size:0.85rem;color:#555;">Budget: ₹${plan.budget || 0} • ${plan.people || 1} traveler(s) • ${(plan.stops || []).length} stop(s)</p>
@@ -4021,9 +4021,9 @@ function renderGlobalFavoritesPage() {
                                 <h3>${place.name}</h3>
                             </div>
                             <p>${place.description}</p>
-                            <div class="best-food-box" style="background: rgba(189, 35, 47, 0.05); border-color: #BBF7D0; margin-top: 1rem;">
+                            <div class="best-food-box" style="background: rgba(122, 14, 41, 0.05); border-color: #BBF7D0; margin-top: 1rem;">
                                 <div>
-                                    <div class="best-food-title" style="color: #bd232f;">Best Choice</div>
+                                    <div class="best-food-title" style="color: #7a0e29;">Best Choice</div>
                                     <div class="best-food-name">${place.bestChoice}</div>
                                 </div>
                             </div>
@@ -4283,9 +4283,9 @@ function renderCategoryPage(categoryId, cityId = currentCityId) {
                                 </div>
                             </div>
                             ` : place.bestChoice ? `
-                            <div class="best-food-box" style="background: rgba(189, 35, 47, 0.05); border-color: #BBF7D0;">
+                            <div class="best-food-box" style="background: rgba(122, 14, 41, 0.05); border-color: #BBF7D0;">
                                 <div>
-                                    <div class="best-food-title" style="color: #bd232f;">Best Choice</div>
+                                    <div class="best-food-title" style="color: #7a0e29;">Best Choice</div>
                                     <div class="best-food-name">${place.bestChoice}</div>
                                 </div>
                             </div>
@@ -4394,7 +4394,7 @@ function setNavbarMode(mode) {
 }
 window.setNavbarMode = setNavbarMode;
 
-function switchMangaluruTab(tab) {
+function switchMangaluruTab(tab, skipScroll = false) {
     window.currentMangaluruTab = tab;
 
     const catPanel = document.getElementById('categories-section');
@@ -4454,12 +4454,14 @@ function switchMangaluruTab(tab) {
         menuCat?.classList.add('active');
     }
 
-    // Scroll smoothly to top of content
-    const targetScroll = document.querySelector('.mangaluru-tab-switcher-wrap') || document.querySelector('.dest-header');
-    if (targetScroll) {
-        const headerOffset = 80;
-        const offsetPosition = targetScroll.getBoundingClientRect().top + window.pageYOffset - headerOffset;
-        window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'smooth' });
+    // Scroll smoothly to top of content (unless initial render)
+    if (!skipScroll) {
+        const targetScroll = document.querySelector('.mangaluru-tab-switcher-wrap') || document.querySelector('.dest-header');
+        if (targetScroll) {
+            const headerOffset = 80;
+            const offsetPosition = targetScroll.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+            window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'smooth' });
+        }
     }
 }
 window.switchMangaluruTab = switchMangaluruTab;
@@ -4498,6 +4500,14 @@ function showLaunchingSoonModal(feature = 'Live Events') {
     `;
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
+    const modalEl = document.getElementById('launching-soon-modal');
+    const mainHdr = document.querySelector('.main-header');
+    if (modalEl && mainHdr) {
+        const hdrRect = mainHdr.getBoundingClientRect();
+        if (hdrRect.height > 0 && hdrRect.bottom > 0) {
+            modalEl.style.setProperty('--we-ls-top', Math.round(hdrRect.bottom) + 'px');
+        }
+    }
     document.body.style.overflow = 'hidden';
     if (window.WeekendHistory) {
         window.WeekendHistory.pushOverlay('launching-soon', () => closeLaunchingSoonModal(false));
@@ -4923,7 +4933,7 @@ function renderHome() {
             <div class="home-desktop-view">
                 <section class="hero">
                     <div class="badge">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="#bd232f" style="flex-shrink:0;"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="#7a0e29" style="flex-shrink:0;"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
                         Explore with Weekend Explore
                     </div>
                     <h1>Where do<br><span class="hero-accent">you want to go?</span></h1>
@@ -4956,7 +4966,7 @@ function renderHome() {
                     <header class="mob-header">
                         <div class="mob-brand" onclick="renderHome()">
                             <div class="mob-compass-wrap">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#bd232f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a0e29" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
                             </div>
                             <div class="mob-brand-text">
                                 <span class="mob-brand-title">Weekend</span>
@@ -4991,10 +5001,10 @@ function renderHome() {
                     <!-- Search Bar (Floating over red header bottom edge) -->
                     <div class="mob-search-container">
                         <div class="mob-search-box">
-                            <svg class="mob-search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bd232f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <svg class="mob-search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a0e29" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                             <input type="text" class="mob-search-field" id="mob-search-input" placeholder="Search places, beaches, temples..." oninput="filterMobileHomePlaces(this.value)">
                             <button type="button" class="mob-filter-ico-btn" onclick="document.getElementById('mob-search-input').focus()">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bd232f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a0e29" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
                             </button>
                         </div>
                     </div>
@@ -5107,7 +5117,7 @@ function showUnderDevelopmentModal(cityName = 'Bangalore – East & West') {
                     <span style="background: #fef3c7; color: #d97706; font-size: 12px; font-weight: 700; padding: 5px 16px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px; display: inline-block; margin-bottom: 12px; border: 1px solid #fde68a;">Under Development 🚧</span>
                     <h2 style="color: #0f172a; font-size: 22px; font-weight: 700; margin: 0 0 10px 0; font-family: 'Outfit', sans-serif; letter-spacing: -0.3px;">${cityName}</h2>
                     <p style="color: #64748b; font-size: 14px; line-height: 1.6; margin: 0 0 24px 0;">This region is currently under active development. We are bringing exciting new places, itineraries, and experiences soon!</p>
-                    <button id="under-dev-gotit-btn" style="width: 100%; background: #bd232f; color: #ffffff; border: none; padding: 14px 20px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px rgba(189, 35, 47, 0.35); transition: all 0.2s ease;">Got it!</button>
+                    <button id="under-dev-gotit-btn" style="width: 100%; background: #7a0e29; color: #ffffff; border: none; padding: 14px 20px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px rgba(122, 14, 41, 0.35); transition: all 0.2s ease;">Got it!</button>
                 </div>
             </div>
         </div>
@@ -5167,6 +5177,27 @@ function renderDestination(id) {
 
     const destHTML = `
         <div class="page-content" style="position: relative;">
+            <div class="festive-string-lights" aria-hidden="true">
+                <svg viewBox="0 0 400 36" preserveAspectRatio="none" class="festive-lights-svg">
+                    <path d="M0,4 Q100,28 200,13 Q300,28 400,4" fill="none" stroke="rgba(36,6,16,0.82)" stroke-width="1.8"/>
+                    <g class="festive-sockets" fill="#240610">
+                        <rect x="22" y="7" width="4" height="3.5" rx="0.8"/><rect x="52" y="12" width="4" height="3.5" rx="0.8"/>
+                        <rect x="86" y="15" width="4" height="3.5" rx="0.8"/><rect x="120" y="15" width="4" height="3.5" rx="0.8"/>
+                        <rect x="156" y="12" width="4" height="3.5" rx="0.8"/><rect x="198" y="9" width="4" height="3.5" rx="0.8"/>
+                        <rect x="240" y="12" width="4" height="3.5" rx="0.8"/><rect x="276" y="15" width="4" height="3.5" rx="0.8"/>
+                        <rect x="310" y="15" width="4" height="3.5" rx="0.8"/><rect x="344" y="12" width="4" height="3.5" rx="0.8"/>
+                        <rect x="374" y="7" width="4" height="3.5" rx="0.8"/>
+                    </g>
+                    <g class="festive-bulbs">
+                        <circle cx="24" cy="13" r="3.6" fill="#fde68a"/><circle cx="54" cy="18" r="3.8" fill="#fef08a"/>
+                        <circle cx="88" cy="21" r="3.6" fill="#fcd34d"/><circle cx="122" cy="21" r="3.8" fill="#fef08a"/>
+                        <circle cx="158" cy="18" r="3.6" fill="#fde68a"/><circle cx="200" cy="15" r="4" fill="#fef9c3"/>
+                        <circle cx="242" cy="18" r="3.6" fill="#fde68a"/><circle cx="278" cy="21" r="3.8" fill="#fef08a"/>
+                        <circle cx="312" cy="21" r="3.6" fill="#fcd34d"/><circle cx="346" cy="18" r="3.8" fill="#fef08a"/>
+                        <circle cx="376" cy="13" r="3.6" fill="#fde68a"/>
+                    </g>
+                </svg>
+            </div>
             <header class="dest-header dest-header-flex">
                 <div class="dest-header-row">
                     <a href="#" class="back-btn" id="back-home" style="margin-bottom: 0;" title="Back to Home (Ctrl + K / ⌘K)" aria-keyshortcuts="Control+K Meta+K">
@@ -5219,6 +5250,29 @@ function renderDestination(id) {
                 </div>
                 ` : ''}
             </header>
+
+            ${isPremiumCity ? `
+            <section class="festive-ny-banner" aria-label="Happy New Year greeting">
+                <img src="assets/new_year_banner.jpg" alt="" class="festive-ny-bg" decoding="async">
+                <div class="festive-fall-layer" aria-hidden="true">
+                    <span class="festive-bauble b-red" style="--x:66%;--sz:12px;--dur:4.2s;--del:0s;"></span>
+                    <span class="festive-bauble b-gold" style="--x:74%;--sz:14px;--dur:4.8s;--del:-1.3s;"></span>
+                    <span class="festive-bauble b-red" style="--x:82%;--sz:11px;--dur:3.9s;--del:-2.4s;"></span>
+                    <span class="festive-bauble b-gold" style="--x:89%;--sz:15px;--dur:5.1s;--del:-0.7s;"></span>
+                    <span class="festive-bauble b-rose" style="--x:94%;--sz:12px;--dur:4.5s;--del:-3.1s;"></span>
+                    <span class="festive-bauble b-gold" style="--x:70%;--sz:10px;--dur:5.4s;--del:-3.8s;"></span>
+                    <span class="festive-bauble b-red" style="--x:86%;--sz:13px;--dur:4.6s;--del:-1.9s;"></span>
+                </div>
+                <div class="festive-ny-content">
+                    <span class="festive-ny-kicker">Happy</span>
+                    <h2 class="festive-ny-title">New Year</h2>
+                    <svg class="festive-ny-swoosh" viewBox="0 0 120 12" fill="none" aria-hidden="true">
+                        <path d="M18,7 Q60,2 102,8" stroke="#8f132e" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                    <p class="festive-ny-sub">New Year. New Places. New Adventures.</p>
+                </div>
+            </section>
+            ` : ''}
 
             ${!isPremiumCity ? `
             <div class="places-grid">
@@ -5390,7 +5444,7 @@ function renderDestination(id) {
         if (dest.id === 'mangaluru') {
             initLiveNavListeners();
             initMobileLiveCardsScroller();
-            switchMangaluruTab('categories');
+            switchMangaluruTab('categories', true);
         }
 
         // Add back button listener
@@ -5867,13 +5921,13 @@ function openMustWatchModal(category, cityId = currentCityId) {
                                             </div>
                                             ` : ''}
                                             ${place.busRoutes ? `
-                                             <div class="meta-item bus-route-card dark-bus-card" style="grid-column: 1 / -1; margin-top: 10px; padding: 12px 16px; border-radius: 12px; font-size: 0.88rem; color: #111111; background: #ffffff; border: 1.5px solid rgba(189, 35, 47, 0.2);">
+                                             <div class="meta-item bus-route-card dark-bus-card" style="grid-column: 1 / -1; margin-top: 10px; padding: 12px 16px; border-radius: 12px; font-size: 0.88rem; color: #111111; background: #ffffff; border: 1.5px solid rgba(122, 14, 41, 0.2);">
                                                  <div class="bus-card-shimmer"></div>
                                                  <div style="z-index: 2; position: relative; width: 100%;">
                                                      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
                                                          <div style="display: flex; align-items: center; gap: 8px;">
                                                              <span class="meta-icon bus-icon-anim" style="font-size: 1.3rem; line-height: 1;">🚌</span>
-                                                             <strong style="color: #bd232f; text-transform: uppercase; font-size: 0.74rem; letter-spacing: 0.8px; font-weight: 700;">Bus Routes & Stop Details</strong>
+                                                             <strong style="color: #7a0e29; text-transform: uppercase; font-size: 0.74rem; letter-spacing: 0.8px; font-weight: 700;">Bus Routes & Stop Details</strong>
                                                          </div>
                                                          <span class="bus-live-badge"><span class="live-dot"></span> Live Route</span>
                                                      </div>
@@ -5909,9 +5963,9 @@ function openMustWatchModal(category, cityId = currentCityId) {
                                             </div>
                                         </div>
                                         ` : place.bestChoice ? `
-                                        <div class="best-food-box" style="margin-bottom: 1.5rem; background: rgba(189, 35, 47, 0.05); border-color: #BBF7D0;">
+                                        <div class="best-food-box" style="margin-bottom: 1.5rem; background: rgba(122, 14, 41, 0.05); border-color: #BBF7D0;">
                                             <div>
-                                                <div class="best-food-title" style="color: #bd232f;">Best Choice</div>
+                                                <div class="best-food-title" style="color: #7a0e29;">Best Choice</div>
                                                 <div class="best-food-name">${place.bestChoice}</div>
                                             </div>
                                         </div>
@@ -8833,7 +8887,7 @@ function openGeoModal(userLat, userLng, destLat, destLng, destName, distance, du
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/></svg>
                         View on Google Maps <span class="btn-arrow">→</span>
                     </button>
-                    <button type="button" class="geo-action-btn" id="gmaps-save-place-btn" style="margin-bottom: 0.5rem; background: #ffffff; color: #bd232f; border: 1.5px solid #bd232f;">
+                    <button type="button" class="geo-action-btn" id="gmaps-save-place-btn" style="margin-bottom: 0.5rem; background: #ffffff; color: #7a0e29; border: 1.5px solid #7a0e29;">
                         ${window.WeekendUserData && window.WeekendUserData.isPlaceSaved(destName, cityId) ? '✓ Saved to My Places' : '+ Save to My Places'}
                     </button>
  
@@ -8842,7 +8896,7 @@ function openGeoModal(userLat, userLng, destLat, destLng, destName, distance, du
  
                     <!-- Dynamic API Content Loader Placeholder -->
                     <div id="gmaps-dynamic-loader" style="text-align: center; padding: 2rem 0;">
-                        <div style="display: inline-block; width: 30px; height: 30px; border: 3px solid rgba(189,35,47,0.2); border-radius: 50%; border-top-color: #bd232f; animation: spin 1s linear infinite;"></div>
+                        <div style="display: inline-block; width: 30px; height: 30px; border: 3px solid rgba(122, 14, 41,0.2); border-radius: 50%; border-top-color: #7a0e29; animation: spin 1s linear infinite;"></div>
                         <p style="margin-top: 10px; font-size: 0.85rem; color: var(--text-light);">Loading Google Places details...</p>
                     </div>
  
@@ -8996,10 +9050,10 @@ function findPlaceData(destName, cityId) {
 function formatBusRoutesForTheme(html) {
     if (!html) return '';
     return html
-        .replace(/🟢\s*/g, '<span style="color:#bd232f;font-weight:900;font-size:1.15em;display:inline-block;vertical-align:middle;margin-right:4px;">●</span> ')
-        .replace(/⚪\s*/g, '<span style="color:#bd232f;opacity:0.6;font-weight:bold;font-size:1.15em;display:inline-block;vertical-align:middle;margin-right:4px;">●</span> ')
-        .replace(/🔴\s*/g, '<span style="color:#bd232f;font-weight:900;font-size:1.25em;display:inline-block;vertical-align:middle;margin-right:4px;">●</span> ')
-        .replace(/🛑\s*/g, '<span style="color:#bd232f;font-weight:900;font-size:1.25em;display:inline-block;vertical-align:middle;margin-right:4px;">●</span> ');
+        .replace(/🟢\s*/g, '<span style="color:#7a0e29;font-weight:900;font-size:1.15em;display:inline-block;vertical-align:middle;margin-right:4px;">●</span> ')
+        .replace(/⚪\s*/g, '<span style="color:#7a0e29;opacity:0.6;font-weight:bold;font-size:1.15em;display:inline-block;vertical-align:middle;margin-right:4px;">●</span> ')
+        .replace(/🔴\s*/g, '<span style="color:#7a0e29;font-weight:900;font-size:1.25em;display:inline-block;vertical-align:middle;margin-right:4px;">●</span> ')
+        .replace(/🛑\s*/g, '<span style="color:#7a0e29;font-weight:900;font-size:1.25em;display:inline-block;vertical-align:middle;margin-right:4px;">●</span> ');
 }
 window.formatBusRoutesForTheme = formatBusRoutesForTheme;
 
@@ -9024,13 +9078,13 @@ function renderRealPlacesDetails(container, data) {
     if (busRoutesContent) {
         busRoutesContent = formatBusRoutesForTheme(busRoutesContent);
         busCardHTML = `
-            <div class="meta-item bus-route-card dark-bus-card" style="grid-column: 1 / -1; margin-top: 10px; margin-bottom: 1rem; padding: 18px 20px; border-radius: 20px; font-size: 0.88rem; color: #111111; width: 100%; box-sizing: border-box; background: #ffffff; border: 1.5px solid rgba(189, 35, 47, 0.22);">
+            <div class="meta-item bus-route-card dark-bus-card" style="grid-column: 1 / -1; margin-top: 10px; margin-bottom: 1rem; padding: 18px 20px; border-radius: 20px; font-size: 0.88rem; color: #111111; width: 100%; box-sizing: border-box; background: #ffffff; border: 1.5px solid rgba(122, 14, 41, 0.22);">
                 <div class="bus-card-shimmer"></div>
                 <div style="z-index: 2; position: relative; width: 100%;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                         <div style="display: flex; align-items: center; gap: 10px;">
-                            <span class="meta-icon bus-icon-anim" style="font-size: 1.4rem; line-height: 1; filter: drop-shadow(0 2px 6px rgba(189, 35, 47, 0.3));">${data.routeIcon || '🚌'}</span>
-                            <strong style="color: #bd232f; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 1px; font-weight: 800;">${data.routeTitle || 'Bus Routes & Stop Details'}</strong>
+                            <span class="meta-icon bus-icon-anim" style="font-size: 1.4rem; line-height: 1; filter: drop-shadow(0 2px 6px rgba(122, 14, 41, 0.3));">${data.routeIcon || '🚌'}</span>
+                            <strong style="color: #7a0e29; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 1px; font-weight: 800;">${data.routeTitle || 'Bus Routes & Stop Details'}</strong>
                         </div>
                         <span class="bus-live-badge"><span class="live-dot"></span> ${data.routeIcon ? 'Rider Route' : 'Live Route'}</span>
                     </div>
@@ -9131,15 +9185,15 @@ window.showFoodPopup = function(name, img, price) {
     if (allFoods.length > 0) {
         scrollerHTML = `
             <div class="popup-scroller-wrapper" style="margin-top: 1rem; border-top: 1px dashed rgba(0,0,0,0.12); padding-top: 0.75rem;">
-                <div style="font-size: 0.7rem; color: #bd232f; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.4rem; text-align: center;">Other Specialties (Slideshow running)</div>
+                <div style="font-size: 0.7rem; color: #7a0e29; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.4rem; text-align: center;">Other Specialties (Slideshow running)</div>
                 <div style="display: flex; align-items: center; gap: 0.4rem; position: relative;">
                     ${hasMultipleFoods ? `<button class="scroller-nav-btn prev" id="scroller-prev-btn" aria-label="Previous specialty">&lsaquo;</button>` : ''}
-                    <div class="popup-scroller" style="overflow: hidden; white-space: nowrap; flex-grow: 1; background: rgba(189, 35, 47, 0.05); border-radius: 8px; padding: 0.25rem 0;">
+                    <div class="popup-scroller" style="overflow: hidden; white-space: nowrap; flex-grow: 1; background: rgba(122, 14, 41, 0.05); border-radius: 8px; padding: 0.25rem 0;">
                         <div class="popup-scroller-inner" style="display: inline-flex; gap: 0.75rem; animation: marquee 12s linear infinite;">
                             ${[...allFoods, ...allFoods].map((food, idx) => {
                                 const actualIdx = idx % allFoods.length;
                                 return `
-                                <div class="popup-food-card popup-card-${actualIdx}" onclick="selectPopupFood(${actualIdx})" style="display: inline-flex; align-items: center; gap: 0.4rem; background: white; padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid rgba(189, 35, 47, 0.2); cursor: pointer; flex-shrink: 0; transition: all 0.2s ease;">
+                                <div class="popup-food-card popup-card-${actualIdx}" onclick="selectPopupFood(${actualIdx})" style="display: inline-flex; align-items: center; gap: 0.4rem; background: white; padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid rgba(122, 14, 41, 0.2); cursor: pointer; flex-shrink: 0; transition: all 0.2s ease;">
                                     <img src="${food.img}" alt="${food.name}" loading="lazy" decoding="async" style="width: 28px; height: 28px; object-fit: cover; border-radius: 4px;">
                                     <span style="font-size: 0.7rem; font-weight: 600; color: #2D3748;">${food.name}</span>
                                 </div>
@@ -10444,9 +10498,9 @@ function initPlaceImageSliders() {
 
                                     modalBody.innerHTML = `
                                         <div style="padding: 2.5rem 1.5rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: popInText 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);">
-                                            <h2 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; color: #bd232f;">Thank You!</h2>
+                                            <h2 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; color: #7a0e29;">Thank You!</h2>
                                             <p style="color: var(--text-light); margin-bottom: 2rem; font-size: 1.1rem; line-height: 1.6; max-width: 340px;">Your support ticket has been received. Our team will get back to you shortly.</p>
-                                            <button id="thankyou-modal-close-btn" style="background: #bd232f; color: white; border: none; padding: 14px 40px; border-radius: 12px; font-weight: 700; font-size: 1.1rem; cursor: pointer; box-shadow: 0 8px 20px rgba(189, 35, 47, 0.35); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)';" onmouseout="this.style.transform='translateY(0)';">Close</button>
+                                            <button id="thankyou-modal-close-btn" style="background: #7a0e29; color: white; border: none; padding: 14px 40px; border-radius: 12px; font-weight: 700; font-size: 1.1rem; cursor: pointer; box-shadow: 0 8px 20px rgba(122, 14, 41, 0.35); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)';" onmouseout="this.style.transform='translateY(0)';">Close</button>
                                         </div>
                                     `;
                                     const closeBtn = modalBody.querySelector('#thankyou-modal-close-btn');
@@ -11115,7 +11169,7 @@ function initPlaceImageSliders() {
             await window.Clerk.load({
                 appearance: {
                     variables: {
-                        colorPrimary: '#bd232f',
+                        colorPrimary: '#7a0e29',
                         colorBackground: '#ffffff',
                         colorText: '#111111',
                         colorTextSecondary: '#555555',
@@ -11126,18 +11180,18 @@ function initPlaceImageSliders() {
                     },
                     elements: {
                         card: {
-                            boxShadow: '0 20px 60px rgba(189, 35, 47, 0.15)',
-                            border: '1.5px solid rgba(189, 35, 47, 0.25)',
+                            boxShadow: '0 20px 60px rgba(122, 14, 41, 0.15)',
+                            border: '1.5px solid rgba(122, 14, 41, 0.25)',
                             borderRadius: '24px',
                             backgroundColor: '#ffffff'
                         },
                         formButtonPrimary: {
-                            background: '#bd232f',
+                            background: '#7a0e29',
                             border: 'none',
                             color: '#ffffff',
                             fontWeight: '700',
                             textTransform: 'none',
-                            boxShadow: '0 8px 20px rgba(189, 35, 47, 0.35)',
+                            boxShadow: '0 8px 20px rgba(122, 14, 41, 0.35)',
                             transition: 'all 0.3s ease'
                         },
                         headerTitle: {
@@ -11146,20 +11200,20 @@ function initPlaceImageSliders() {
                             color: '#111111'
                         },
                         formFieldInput: {
-                            border: '1.5px solid rgba(189, 35, 47, 0.25)',
+                            border: '1.5px solid rgba(122, 14, 41, 0.25)',
                             transition: 'all 0.3s ease',
                             borderRadius: '12px',
                             backgroundColor: '#ffffff',
                             color: '#111111'
                         },
                         socialButtonsBlockButton: {
-                            border: '1.5px solid rgba(189, 35, 47, 0.2)',
+                            border: '1.5px solid rgba(122, 14, 41, 0.2)',
                             backgroundColor: '#ffffff',
                             color: '#111111',
                             transition: 'all 0.3s ease'
                         },
                         footerActionLink: {
-                            color: '#bd232f',
+                            color: '#7a0e29',
                             fontWeight: '700'
                         }
                     }
@@ -11341,9 +11395,9 @@ function initPlaceImageSliders() {
                 if (!signInContainer.querySelector('.we-auth-loading-card')) {
                     signInContainer.innerHTML = `
                         <div class="we-auth-loading-card" style="background:#ffffff;color:#111111;padding:28px 24px;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,0.3);text-align:center;max-width:340px;width:90vw;font-family:'Outfit',sans-serif;">
-                            <div style="font-size:1.35rem;font-weight:800;margin-bottom:6px;"><span style="color:#bd232f;">Weekend</span> Explore</div>
+                            <div style="font-size:1.35rem;font-weight:800;margin-bottom:6px;"><span style="color:#7a0e29;">Weekend</span> Explore</div>
                             <p style="font-size:0.88rem;color:#555555;margin:0 0 16px;">Loading secure Google / Clerk sign-in...</p>
-                            <div style="width:28px;height:28px;border:3px solid #f3d0d3;border-top-color:#bd232f;border-radius:50%;margin:0 auto;animation:spin 0.8s linear infinite;"></div>
+                            <div style="width:28px;height:28px;border:3px solid #f3d0d3;border-top-color:#7a0e29;border-radius:50%;margin:0 auto;animation:spin 0.8s linear infinite;"></div>
                         </div>
                     `;
                 }

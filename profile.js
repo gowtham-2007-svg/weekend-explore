@@ -174,7 +174,7 @@
   // Get current user's own profile state (strictly isolated per userId; never leaks previous account)
   function getMyProfileState() {
     if (sessionStorage.getItem('we_explicit_logout') === 'true') {
-      return { userId: '', name: '', email: '', imageUrl: '', handle: '', role: 'Traveler', avatar: `<div style="width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg, #bd232f 0%, #e11d48 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:3.2rem;font-weight:800;font-family:'Outfit',sans-serif;">★</div>`, region: 'Karnataka, India', status: 'Signed Out', isSelf: true, isCustomName: false };
+      return { userId: '', name: '', email: '', imageUrl: '', handle: '', role: 'Traveler', avatar: `<div style="width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg, #7a0e29 0%, #e11d48 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:3.2rem;font-weight:800;font-family:'Outfit',sans-serif;">★</div>`, region: 'Karnataka, India', status: 'Signed Out', isSelf: true, isCustomName: false };
     }
     const clerkUser = (window.Clerk && window.Clerk.user) ? window.Clerk.user : null;
     const session = getStoredSession();
@@ -236,7 +236,7 @@
     } else if (name) {
       avatar = getAvatarForUser(name);
     } else {
-      avatar = `<div style="width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg, #bd232f 0%, #e11d48 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:3.2rem;font-weight:800;font-family:'Outfit',sans-serif;">★</div>`;
+      avatar = `<div style="width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg, #7a0e29 0%, #e11d48 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:3.2rem;font-weight:800;font-family:'Outfit',sans-serif;">★</div>`;
     }
 
     const role = (stored && stored.role && !stored.role.includes('Founder & Lead Developer'))
@@ -337,7 +337,7 @@
 
     // Deterministic colorful avatar gradients based on name
     const palettes = [
-      { bg: 'linear-gradient(135deg, #bd232f 0%, #e11d48 100%)', text: '#ffffff' }, // Crimson
+      { bg: 'linear-gradient(135deg, #7a0e29 0%, #e11d48 100%)', text: '#ffffff' }, // Crimson
       { bg: 'linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)', text: '#ffffff' }, // Blue
       { bg: 'linear-gradient(135deg, #059669 0%, #10b981 100%)', text: '#ffffff' }, // Emerald
       { bg: 'linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%)', text: '#ffffff' }, // Purple
@@ -437,7 +437,7 @@
             <div class="exp-official-name-row">
               <h1 class="exp-official-name" id="exp-render-fullname">${escapeHtml(profile.name)}</h1>
               <span class="exp-verified-badge" title="Verified Official Profile">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="#bd232f">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="#7a0e29">
                   <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
                 </svg>
               </span>
@@ -471,7 +471,7 @@
             ${isSelf && window.WeekendUserData ? `
             <div class="exp-official-row" style="cursor:pointer;" onclick="window.ExplorerProfile.close(); if(typeof renderGlobalFavoritesPage==='function') renderGlobalFavoritesPage();">
               <span class="exp-official-label">My Saved Data</span>
-              <span class="exp-official-val" style="color:#bd232f;">${window.WeekendUserData.getFavoriteFoods().length} Favs · ${window.WeekendUserData.getSavedPlaces().length} Places · ${window.WeekendUserData.getSavedPlans().length} Plans →</span>
+              <span class="exp-official-val" style="color:#7a0e29;">${window.WeekendUserData.getFavoriteFoods().length} Favs · ${window.WeekendUserData.getSavedPlaces().length} Places · ${window.WeekendUserData.getSavedPlans().length} Plans →</span>
             </div>` : ''}
           </div>
 
@@ -499,7 +499,7 @@
             </div>
           ` : `
             <div class="exp-official-actions">
-              <button type="button" class="exp-official-btn-edit" style="background:#bd232f;width:100%;max-width:320px;" onclick="window.ExplorerProfile.close()">
+              <button type="button" class="exp-official-btn-edit" style="background:#7a0e29;width:100%;max-width:320px;" onclick="window.ExplorerProfile.close()">
                 <span>✓ Verified Community Profile</span>
               </button>
             </div>

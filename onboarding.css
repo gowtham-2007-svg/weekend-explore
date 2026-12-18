@@ -28,8 +28,8 @@
     width: 52px;
     height: 52px;
     border-radius: 50%;
-    background: rgba(189, 35, 47, 0.18);
-    border: 2px solid rgba(189, 35, 47, 0.18);
+    background: rgba(122, 14, 41, 0.18);
+    border: 2px solid rgba(122, 14, 41, 0.18);
     position: relative;
     animation: wePulseRing 1.6s ease-in-out infinite;
 }
@@ -43,13 +43,13 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: #bd232f;
-    box-shadow: 0 0 18px rgba(189, 35, 47, 0.18);
+    background: #7a0e29;
+    box-shadow: 0 0 18px rgba(122, 14, 41, 0.18);
 }
 
 @keyframes wePulseRing {
-    0%, 100% { transform: scale(1); opacity: 0.7; box-shadow: 0 0 0 0 rgba(189, 35, 47, 0.18); }
-    50%       { transform: scale(1.14); opacity: 1; box-shadow: 0 0 0 14px rgba(189, 35, 47, 0.18); }
+    0%, 100% { transform: scale(1); opacity: 0.7; box-shadow: 0 0 0 0 rgba(122, 14, 41, 0.18); }
+    50%       { transform: scale(1.14); opacity: 1; box-shadow: 0 0 0 14px rgba(122, 14, 41, 0.18); }
 }
 
 .we-tap-hint {
@@ -133,7 +133,7 @@ html.we-onboarding-active #we-onboarding-overlay {
     left: 20%;
     width: 320px;
     height: 320px;
-    background: #bd232f;
+    background: #7a0e29;
 }
 
 .we-ambient-orb-2 {
@@ -141,7 +141,7 @@ html.we-onboarding-active #we-onboarding-overlay {
     right: 20%;
     width: 360px;
     height: 360px;
-    background: #bd232f;
+    background: #7a0e29;
     animation-delay: -3s;
 }
 
@@ -206,7 +206,7 @@ html.we-onboarding-active #we-onboarding-overlay {
 
 /* "Explorer" slides in from the right with blur-to-clear */
 .we-word-explorer {
-    background: #bd232f;
+    background: #7a0e29;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     animation: weExplorerSequence 2.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -218,7 +218,7 @@ html.we-onboarding-active #we-onboarding-overlay {
     width: 160px;
     height: 160px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(189, 35, 47, 0.18) 0%, rgba(58, 134, 239, 0.2) 60%, transparent 100%);
+    background: radial-gradient(circle, rgba(122, 14, 41, 0.18) 0%, rgba(58, 134, 239, 0.2) 60%, transparent 100%);
     filter: blur(40px);
     opacity: 0;
     transform: scale(0.6);
@@ -249,18 +249,18 @@ html.we-onboarding-active #we-onboarding-overlay {
         /* Brief separation */
         transform: translate(-14px, -6px) scale(1.02);
         letter-spacing: 0.02em;
-        filter: drop-shadow(0 0 10px rgba(189, 35, 47, 0.18));
+        filter: drop-shadow(0 0 10px rgba(122, 14, 41, 0.18));
     }
     72% {
         /* Come together as one unified brand with glow */
         transform: translate(0, 0) scale(1.04);
         letter-spacing: -0.03em;
-        filter: drop-shadow(0 0 24px rgba(189, 35, 47, 0.18));
+        filter: drop-shadow(0 0 24px rgba(122, 14, 41, 0.18));
     }
     86% {
         opacity: 1;
         transform: translate(0, 0) scale(1.02);
-        filter: drop-shadow(0 0 16px rgba(189, 35, 47, 0.18));
+        filter: drop-shadow(0 0 16px rgba(122, 14, 41, 0.18));
     }
     100% {
         opacity: 0;
@@ -388,8 +388,8 @@ html.we-onboarding-active #we-onboarding-overlay {
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: #c084fc;
-    background: rgba(189, 35, 47, 0.18);
-    border: 1px solid rgba(189, 35, 47, 0.18);
+    background: rgba(122, 14, 41, 0.18);
+    border: 1px solid rgba(122, 14, 41, 0.18);
     padding: 0.35rem 0.85rem;
     border-radius: 100px;
     margin-bottom: 1.25rem;
@@ -434,10 +434,10 @@ html.we-onboarding-active #we-onboarding-overlay {
     font-size: 1rem;
     font-weight: 600;
     color: #ffffff;
-    background: #bd232f;
+    background: #7a0e29;
     border: none;
     cursor: pointer;
-    box-shadow: 0 8px 24px rgba(189, 35, 47, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+    box-shadow: 0 8px 24px rgba(122, 14, 41, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
     user-select: none;
     outline: none;
@@ -445,13 +445,13 @@ html.we-onboarding-active #we-onboarding-overlay {
 
 .we-btn-primary:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 12px 30px rgba(189, 35, 47, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+    box-shadow: 0 12px 30px rgba(122, 14, 41, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
     filter: brightness(1.06);
 }
 
 .we-btn-primary:active:not(:disabled) {
     transform: translateY(0);
-    box-shadow: 0 4px 16px rgba(189, 35, 47, 0.18);
+    box-shadow: 0 4px 16px rgba(122, 14, 41, 0.18);
 }
 
 .we-btn-primary:disabled {
@@ -518,10 +518,10 @@ html.we-onboarding-active #we-onboarding-overlay {
     font-weight: 700;
     color: #c084fc;
     letter-spacing: 0.04em;
-    background: rgba(189, 35, 47, 0.18);
+    background: rgba(122, 14, 41, 0.18);
     padding: 0.2rem 0.65rem;
     border-radius: 8px;
-    border: 1px solid rgba(189, 35, 47, 0.18);
+    border: 1px solid rgba(122, 14, 41, 0.18);
 }
 
 .we-progress-track {
@@ -535,10 +535,10 @@ html.we-onboarding-active #we-onboarding-overlay {
 
 .we-progress-fill {
     height: 100%;
-    background: #bd232f;
+    background: #7a0e29;
     border-radius: 999px;
     transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 0 10px rgba(189, 35, 47, 0.18);
+    box-shadow: 0 0 10px rgba(122, 14, 41, 0.18);
 }
 
 
@@ -638,9 +638,9 @@ html.we-onboarding-active #we-onboarding-overlay {
 /* Selected state with smooth border & highlight animation */
 .we-option-btn.we-selected {
     background: #f5f3ff !important;
-    border-color: #bd232f !important;
+    border-color: #7a0e29 !important;
     color: #6d28d9 !important;
-    box-shadow: 0 0 0 1px #bd232f, 0 8px 24px rgba(189, 35, 47, 0.18) !important;
+    box-shadow: 0 0 0 1px #7a0e29, 0 8px 24px rgba(122, 14, 41, 0.18) !important;
     transform: translateY(-1px);
 }
 
@@ -675,8 +675,8 @@ html.we-onboarding-active #we-onboarding-overlay {
 }
 
 .we-option-btn.we-selected .we-option-indicator {
-    border-color: #bd232f;
-    background: #bd232f;
+    border-color: #7a0e29;
+    background: #7a0e29;
 }
 
 .we-option-btn.we-selected .we-option-indicator-dot {
@@ -718,14 +718,14 @@ html.we-onboarding-active #we-onboarding-overlay {
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -0.03em;
-    background: #bd232f;
+    background: #7a0e29;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     opacity: 0;
     transform: translateY(22px);
     animation: weCompletionFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     animation-delay: 0.45s;
-    filter: drop-shadow(0 4px 20px rgba(189, 35, 47, 0.18));
+    filter: drop-shadow(0 4px 20px rgba(122, 14, 41, 0.18));
 }
 
 @keyframes weCompletionFadeIn {
@@ -738,6 +738,69 @@ html.we-onboarding-active #we-onboarding-overlay {
         opacity: 1;
         transform: translateY(0);
         filter: blur(0);
+    }
+}
+
+.we-completion-brand-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.15rem;
+    margin-top: 1.5rem;
+}
+
+.we-completion-brand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+    animation: weCompletionFadeIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-delay: 0.65s;
+}
+
+.we-completion-word {
+    font-size: clamp(1.5rem, 4.5vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.we-comp-weekend {
+    color: #1c0b18;
+}
+
+.we-comp-explorer {
+    background: linear-gradient(135deg, #670920 0%, #9e1b46 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.we-completion-progress-track {
+    width: min(220px, 60vw);
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(122, 14, 41, 0.14);
+    overflow: hidden;
+    opacity: 0;
+    animation: weCompletionFadeIn 0.45s ease forwards;
+    animation-delay: 0.7s;
+}
+
+.we-completion-progress-fill {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #670920 0%, #9e1b46 60%, #c4304d 100%);
+    transform-origin: left center;
+    transform: scaleX(0);
+    animation: weCleanProgress 1.7s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards;
+}
+
+@keyframes weCleanProgress {
+    to {
+        transform: scaleX(1);
     }
 }
 
@@ -828,8 +891,8 @@ html.we-onboarding-active #we-onboarding-overlay {
     left: 0;
     width: 100%;
     height: 4px;
-    background: linear-gradient(90deg, rgba(189, 35, 47, 0.18) 0%, rgba(189, 35, 47, 0.18) 20%, rgba(58,134,239,0.9) 50%, rgba(189, 35, 47, 0.18) 80%, rgba(189, 35, 47, 0.18) 100%);
-    box-shadow: 0 0 16px rgba(189, 35, 47, 0.18);
+    background: linear-gradient(90deg, rgba(122, 14, 41, 0.18) 0%, rgba(122, 14, 41, 0.18) 20%, rgba(58,134,239,0.9) 50%, rgba(122, 14, 41, 0.18) 80%, rgba(122, 14, 41, 0.18) 100%);
+    box-shadow: 0 0 16px rgba(122, 14, 41, 0.18);
 }
 
 .we-road-dashes {
@@ -838,7 +901,7 @@ html.we-onboarding-active #we-onboarding-overlay {
     left: 0;
     width: 200%;
     height: 2px;
-    background: repeating-linear-gradient(90deg, rgba(189, 35, 47, 0.45) 0 18px, transparent 18px 34px);
+    background: repeating-linear-gradient(90deg, rgba(122, 14, 41, 0.45) 0 18px, transparent 18px 34px);
     opacity: 0.45;
     animation: weRoadMove 1.5s linear infinite;
 }
@@ -908,7 +971,7 @@ html.we-onboarding-active #we-onboarding-overlay {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: rgba(189, 35, 47, 0.18);
+    background: rgba(122, 14, 41, 0.18);
     animation: weDustPuff 0.6s ease-out infinite;
 }
 

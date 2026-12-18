@@ -138,7 +138,7 @@
   flex: 1 !important;
   overflow-y: auto !important;
   background: #ffffff !important;
-  background-image: radial-gradient(circle at 50% 0%, rgba(189, 35, 47, 0.04) 0%, transparent 60%) !important;
+  background-image: radial-gradient(circle at 50% 0%, rgba(122, 14, 41, 0.04) 0%, transparent 60%) !important;
   padding: 36px 20px calc(40px + env(safe-area-inset-bottom, 20px)) 20px !important;
   display: flex !important;
   flex-direction: column !important;
@@ -264,10 +264,10 @@
   width: 100% !important;
   max-width: 440px !important;
   background: #ffffff !important;
-  border: 1.5px solid rgba(189, 35, 47, 0.16) !important;
+  border: 1.5px solid rgba(122, 14, 41, 0.16) !important;
   border-radius: 22px !important;
   padding: 16px 22px !important;
-  box-shadow: 0 8px 24px rgba(189, 35, 47, 0.07) !important;
+  box-shadow: 0 8px 24px rgba(122, 14, 41, 0.07) !important;
   margin-bottom: 24px !important;
 }
 
@@ -408,7 +408,7 @@
 }
 
 .exp-official-return-btn:hover {
-  color: #bd232f !important;
+  color: #7a0e29 !important;
 }
 
 /* ── Mobile Optimization (<= 768px) ── */
