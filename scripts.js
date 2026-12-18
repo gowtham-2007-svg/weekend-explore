@@ -3480,14 +3480,254 @@ const cityCategoryData = {
 let currentCityId = 'mangaluru';
 let bestFoodSliderIntervals = [];
 
-// LocalStorage helpers for Favorite Foods
-function getFavoriteFoods() {
-    try {
-        const favs = localStorage.getItem('explore_favorite_foods');
-        return favs ? JSON.parse(favs) : [];
-    } catch (e) {
-        return [];
+// Per-User Isolated Storage & MongoDB/Backend Sync (Keyed by Clerk userId)
+window.WeekendUserData = (function () {
+    function getActiveUserId() {
+        try {
+            if (sessionStorage.getItem('we_explicit_logout') === 'true') return 'guest';
+            if (window.Clerk && window.Clerk.user && window.Clerk.user.id) {
+                return window.Clerk.user.id;
+            }
+            const raw = localStorage.getItem('we_auth_session');
+            if (raw) {
+                const s = JSON.parse(raw);
+                if (s && s.authenticated === true && s.userId) return s.userId;
+            }
+        } catch (e) {}
+        return 'guest';
     }
+
+    function getAuthHeaders() {
+        const uid = getActiveUserId();
+        const headers = { 'Content-Type': 'application/json' };
+        if (uid && uid !== 'guest') headers['X-Clerk-User-Id'] = uid;
+        try {
+            if (window.Clerk && window.Clerk.session && window.Clerk.session.id) {
+                headers['X-Clerk-Session-Id'] = window.Clerk.session.id;
+            }
+        } catch (e) {}
+        return headers;
+    }
+
+    function keysFor(uid) {
+        const isGuest = !uid || uid === 'guest';
+        return {
+            foods: isGuest ? 'explore_favorite_foods' : `we_fav_foods_${uid}`,
+            places: `we_saved_places_${uid || 'guest'}`,
+            plans: `we_saved_plans_${uid || 'guest'}`,
+            activePlan: isGuest ? 'weekend_explorer_itinerary' : `we_itinerary_${uid}`
+        };
+    }
+
+    function readArr(key) {
+        try {
+            const raw = localStorage.getItem(key);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function writeArr(key, arr) {
+        try {
+            localStorage.setItem(key, JSON.stringify(Array.isArray(arr) ? arr : []));
+        } catch (e) {}
+    }
+
+    function getFavoriteFoods() {
+        return readArr(keysFor(getActiveUserId()).foods);
+    }
+
+    function getSavedPlaces() {
+        return readArr(keysFor(getActiveUserId()).places);
+    }
+
+    function getSavedPlans() {
+        return readArr(keysFor(getActiveUserId()).plans);
+    }
+
+    function syncDataToServer(patch) {
+        const uid = getActiveUserId();
+        if (!uid || uid === 'guest') return;
+        try {
+            fetch('/api/user/data', {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ userId: uid, ...patch })
+            }).catch(() => {});
+        } catch (e) {}
+    }
+
+    function isPlaceSaved(name, cityId) {
+        if (!name) return false;
+        const lower = String(name).trim().toLowerCase();
+        return getSavedPlaces().some(p =>
+            String(p.name || '').trim().toLowerCase() === lower && (!cityId || !p.cityId || p.cityId === cityId)
+        );
+    }
+
+    function toggleSavedPlace(place) {
+        if (!place || !place.name) return false;
+        const uid = getActiveUserId();
+        const k = keysFor(uid).places;
+        const list = readArr(k);
+        const lower = String(place.name).trim().toLowerCase();
+        const idx = list.findIndex(p => String(p.name || '').trim().toLowerCase() === lower);
+        let saved = false;
+        if (idx === -1) {
+            list.unshift({
+                name: place.name,
+                cityId: place.cityId || currentCityId || 'mangaluru',
+                cityName: place.cityName || getCityName(place.cityId || currentCityId || 'mangaluru'),
+                image: place.image || '',
+                savedAt: new Date().toISOString()
+            });
+            saved = true;
+        } else {
+            list.splice(idx, 1);
+        }
+        writeArr(k, list);
+        syncDataToServer({ savedPlaces: list });
+        return saved;
+    }
+
+    function saveUserPlan(fullPlan) {
+        if (!fullPlan) return;
+        const uid = getActiveUserId();
+        const keys = keysFor(uid);
+        const stamped = { ...fullPlan, ownerUserId: uid };
+        try {
+            localStorage.setItem(keys.activePlan, JSON.stringify(stamped));
+            if (uid === 'guest') {
+                localStorage.setItem('weekend_explorer_itinerary', JSON.stringify(stamped));
+            }
+            sessionStorage.setItem('weekend_explorer_itinerary', JSON.stringify(stamped));
+        } catch (e) {}
+
+        const plans = readArr(keys.plans);
+        const planSummary = {
+            id: `plan_${Date.now()}`,
+            ownerUserId: uid,
+            city: fullPlan.city || 'Karnataka',
+            budget: fullPlan.budget || 0,
+            people: fullPlan.people || 1,
+            timeSlot: fullPlan.timeSlot || '',
+            meta: fullPlan.meta || {},
+            stops: Array.isArray(fullPlan.stops) ? fullPlan.stops : [],
+            fullRouteUrl: fullPlan.fullRouteUrl || '',
+            notes: fullPlan.notes || {},
+            timestamp: fullPlan.timestamp || Date.now()
+        };
+        plans.unshift(planSummary);
+        const trimmed = plans.slice(0, 15);
+        writeArr(keys.plans, trimmed);
+        syncDataToServer({ savedPlans: trimmed });
+    }
+
+    async function hydrateFromServer(userId) {
+        const uid = userId || getActiveUserId();
+        if (!uid || uid === 'guest') return null;
+        try {
+            const res = await fetch(`/api/user/data?userId=${encodeURIComponent(uid)}`, {
+                headers: getAuthHeaders()
+            });
+            if (!res.ok) return null;
+            const data = await res.json();
+            if (!data || !data.success) return null;
+
+            const keys = keysFor(uid);
+            const serverFoods = Array.isArray(data.favouriteFoods) ? data.favouriteFoods : [];
+            const serverPlaces = Array.isArray(data.savedPlaces) ? data.savedPlaces : [];
+            const serverPlans = Array.isArray(data.savedPlans) ? data.savedPlans : [];
+
+            const localFoods = readArr(keys.foods);
+            const localPlaces = readArr(keys.places);
+            const localPlans = readArr(keys.plans);
+
+            // Preserve DB as source of truth; push any unsynced local additions for this same userId
+            const mergedFoods = Array.from(new Set([...serverFoods, ...localFoods]));
+            const mergedPlaces = [...serverPlaces];
+            localPlaces.forEach(lp => {
+                if (!mergedPlaces.some(sp => (sp.name || '').toLowerCase() === (lp.name || '').toLowerCase())) {
+                    mergedPlaces.push(lp);
+                }
+            });
+            const mergedPlans = [...serverPlans];
+            localPlans.forEach(lp => {
+                if (!mergedPlans.some(sp => sp.timestamp === lp.timestamp && sp.city === lp.city)) {
+                    mergedPlans.push(lp);
+                }
+            });
+
+            writeArr(keys.foods, mergedFoods);
+            writeArr(keys.places, mergedPlaces);
+            writeArr(keys.plans, mergedPlans.slice(0, 15));
+
+            if (mergedPlans.length > 0 && !localStorage.getItem(keys.activePlan)) {
+                localStorage.setItem(keys.activePlan, JSON.stringify({ ...mergedPlans[0], ownerUserId: uid }));
+            }
+
+            if (mergedFoods.length > serverFoods.length || mergedPlaces.length > serverPlaces.length || mergedPlans.length > serverPlans.length) {
+                syncDataToServer({
+                    favouriteFoods: mergedFoods,
+                    savedPlaces: mergedPlaces,
+                    savedPlans: mergedPlans.slice(0, 15)
+                });
+            }
+
+            if (typeof updateNavbarFavoriteIcon === 'function') updateNavbarFavoriteIcon();
+            return { favouriteFoods: mergedFoods, savedPlaces: mergedPlaces, savedPlans: mergedPlans };
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function loadPlanIntoSession(planId) {
+        const uid = getActiveUserId();
+        const plan = getSavedPlans().find(p => p.id === planId);
+        if (!plan) return false;
+        const stamped = { ...plan, ownerUserId: uid };
+        try {
+            localStorage.setItem(keysFor(uid).activePlan, JSON.stringify(stamped));
+            sessionStorage.setItem('weekend_explorer_itinerary', JSON.stringify(stamped));
+            sessionStorage.setItem('we_plan_read', 'true');
+            window.location.href = 'itinerary.html';
+        } catch (e) {}
+        return true;
+    }
+
+    function removeSavedPlan(planId) {
+        const uid = getActiveUserId();
+        const keys = keysFor(uid);
+        const filtered = readArr(keys.plans).filter(p => p.id !== planId);
+        writeArr(keys.plans, filtered);
+        syncDataToServer({ savedPlans: filtered });
+        return filtered;
+    }
+
+    return {
+        getActiveUserId,
+        getFavoriteFoods,
+        getSavedPlaces,
+        getSavedPlans,
+        isPlaceSaved,
+        toggleSavedPlace,
+        saveUserPlan,
+        loadPlanIntoSession,
+        removeSavedPlan,
+        hydrateFromServer,
+        syncFoods: (arr) => {
+            const uid = getActiveUserId();
+            writeArr(keysFor(uid).foods, arr);
+            syncDataToServer({ favouriteFoods: arr });
+        }
+    };
+})();
+
+// User-Isolated LocalStorage helpers for Favorite Foods
+function getFavoriteFoods() {
+    return window.WeekendUserData.getFavoriteFoods();
 }
 
 function isFoodFavorite(name) {
@@ -3495,7 +3735,7 @@ function isFoodFavorite(name) {
 }
 
 function toggleFoodFavorite(name) {
-    let favs = getFavoriteFoods();
+    let favs = [...getFavoriteFoods()];
     const index = favs.indexOf(name);
     let isFav = false;
     if (index === -1) {
@@ -3504,7 +3744,7 @@ function toggleFoodFavorite(name) {
     } else {
         favs.splice(index, 1);
     }
-    localStorage.setItem('explore_favorite_foods', JSON.stringify(favs));
+    window.WeekendUserData.syncFoods(favs);
     updateNavbarFavoriteIcon();
     return isFav;
 }
@@ -3672,6 +3912,9 @@ function renderFoodCategoryPage(cityId) {
 function renderGlobalFavoritesPage() {
     if (typeof setNavbarMode === 'function') setNavbarMode('default');
     const favFoodNames = getFavoriteFoods();
+    const savedPlaces = window.WeekendUserData ? window.WeekendUserData.getSavedPlaces() : [];
+    const savedPlans = window.WeekendUserData ? window.WeekendUserData.getSavedPlans() : [];
+    const activeUser = window.WeekendAuth && window.WeekendAuth.getUser ? window.WeekendAuth.getUser() : null;
     
     const allMatchingFoods = [];
     for (const cityId of Object.keys(cityCategoryData)) {
@@ -3691,20 +3934,64 @@ function renderGlobalFavoritesPage() {
         }
     }
 
+    const savedPlacesHTML = savedPlaces.length > 0 ? `
+        <div style="margin: 1.5rem auto 2.5rem; max-width: 1400px; padding: 0 2rem;">
+            <h2 style="font-size: 1.35rem; font-weight: 800; color: #111111; margin-bottom: 1rem;">Saved Places (${savedPlaces.length})</h2>
+            <div class="places-grid">
+                ${savedPlaces.map(p => `
+                    <div class="place-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+                        <div class="place-info">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;">
+                                <span style="font-size:0.75rem;background:#fff1f2;color:#bd232f;padding:3px 10px;border-radius:12px;font-weight:700;">${p.cityName || 'Karnataka'}</span>
+                                <button type="button" onclick="window.WeekendUserData.toggleSavedPlace({name: '${String(p.name).replace(/'/g, "\\'")}', cityId: '${p.cityId || ''}'}); renderGlobalFavoritesPage();" style="background:none;border:1px solid #e2e8f0;border-radius:999px;padding:3px 10px;font-size:0.74rem;font-weight:700;color:#bd232f;cursor:pointer;">Remove</button>
+                            </div>
+                            <h3 style="margin:0 0 0.5rem;">${p.name}</h3>
+                            <button type="button" class="view-details-btn" onclick="renderDestination('${p.cityId || 'mangaluru'}')" style="margin-top:0.5rem;width:100%;">Explore City →</button>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    ` : '';
+
+    const savedPlansHTML = savedPlans.length > 0 ? `
+        <div style="margin: 1.5rem auto 2.5rem; max-width: 1400px; padding: 0 2rem;">
+            <h2 style="font-size: 1.35rem; font-weight: 800; color: #111111; margin-bottom: 1rem;">Saved AI Plans (${savedPlans.length})</h2>
+            <div class="places-grid">
+                ${savedPlans.map(plan => `
+                    <div class="place-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+                        <div class="place-info">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
+                                <span style="font-size:0.75rem;background:#bd232f;color:#fff;padding:3px 10px;border-radius:12px;font-weight:700;">${plan.city || 'Trip Plan'}</span>
+                                <button type="button" onclick="window.WeekendUserData.removeSavedPlan('${plan.id}'); renderGlobalFavoritesPage();" style="background:none;border:1px solid #e2e8f0;border-radius:999px;padding:3px 10px;font-size:0.74rem;font-weight:700;color:#bd232f;cursor:pointer;">Remove</button>
+                            </div>
+                            <h3 style="margin:0 0 0.35rem;">${plan.city} Itinerary</h3>
+                            <p style="margin:0 0 0.75rem;font-size:0.85rem;color:#555;">Budget: ₹${plan.budget || 0} • ${plan.people || 1} traveler(s) • ${(plan.stops || []).length} stop(s)</p>
+                            <button type="button" class="view-details-btn" onclick="window.WeekendUserData.loadPlanIntoSession('${plan.id}')" style="width:100%;">Open Full Plan →</button>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    ` : '';
+
     let foodsHTML = '';
-    if (allMatchingFoods.length === 0) {
+    if (allMatchingFoods.length === 0 && savedPlaces.length === 0 && savedPlans.length === 0) {
         foodsHTML = `
             <div style="text-align: center; padding: 4rem 2rem; background: var(--card-bg, #fff); border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-top: 2rem; border: 1px solid rgba(0,0,0,0.04);">
                 <div style="font-size: 3.5rem; margin-bottom: 1.5rem; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));">🍲</div>
-                <h2 style="font-size: 1.8rem; font-weight: 700; color: #2D3748; margin-bottom: 0.5rem;">No Favorite Foods Yet</h2>
+                <h2 style="font-size: 1.8rem; font-weight: 700; color: #2D3748; margin-bottom: 0.5rem;">No Saved Items Yet</h2>
                 <p style="color: var(--text-light); max-width: 480px; margin: 0 auto 2rem; line-height: 1.5; font-size: 0.95rem;">
-                    Go to the Famous Food section of any city, explore the mouthwatering dishes, and double-tap to add them here!
+                    Double-tap Famous Food dishes, save any Place from Place Details, or generate an AI Travel Plan to store them securely in your account!
                 </p>
                 <button class="signin-btn" onclick="renderHome()" style="padding: 0.75rem 2rem; font-size: 0.95rem; font-weight: 600;">Explore Destinations</button>
             </div>
         `;
-    } else {
+    } else if (allMatchingFoods.length > 0) {
         foodsHTML = `
+            <div style="margin: 1rem auto 0; max-width: 1400px; padding: 0 2rem;">
+                <h2 style="font-size: 1.35rem; font-weight: 800; color: #111111; margin-bottom: 1rem;">Favorite Foods (${allMatchingFoods.length})</h2>
+            </div>
             <div class="favorite-foods-container places-grid">
                 ${allMatchingFoods.map(place => `
                     <div class="place-card favorite-food-card" data-name="${place.name}">
@@ -3745,9 +4032,11 @@ function renderGlobalFavoritesPage() {
                         Back to Home
                     </a>
                 </div>
-                <h1>My Favorite Foods</h1>
-                <p>All your double-tapped favorite dishes across Karnataka destinations, kept right here.</p>
+                <h1>${activeUser && activeUser.name ? `${activeUser.name}'s Saved & Favourites` : 'My Saved & Favourites'}</h1>
+                <p>${activeUser && activeUser.email ? `Synced privately for ${activeUser.email}` : 'Your saved places, double-tapped dishes, and AI plans kept privately for your account.'}</p>
             </header>
+            ${savedPlacesHTML}
+            ${savedPlansHTML}
             ${foodsHTML}
         </div>
     `;
@@ -4638,13 +4927,15 @@ function renderHome() {
                             </div>
                         </div>
                         <div class="mob-header-actions">
-                            <div class="mob-avatar-wrap" onclick="window.ExplorerProfile && window.ExplorerProfile.open()" title="Open Profile">
-                                <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-                                    <circle cx="18" cy="18" r="18" fill="#ffffff"/>
-                                    <circle cx="18" cy="13.5" r="5.5" fill="#bd232f"/>
-                                    <path d="M7.5 30c0-5.799 4.701-10.5 10.5-10.5s10.5 4.701 10.5 10.5" fill="#bd232f"/>
+                            <div class="mob-avatar-wrap" id="mob-nav-avatar-wrap" onclick="window.ExplorerProfile && window.ExplorerProfile.open()" title="Open Profile" style="display:none;"></div>
+                            <button type="button" class="mob-signin-btn" id="mob-nav-signin-btn" onclick="if(window.openSignInModal){window.openSignInModal();}else{const b=document.getElementById('nav-auth-btn');if(b)b.click();}" aria-label="Sign In" style="display:none;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                                    <polyline points="10 17 15 12 10 7"/>
+                                    <line x1="15" y1="12" x2="3" y2="12"/>
                                 </svg>
-                            </div>
+                                <span>Sign In</span>
+                            </button>
                             <button type="button" class="mob-icon-action-btn mob-bell-btn" onclick="typeof openWebsiteReviewsModal === 'function' ? openWebsiteReviewsModal() : (window.ExplorerReviews && window.ExplorerReviews.open ? window.ExplorerReviews.open() : null)" title="Reviews & Ratings">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
                                 <span class="mob-bell-pulse"></span>
@@ -4737,6 +5028,7 @@ function renderHome() {
         window.currentMobileCityId = window.currentMobileCityId || 'mangaluru';
         renderMobileCategories(window.currentMobileCityId);
         renderMobileOtherCities(window.currentMobileCityId);
+        if (typeof window.syncMobileHeaderAuth === 'function') window.syncMobileHeaderAuth();
 
         // Add click listeners to cards
         document.querySelectorAll('.dest-card').forEach(card => {
@@ -8169,6 +8461,9 @@ function openGeoModal(userLat, userLng, destLat, destLng, destName, distance, du
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/></svg>
                         View on Google Maps <span class="btn-arrow">→</span>
                     </button>
+                    <button type="button" class="geo-action-btn" id="gmaps-save-place-btn" style="margin-bottom: 0.5rem; background: #ffffff; color: #bd232f; border: 1.5px solid #bd232f;">
+                        ${window.WeekendUserData && window.WeekendUserData.isPlaceSaved(destName, cityId) ? '✓ Saved to My Places' : '+ Save to My Places'}
+                    </button>
  
                     <!-- Divider -->
                     <hr style="border: 0; border-top: 1px solid rgba(0,0,0,0.05); margin: 0;">
@@ -8208,6 +8503,18 @@ function openGeoModal(userLat, userLng, destLat, destLng, destName, distance, du
     navBtn.addEventListener('click', () => {
         window.open(mapsUrl, '_blank');
     });
+
+    const savePlaceBtn = document.getElementById('gmaps-save-place-btn');
+    if (savePlaceBtn && window.WeekendUserData) {
+        savePlaceBtn.addEventListener('click', () => {
+            const nowSaved = window.WeekendUserData.toggleSavedPlace({
+                name: destName,
+                cityId: cityId,
+                cityName: cityName
+            });
+            savePlaceBtn.textContent = nowSaved ? '✓ Saved to My Places' : '+ Save to My Places';
+        });
+    }
 
     // Close on Escape Key
     const escHandler = (e) => {
@@ -10201,7 +10508,10 @@ function initPlaceImageSliders() {
 
         if (window.Clerk && window.Clerk.user) {
             name = getGoogleAuthUserName(window.Clerk.user);
-            imageUrl = window.Clerk.user.imageUrl || '';
+            const extImg = (Array.isArray(window.Clerk.user.externalAccounts) && window.Clerk.user.externalAccounts[0])
+                ? (window.Clerk.user.externalAccounts[0].imageUrl || window.Clerk.user.externalAccounts[0].picture || '')
+                : '';
+            imageUrl = extImg || window.Clerk.user.imageUrl || window.Clerk.user.profileImageUrl || '';
         }
         if (!name) {
             const s = getStoredSession();
@@ -10237,24 +10547,62 @@ function initPlaceImageSliders() {
     }
 
     // Helper to render user's Profile button in the navbar, dynamically replacing the Sign In button
-    function renderProfileNavButton(name, imageUrl) {
-        if (!userButtonDiv) return;
-        userButtonDiv.style.display = 'inline-flex';
+    function buildNavAvatarMarkup(name, imageUrl) {
         const displayName = name || 'Profile';
         const initial = displayName ? displayName.charAt(0).toUpperCase() : '★';
-        userButtonDiv.innerHTML = `
-            <button type="button" class="nav-profile-btn" id="we-unified-user-avatar" onclick="window.ExplorerProfile && window.ExplorerProfile.open(); event.stopPropagation();" title="${displayName} - View Profile" aria-label="${displayName}'s Profile">
-                <div class="nav-profile-avatar-circle">
-                    ${imageUrl ? `<img src="${imageUrl}" style="width:100%;height:100%;object-fit:cover;" alt="${displayName}">` : initial}
-                </div>
-                ${name ? `<span class="nav-profile-name">${name}</span>` : ''}
-            </button>
-        `;
-        userButtonDiv.onclick = (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            if (window.ExplorerProfile) window.ExplorerProfile.open();
-        };
+        const fallbackSvg = `<svg viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c0-4.14 3.36-7.5 7.5-7.5s7.5 3.36 7.5 7.5"/></svg>`;
+        const desktopFallback = window.innerWidth <= 768 ? fallbackSvg : initial;
+        if (imageUrl) {
+            return `${desktopFallback}<img src="${imageUrl}" referrerpolicy="no-referrer" onerror="this.style.display='none';" alt="${displayName}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+        }
+        return desktopFallback;
+    }
+
+    function updateMobileHeaderAuthUI(isAuthed, name, imageUrl) {
+        const avatarEls = document.querySelectorAll('.mob-avatar-wrap');
+        const signInBtns = document.querySelectorAll('#mob-nav-signin-btn');
+        if (isAuthed) {
+            const displayName = name || 'Profile';
+            const fallbackSvg = `<svg viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c0-4.14 3.36-7.5 7.5-7.5s7.5 3.36 7.5 7.5"/></svg>`;
+            avatarEls.forEach(el => {
+                el.style.display = 'flex';
+                el.innerHTML = imageUrl
+                    ? `${fallbackSvg}<img src="${imageUrl}" referrerpolicy="no-referrer" onerror="this.style.display='none';" alt="${displayName}">`
+                    : fallbackSvg;
+            });
+            signInBtns.forEach(btn => {
+                btn.style.display = 'none';
+            });
+        } else {
+            avatarEls.forEach(el => {
+                el.style.display = 'none';
+                el.innerHTML = '';
+            });
+            signInBtns.forEach(btn => {
+                btn.style.display = 'inline-flex';
+            });
+        }
+    }
+
+    function renderProfileNavButton(name, imageUrl) {
+        if (userButtonDiv) {
+            userButtonDiv.style.display = 'inline-flex';
+            const displayName = name || 'Profile';
+            userButtonDiv.innerHTML = `
+                <button type="button" class="nav-profile-btn" id="we-unified-user-avatar" onclick="window.ExplorerProfile && window.ExplorerProfile.open(); event.stopPropagation();" title="${displayName} - View Profile" aria-label="${displayName}'s Profile">
+                    <div class="nav-profile-avatar-circle">
+                        ${buildNavAvatarMarkup(name, imageUrl)}
+                    </div>
+                    ${name ? `<span class="nav-profile-name">${name}</span>` : ''}
+                </button>
+            `;
+            userButtonDiv.onclick = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (window.ExplorerProfile) window.ExplorerProfile.open();
+            };
+        }
+        updateMobileHeaderAuthUI(true, name, imageUrl);
     }
 
     // Expose global auth helper so reviews, AI agent, and analytics can access user info seamlessly
@@ -10285,6 +10633,12 @@ function initPlaceImageSliders() {
         signOut: async function () {
             clearStoredSession();
             localStorage.removeItem('we_user_profile');
+            localStorage.removeItem('we_my_profile_v3');
+            localStorage.removeItem('we_auth_entered_name');
+            localStorage.removeItem('weekend_user_name');
+            sessionStorage.removeItem('we_auth_entered_name');
+            sessionStorage.removeItem('weekend_user_name');
+            sessionStorage.removeItem('weekend_explorer_itinerary');
             sessionStorage.setItem('we_explicit_logout', 'true');
             if (window.Clerk) {
                 try {
@@ -10294,6 +10648,7 @@ function initPlaceImageSliders() {
                 }
             }
             updateAuthUI();
+            if (typeof updateNavbarFavoriteIcon === 'function') updateNavbarFavoriteIcon();
             window.dispatchEvent(new CustomEvent('we-auth-state-changed', { detail: { authenticated: false } }));
         }
     };
@@ -10313,10 +10668,19 @@ function initPlaceImageSliders() {
             document.body.style.overflow = '';
             document.documentElement.style.overflow = '';
 
-            // 2. Replace Sign In button with Profile button
+            // Replace Sign In button with Profile button
             if (authNavBtn) authNavBtn.style.display = 'none';
+            const menuLogoutInOpt = document.getElementById('menu-logout-item');
+            if (menuLogoutInOpt) menuLogoutInOpt.style.display = 'block';
             const { name, imageUrl } = getCurrentUserProfileInfo();
             renderProfileNavButton(name, imageUrl);
+            if (window.WeekendUserData) {
+                const uid = window.WeekendUserData.getActiveUserId();
+                if (uid && uid !== 'guest' && window._lastHydratedUserId !== uid) {
+                    window._lastHydratedUserId = uid;
+                    window.WeekendUserData.hydrateFromServer(uid);
+                }
+            }
         } else {
             // User IS LOGGED OUT / NOT LOGGED IN:
             // 1. Replace Profile space with Sign In button
@@ -10324,11 +10688,14 @@ function initPlaceImageSliders() {
                 userButtonDiv.style.display = 'none';
                 userButtonDiv.innerHTML = '';
             }
+            const menuLogoutOut = document.getElementById('menu-logout-item');
+            if (menuLogoutOut) menuLogoutOut.style.display = 'none';
             if (authNavBtn) {
                 authNavBtn.style.display = 'inline-flex';
                 authNavBtn.classList.remove('logged-in');
                 if (authBtnText) authBtnText.textContent = 'Sign In';
             }
+            updateMobileHeaderAuthUI(false, '', '');
 
             // 2. Returning visitor vs First-time visitor
             if (hasAuthBefore) {
@@ -10452,10 +10819,12 @@ function initPlaceImageSliders() {
             if (authNavBtn) {
                 authNavBtn.style.display = 'none';
             }
+            const menuLogoutIn = document.getElementById('menu-logout-item');
+            if (menuLogoutIn) menuLogoutIn.style.display = 'block';
             const { name, imageUrl } = getCurrentUserProfileInfo();
             renderProfileNavButton(name, imageUrl);
 
-            // Sync user profile state immediately with official profile system
+            // Synchronize user profile & user-isolated data (favourites, saved places, plans) immediately
             if (window.Clerk && window.Clerk.user && window.ExplorerProfile && typeof window.ExplorerProfile.syncWithClerkUser === 'function') {
                 try {
                     window.ExplorerProfile.syncWithClerkUser(window.Clerk.user);
@@ -10463,11 +10832,21 @@ function initPlaceImageSliders() {
                     console.warn('[Profile Sync Error]', e);
                 }
             }
+            if (window.WeekendUserData) {
+                const uid = window.WeekendUserData.getActiveUserId();
+                if (uid && uid !== 'guest' && window._lastHydratedUserId !== uid) {
+                    window._lastHydratedUserId = uid;
+                    window.WeekendUserData.hydrateFromServer(uid);
+                }
+            }
 
             // Dispatch global event for other components (Reviews, AI Agent, Analytics)
             window.dispatchEvent(new CustomEvent('we-auth-state-changed', {
                 detail: { authenticated: true, user: (window.Clerk ? window.Clerk.user : null) || getStoredSession() }
             }));
+
+            // Ensure mobile home avatar displays user's photo / white user icon immediately
+            updateMobileHeaderAuthUI(true, name, imageUrl);
 
             // Trigger Welcome Toast & Email once per user account
             const userId = (window.Clerk && window.Clerk.user && window.Clerk.user.id) || (getStoredSession() && getStoredSession().userId);
@@ -10494,16 +10873,21 @@ function initPlaceImageSliders() {
             }
         } else {
             // User is logged out / unauthenticated
+            window._lastHydratedUserId = null;
             // Dynamically replace Profile space with Sign In button
             if (userButtonDiv) {
                 userButtonDiv.style.display = 'none';
                 userButtonDiv.innerHTML = '';
             }
+            const menuLogoutOut = document.getElementById('menu-logout-item');
+            if (menuLogoutOut) menuLogoutOut.style.display = 'none';
             if (authNavBtn) {
                 authNavBtn.style.display = 'inline-flex';
                 authNavBtn.classList.remove('logged-in');
                 if (authBtnText) authBtnText.textContent = 'Sign In';
             }
+            updateMobileHeaderAuthUI(false, '', '');
+            if (typeof updateNavbarFavoriteIcon === 'function') updateNavbarFavoriteIcon();
 
             // Check if user has authenticated previously (returning visitor)
             if (hasUserAuthenticatedBefore()) {
@@ -10530,6 +10914,12 @@ function initPlaceImageSliders() {
     window.updateAuthUI = updateAuthUI;
     window.applyOptimisticAuthState = applyOptimisticAuthState;
     window.isUserAuthenticated = isUserAuthenticated;
+    window.openSignInModal = openSignInModal;
+    window.syncMobileHeaderAuth = function () {
+        const isAuthed = isUserAuthenticated();
+        const info = isAuthed ? getCurrentUserProfileInfo() : { name: '', imageUrl: '' };
+        updateMobileHeaderAuthUI(isAuthed, info.name, info.imageUrl);
+    };
 
     function openSignInModal() {
         // If already authenticated, never prompt or open sign-in modal
@@ -10538,19 +10928,48 @@ function initPlaceImageSliders() {
         const mandatoryOverlay = document.getElementById('mandatory-auth-overlay');
         const signInContainer = document.getElementById('sign-in-container');
         if (mandatoryOverlay && signInContainer) {
-            if (mandatoryOverlay.style.display === 'flex') return;
+            const alreadyMounted = !!signInContainer.querySelector('.cl-rootBox, .cl-signIn-root');
+            if (mandatoryOverlay.style.display === 'flex' && alreadyMounted) return;
             mandatoryOverlay.style.display = 'flex';
             document.body.style.overflow = 'hidden';
-            try {
-                if (window.Clerk && typeof window.Clerk.mountSignIn === 'function') {
-                    window.Clerk.mountSignIn(signInContainer, {
-                        routing: 'virtual',
-                        afterSignInUrl: window.location.href,
-                        afterSignUpUrl: window.location.href
-                    });
+
+            const mountClerkUI = () => {
+                try {
+                    if (window.Clerk && window.Clerk.loaded && typeof window.Clerk.mountSignIn === 'function') {
+                        signInContainer.innerHTML = '';
+                        window.Clerk.mountSignIn(signInContainer, {
+                            routing: 'virtual',
+                            afterSignInUrl: window.location.href,
+                            afterSignUpUrl: window.location.href
+                        });
+                        return true;
+                    }
+                } catch (err) {
+                    console.error("Clerk mount error:", err);
                 }
-            } catch (err) {
-                console.error("Clerk mount error:", err);
+                return false;
+            };
+
+            if (!mountClerkUI()) {
+                if (!signInContainer.querySelector('.we-auth-loading-card')) {
+                    signInContainer.innerHTML = `
+                        <div class="we-auth-loading-card" style="background:#ffffff;color:#111111;padding:28px 24px;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,0.3);text-align:center;max-width:340px;width:90vw;font-family:'Outfit',sans-serif;">
+                            <div style="font-size:1.35rem;font-weight:800;margin-bottom:6px;"><span style="color:#bd232f;">Weekend</span> Explore</div>
+                            <p style="font-size:0.88rem;color:#555555;margin:0 0 16px;">Loading secure Google / Clerk sign-in...</p>
+                            <div style="width:28px;height:28px;border:3px solid #f3d0d3;border-top-color:#bd232f;border-radius:50%;margin:0 auto;animation:spin 0.8s linear infinite;"></div>
+                        </div>
+                    `;
+                }
+                const waitClerk = setInterval(() => {
+                    if (isUserAuthenticated()) {
+                        clearInterval(waitClerk);
+                        return;
+                    }
+                    if (mountClerkUI()) {
+                        clearInterval(waitClerk);
+                    }
+                }, 150);
+                setTimeout(() => clearInterval(waitClerk), 10000);
             }
         } else if (window.Clerk && typeof window.Clerk.openSignIn === 'function') {
             window.Clerk.openSignIn({

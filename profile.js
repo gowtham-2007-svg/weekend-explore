@@ -137,15 +137,19 @@
   }
   window.getGoogleAuthUserName = getGoogleAuthUserName;
 
-  // Database Sync Helper: Persists profile data to backend database (MongoDB Atlas, Supabase, Local DB)
+  // Database Sync Helper: Persists profile data strictly by unique userId (MongoDB, Supabase, Local DB)
   async function syncUserProfileToDatabase(profile) {
     if (!profile || !profile.userId) return;
     try {
       const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:';
       const backendHost = isLocal ? 'http://localhost:3000' : '';
+      const headers = { 'Content-Type': 'application/json', 'X-Clerk-User-Id': profile.userId };
+      if (window.Clerk && window.Clerk.session && window.Clerk.session.id) {
+        headers['X-Clerk-Session-Id'] = window.Clerk.session.id;
+      }
       fetch(backendHost + '/api/user/sync-profile', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           userId: profile.userId,
           name: profile.name,
@@ -154,7 +158,8 @@
           handle: profile.handle || '',
           role: profile.role || '',
           region: profile.region || 'Karnataka, India',
-          provider: 'google'
+          provider: 'google',
+          isCustomName: !!profile.isCustomName
         })
       }).then(res => res.json()).then(data => {
         if (data && data.success) {
@@ -166,13 +171,16 @@
     }
   }
 
-  // Get current user's own profile state (prioritizes actual Google Auth account info)
+  // Get current user's own profile state (strictly isolated per userId; never leaks previous account)
   function getMyProfileState() {
+    if (sessionStorage.getItem('we_explicit_logout') === 'true') {
+      return { userId: '', name: '', email: '', imageUrl: '', handle: '', role: 'Traveler', avatar: `<div style="width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg, #bd232f 0%, #e11d48 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:3.2rem;font-weight:800;font-family:'Outfit',sans-serif;">★</div>`, region: 'Karnataka, India', status: 'Signed Out', isSelf: true, isCustomName: false };
+    }
     const clerkUser = (window.Clerk && window.Clerk.user) ? window.Clerk.user : null;
     const session = getStoredSession();
     const userId = (clerkUser && clerkUser.id) || (session && session.userId) || '';
 
-    // 1. Fetch user-specific stored profile if exists
+    // 1. Fetch user-specific stored profile ONLY matching current userId
     let stored = null;
     if (userId) {
       try {
@@ -183,14 +191,19 @@
     if (!stored) {
       try {
         const raw = localStorage.getItem(MY_PROFILE_KEY);
-        if (raw) stored = JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && (!userId || parsed.userId === userId)) {
+            stored = parsed;
+          }
+        }
       } catch (e) {}
     }
 
     // Extract actual name & photo from authenticated Google / Clerk account or entered auth name
-    const googleName = clerkUser ? getGoogleAuthUserName(clerkUser) : ((session && session.name) || '');
-    const googleAvatar = (clerkUser && clerkUser.imageUrl) || (session && session.imageUrl) || '';
-    const email = (clerkUser && clerkUser.primaryEmailAddress ? clerkUser.primaryEmailAddress.emailAddress : '') || (session && session.email) || '';
+    const googleName = clerkUser ? getGoogleAuthUserName(clerkUser) : ((session && session.name) || (stored && stored.name) || '');
+    const googleAvatar = (clerkUser && clerkUser.imageUrl) || (session && session.imageUrl) || (stored && stored.imageUrl) || '';
+    const email = (clerkUser && clerkUser.primaryEmailAddress ? clerkUser.primaryEmailAddress.emailAddress : '') || (session && session.email) || (stored && stored.email) || '';
 
     let name = '';
     // Priority: Custom user rename -> Authenticated Google/Clerk name -> Valid Session name -> Stored profile name -> Auth entered name
@@ -386,12 +399,20 @@
             <span class="exp-official-title">${titleText}</span>
             <span class="exp-official-badge-tag">Verified</span>
           </div>
-          <button type="button" class="exp-profile-close-btn" onclick="window.ExplorerProfile.close()" title="Close Profile">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${isSelf ? `
+              <button type="button" class="exp-topbar-logout-btn" onclick="window.ExplorerProfile.signOut()" title="Log Out">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Log Out</span>
+              </button>
+            ` : ''}
+            <button type="button" class="exp-profile-close-btn" onclick="window.ExplorerProfile.close()" title="Close Profile">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <!-- Fullscreen Scroll Body -->
@@ -408,6 +429,7 @@
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                     <circle cx="12" cy="13" r="4"></circle>
                   </svg>
+                  
                 </button>
               ` : ''}
             </div>
@@ -427,6 +449,11 @@
 
           <!-- Official Account Information Card -->
           <div class="exp-official-card">
+            ${profile.email ? `
+            <div class="exp-official-row">
+              <span class="exp-official-label">Gmail / Email</span>
+              <span class="exp-official-val">${escapeHtml(profile.email)}</span>
+            </div>` : ''}
             <div class="exp-official-row">
               <span class="exp-official-label">Account Status</span>
               <span class="exp-official-val exp-val-active">
@@ -441,10 +468,11 @@
               <span class="exp-official-label">Region</span>
               <span class="exp-official-val">${escapeHtml(profile.region || 'Karnataka, India')}</span>
             </div>
-            <div class="exp-official-row">
-              <span class="exp-official-label">Platform</span>
-              <span class="exp-official-val">Weekend Explorer</span>
-            </div>
+            ${isSelf && window.WeekendUserData ? `
+            <div class="exp-official-row" style="cursor:pointer;" onclick="window.ExplorerProfile.close(); if(typeof renderGlobalFavoritesPage==='function') renderGlobalFavoritesPage();">
+              <span class="exp-official-label">My Saved Data</span>
+              <span class="exp-official-val" style="color:#bd232f;">${window.WeekendUserData.getFavoriteFoods().length} Favs · ${window.WeekendUserData.getSavedPlaces().length} Places · ${window.WeekendUserData.getSavedPlans().length} Plans →</span>
+            </div>` : ''}
           </div>
 
           <!-- Actions -->
@@ -540,51 +568,82 @@
       document.body.style.overflow = '';
     },
 
-    // Synchronizes authenticated Clerk / Google account data immediately into profile system
+    // Synchronizes authenticated Clerk / Google account data strictly per unique userId
     syncWithClerkUser: function (user) {
       if (!user) return;
-      const googleName = getGoogleAuthUserName(user);
-      if (!googleName || !isValidName(googleName)) return;
-
       const userId = user.id;
       const email = (user.primaryEmailAddress && user.primaryEmailAddress.emailAddress) ||
                     (user.emailAddresses && user.emailAddresses[0] ? user.emailAddresses[0].emailAddress : '');
-      const avatarUrl = user.imageUrl || '';
+      const googleName = getGoogleAuthUserName(user) || (email ? email.split('@')[0] : '');
+      if (!googleName || !isValidName(googleName)) return;
+
+      const extAvatar = (Array.isArray(user.externalAccounts) && user.externalAccounts[0])
+        ? (user.externalAccounts[0].imageUrl || user.externalAccounts[0].picture || '')
+        : '';
+      const avatarUrl = extAvatar || user.imageUrl || user.profileImageUrl || '';
       const handle = googleName.toLowerCase().replace(/[^a-z0-9_]/g, '_');
 
-      // Update in-memory state
-      myState.userId = userId;
-      myState.name = googleName;
-      myState.email = email;
-      myState.handle = handle;
-      myState.imageUrl = avatarUrl;
-      if (avatarUrl) {
-        myState.avatar = `<img src="${avatarUrl}" class="exp-avatar-img" alt="${escapeHtml(googleName)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-      } else {
-        myState.avatar = getAvatarForUser(googleName);
-      }
-      myState.role = getRoleForUser(googleName);
-      myState.isSelf = true;
+      // Reset to that specific userId's saved profile when switching accounts
+      let userStored = null;
+      try {
+        const rawUserProf = localStorage.getItem('we_profile_' + userId);
+        if (rawUserProf) userStored = JSON.parse(rawUserProf);
+      } catch (e) {}
 
-      // Persist locally & sync to server database
+      const finalName = (userStored && userStored.isCustomName && isValidName(userStored.name)) ? userStored.name : googleName;
+      const finalHandle = finalName.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+      const finalImage = avatarUrl || (userStored && userStored.imageUrl) || '';
+
+      myState = {
+        userId: userId,
+        name: finalName,
+        email: email,
+        handle: finalHandle,
+        imageUrl: finalImage,
+        avatar: finalImage
+          ? `<img src="${finalImage}" class="exp-avatar-img" alt="${escapeHtml(finalName)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`
+          : getAvatarForUser(finalName),
+        role: (userStored && userStored.role) || getRoleForUser(finalName),
+        region: (userStored && userStored.region) || 'Karnataka, India',
+        status: 'Active & Verified',
+        isSelf: true,
+        isCustomName: !!(userStored && userStored.isCustomName)
+      };
+
+      // Persist strictly for this userId & sync profile + isolated data with MongoDB/backend
       saveMyProfileState(myState);
       syncUserProfileToDatabase({
         userId: userId,
-        name: googleName,
+        name: myState.name,
         email: email,
-        imageUrl: avatarUrl,
-        handle: handle,
+        imageUrl: finalImage,
+        handle: myState.handle,
         role: myState.role,
-        region: myState.region || 'Karnataka, India',
-        provider: 'google'
+        region: myState.region,
+        provider: 'google',
+        isCustomName: myState.isCustomName
       });
+      if (window.WeekendUserData && typeof window.WeekendUserData.hydrateFromServer === 'function') {
+        window.WeekendUserData.hydrateFromServer(userId);
+      }
 
-      // Update any rendered avatar in navbar / drawer
-      const navAvatars = document.querySelectorAll('.mob-avatar-wrap, #we-unified-user-avatar');
-      navAvatars.forEach(el => {
-        if (avatarUrl) {
-          el.innerHTML = `<img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" alt="${escapeHtml(googleName)}">`;
-        }
+      // Update avatar inside circle without overwriting .nav-profile-btn inner structure
+      const initial = (finalName && finalName.charAt(0).toUpperCase()) || '★';
+      const svgFallback = `<svg viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c0-4.14 3.36-7.5 7.5-7.5s7.5 3.36 7.5 7.5"/></svg>`;
+      document.querySelectorAll('#we-unified-user-avatar .nav-profile-avatar-circle').forEach(el => {
+        const base = window.innerWidth <= 768 ? svgFallback : initial;
+        el.innerHTML = finalImage
+          ? `${base}<img src="${finalImage}" referrerpolicy="no-referrer" onerror="this.style.display='none';" alt="${escapeHtml(finalName)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;">`
+          : base;
+      });
+      document.querySelectorAll('.mob-avatar-wrap').forEach(el => {
+        el.style.display = 'flex';
+        el.innerHTML = finalImage
+          ? `${svgFallback}<img src="${finalImage}" referrerpolicy="no-referrer" onerror="this.style.display='none';" alt="${escapeHtml(finalName)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;">`
+          : svgFallback;
+      });
+      document.querySelectorAll('#mob-nav-signin-btn').forEach(btn => {
+        btn.style.display = 'none';
       });
 
       // If profile overlay is open and showing self, immediately refresh the modal UI
@@ -613,10 +672,11 @@
         currentViewingProfile = myState;
         renderProfileModal(currentViewingProfile);
 
-        // Update any avatar in navbar
-        const navAvatars = document.querySelectorAll('.mob-avatar-wrap, #we-unified-user-avatar');
-        navAvatars.forEach(el => {
-          el.innerHTML = `<img src="${dataUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" alt="${myState.name}">`;
+        // Update avatar circles in navbar safely without breaking button structure
+        const svgFallback = `<svg viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c0-4.14 3.36-7.5 7.5-7.5s7.5 3.36 7.5 7.5"/></svg>`;
+        document.querySelectorAll('#we-unified-user-avatar .nav-profile-avatar-circle, .mob-avatar-wrap').forEach(el => {
+          if (el.classList.contains('mob-avatar-wrap')) el.style.display = 'flex';
+          el.innerHTML = `${svgFallback}<img src="${dataUrl}" referrerpolicy="no-referrer" onerror="this.style.display='none';" alt="${escapeHtml(myState.name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
         });
 
         // Sync with backend database
@@ -662,11 +722,15 @@
       if (confirm('Are you sure you want to log out of your account?')) {
         this.close();
         localStorage.removeItem(MY_PROFILE_KEY);
-        if (myState && myState.userId) {
-          localStorage.removeItem('we_profile_' + myState.userId);
-        }
+        localStorage.removeItem('we_auth_entered_name');
+        localStorage.removeItem('weekend_user_name');
+        sessionStorage.removeItem('we_auth_entered_name');
+        sessionStorage.removeItem('weekend_user_name');
+        sessionStorage.removeItem('weekend_explorer_itinerary');
         localStorage.removeItem('we_auth_session');
         sessionStorage.setItem('we_explicit_logout', 'true');
+        myState = getMyProfileState();
+        currentViewingProfile = myState;
 
         if (window.WeekendAuth && typeof window.WeekendAuth.signOut === 'function') {
           await window.WeekendAuth.signOut();

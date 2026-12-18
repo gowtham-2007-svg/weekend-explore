@@ -128,6 +128,10 @@
         }
       }
 
+      const authUser = (window.WeekendAuth && typeof window.WeekendAuth.getUser === 'function') ? window.WeekendAuth.getUser() : null;
+      if (authUser && authUser.name) {
+        return authUser.name.trim().split(' ')[0];
+      }
       // Check session or local storage
       const saved = sessionStorage.getItem('weekend_user_name') || localStorage.getItem('weekend_user_name');
       if (saved && saved.trim()) {
@@ -2966,7 +2970,11 @@
         if (!str) return '';
         return String(str).replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F700}-\u{1F77F}\u{1F780}-\u{1F7FF}\u{1F800}-\u{1F8FF}\u{1F900}-\u{1F9FF}\u{1FA00}-\u{1FA6F}\u{1FA70}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{2300}-\u{23FF}\u{2B50}\u{2B55}\u{200D}\u{FE0F}]/gu, '').trim();
       };
+      const ownerUserId = (window.WeekendUserData && typeof window.WeekendUserData.getActiveUserId === 'function')
+        ? window.WeekendUserData.getActiveUserId()
+        : 'guest';
       const fullPlan = {
+        ownerUserId,
         city: cleanStr(city),
         budget,
         totalCalculated,
@@ -2997,8 +3005,12 @@
         html,
         timestamp: Date.now()
       };
-      localStorage.setItem('weekend_explorer_itinerary', JSON.stringify(fullPlan));
-      sessionStorage.setItem('weekend_explorer_itinerary', JSON.stringify(fullPlan));
+      if (window.WeekendUserData && typeof window.WeekendUserData.saveUserPlan === 'function') {
+        window.WeekendUserData.saveUserPlan(fullPlan);
+      } else {
+        localStorage.setItem('weekend_explorer_itinerary', JSON.stringify(fullPlan));
+        sessionStorage.setItem('weekend_explorer_itinerary', JSON.stringify(fullPlan));
+      }
       sessionStorage.setItem('we_plan_read', 'true');
     } catch (e) {
       console.warn('Could not cache itinerary plan', e);

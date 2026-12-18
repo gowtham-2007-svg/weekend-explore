@@ -5541,6 +5541,7 @@ main {
 }
 
 .nav-profile-avatar-circle {
+    position: relative;
     width: 30px;
     height: 30px;
     border-radius: 50%;
@@ -5566,13 +5567,93 @@ main {
     letter-spacing: -0.2px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
+    .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    #nav-user-profile-anchor {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        line-height: 1;
+    }
+
     .nav-profile-name {
         display: none !important;
     }
-    .nav-profile-btn {
-        padding: 4px !important;
+
+    .nav-profile-btn,
+    #we-unified-user-avatar {
+        width: 25px !important;
+        height: 25px !important;
+        min-width: 25px !important;
+        min-height: 25px !important;
+        max-width: 25px !important;
+        max-height: 25px !important;
+        padding: 0 !important;
+        margin: 0 !important;
         border-radius: 50% !important;
+        border: 1.5px solid #ffffff !important;
+        background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+        position: relative !important;
+        box-sizing: border-box !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+        flex-shrink: 0 !important;
+    }
+
+    .nav-profile-btn .nav-profile-avatar-circle {
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 100% !important;
+        min-height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        border: none !important;
+        border-radius: 50% !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        position: relative !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+    }
+
+    #we-unified-user-avatar > img,
+    .nav-profile-avatar-circle img {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        object-fit: cover !important;
+        border-radius: 50% !important;
+        display: block !important;
+        z-index: 2;
+    }
+
+    .nav-profile-avatar-circle svg {
+        width: 14px !important;
+        height: 14px !important;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 1;
+    }
+}
+
+@media (max-width: 640px) {
+    .nav-profile-name {
+        display: none !important;
     }
 }
 
@@ -6382,17 +6463,23 @@ main {
 /* Ensure auth nav button has good touch targets on mobile */
 @media (max-width: 768px) {
     .auth-nav-btn {
-        padding: 8px 14px;
-        font-size: 0.85rem;
+        padding: 6px 12px;
+        font-size: 0.78rem;
+        gap: 5px;
+        border-radius: 9999px;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
 
     .auth-btn-text {
-        display: none;
+        display: inline;
+        white-space: nowrap;
     }
 
     .auth-nav-btn .auth-icon {
-        width: 20px;
-        height: 20px;
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
     }
 
     .navbar {
@@ -6501,15 +6588,21 @@ main {
     }
 
     .auth-nav-btn .auth-btn-text {
+        display: inline !important;
+        font-size: 0.72rem;
+    }
+
+    .auth-nav-btn .auth-icon {
         display: none;
     }
 
     .auth-nav-btn {
-        padding: 8px 10px !important;
-        border-radius: 50% !important;
-        width: 40px !important;
-        height: 40px !important;
+        padding: 5px 10px !important;
+        border-radius: 9999px !important;
+        width: auto !important;
+        height: auto !important;
         justify-content: center !important;
+        white-space: nowrap !important;
     }
 
     .menu-modal {
@@ -7644,21 +7737,71 @@ a,
     .mob-header-actions {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .mob-signin-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        background: #ffffff;
+        color: #bd232f;
+        border: none;
+        border-radius: 9999px;
+        padding: 6px 12px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 800;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+        transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .mob-signin-btn:active {
+        transform: scale(0.96);
+    }
+
+    .mob-signin-btn svg {
+        stroke: #bd232f;
+        flex-shrink: 0;
     }
 
     .mob-avatar-wrap {
-        width: 38px;
-        height: 38px;
+        width: 24px;
+        height: 24px;
         border-radius: 50%;
         overflow: hidden;
-        background: #ffffff;
-        border: 2px solid rgba(255, 255, 255, 0.8);
+        background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
+        border: 1.5px solid rgba(255, 255, 255, 0.9);
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        position: relative;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .mob-avatar-wrap img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        z-index: 2;
+    }
+
+    .mob-avatar-wrap svg {
+        width: 14px;
+        height: 14px;
+        position: relative;
+        z-index: 1;
     }
 
     .mob-icon-action-btn.mob-bell-btn {

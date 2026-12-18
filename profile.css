@@ -79,6 +79,28 @@
   transition: all 0.2s ease !important;
 }
 
+.exp-topbar-logout-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  background: #ffffff !important;
+  color: #bd232f !important;
+  border: none !important;
+  border-radius: 999px !important;
+  padding: 6px 12px !important;
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16) !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.exp-topbar-logout-btn:active {
+  transform: scale(0.95) !important;
+}
+
 .exp-profile-back-btn:active,
 .exp-profile-close-btn:active {
   transform: scale(0.92) !important;
@@ -391,38 +413,89 @@
 
 /* ── Mobile Optimization (<= 768px) ── */
 @media (max-width: 768px) {
+  .exp-official-topbar {
+    padding: max(10px, env(safe-area-inset-top, 10px)) 12px 10px 12px !important;
+  }
+
+  .exp-official-title {
+    font-size: 0.98rem !important;
+  }
+
+  .exp-official-badge-tag {
+    display: none !important;
+  }
+
+  .exp-official-hero {
+    margin-bottom: 14px !important;
+  }
+
   .exp-official-name {
-    font-size: 1.65rem !important;
+    font-size: 1.45rem !important;
     word-break: break-word !important;
   }
-  
-  .exp-official-avatar-ring {
-    width: 114px !important;
-    height: 114px !important;
+
+  .exp-official-handle {
+    font-size: 0.85rem !important;
+    margin-bottom: 6px !important;
   }
-  
+
+  .exp-official-role-tag {
+    font-size: 0.74rem !important;
+    padding: 4px 12px !important;
+  }
+
+  .exp-official-avatar-ring {
+    width: 82px !important;
+    height: 82px !important;
+    margin-bottom: 10px !important;
+  }
+
+  .exp-official-avatar-edit-badge {
+    width: 26px !important;
+    height: 26px !important;
+  }
+
   .exp-official-body {
-    padding: 24px 16px calc(32px + env(safe-area-inset-bottom, 16px)) 16px !important;
+    padding: 16px 14px calc(24px + env(safe-area-inset-bottom, 12px)) 14px !important;
+  }
+
+  .exp-official-card {
+    padding: 10px 14px !important;
+    border-radius: 16px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .exp-official-row {
+    padding: 8px 0 !important;
+    font-size: 0.82rem !important;
+  }
+
+  .exp-official-btn-edit,
+  .exp-official-btn-secondary,
+  .exp-official-btn-logout {
+    padding: 10px 14px !important;
+    font-size: 0.86rem !important;
   }
 }
 
 @media (max-width: 380px) {
-  .exp-official-topbar {
-    padding: max(12px, env(safe-area-inset-top, 12px)) 12px 12px 12px !important;
+  .exp-official-title {
+    font-size: 0.9rem !important;
   }
 
-  .exp-official-title {
-    font-size: 1rem !important;
+  .exp-topbar-logout-btn {
+    padding: 5px 10px !important;
+    font-size: 0.74rem !important;
   }
 
   .exp-official-actions {
-    flex-direction: column !important;
-    gap: 10px !important;
+    gap: 8px !important;
   }
 
   .exp-official-btn-edit,
   .exp-official-btn-secondary {
-    width: 100% !important;
+    padding: 9px 10px !important;
+    font-size: 0.82rem !important;
   }
 
   .exp-official-row {

@@ -1602,10 +1602,35 @@
     }
 
     // ═══ FULL-SCREEN ITINERARY CONTROLLER ═══
+    function getActiveUserId() {
+      try {
+        if (sessionStorage.getItem('we_explicit_logout') === 'true') return 'guest';
+        const rawSess = localStorage.getItem('we_auth_session');
+        if (rawSess) {
+          const s = JSON.parse(rawSess);
+          if (s && s.authenticated === true && s.userId) return s.userId;
+        }
+      } catch (e) {}
+      return 'guest';
+    }
+
     function getStoredItinerary() {
       try {
+        const uid = getActiveUserId();
+        if (uid !== 'guest') {
+          const userRaw = localStorage.getItem('we_itinerary_' + uid);
+          if (userRaw) return JSON.parse(userRaw);
+          const plansRaw = localStorage.getItem('we_saved_plans_' + uid);
+          if (plansRaw) {
+            const arr = JSON.parse(plansRaw);
+            if (Array.isArray(arr) && arr.length > 0) return arr[0];
+          }
+        }
         const raw = sessionStorage.getItem('weekend_explorer_itinerary') || localStorage.getItem('weekend_explorer_itinerary');
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.ownerUserId || parsed.ownerUserId === uid) return parsed;
+        }
       } catch (e) {
         console.error('Error reading stored itinerary:', e);
       }

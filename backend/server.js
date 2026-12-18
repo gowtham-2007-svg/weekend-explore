@@ -274,8 +274,8 @@ function isApiKeyConfigured() {
 // CORS headers setter helper
 function setCorsHeaders(res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Clerk-Session-Id, X-Clerk-User-Id');
 }
 
 // Request body helper parser
@@ -1536,12 +1536,44 @@ const requestListener = async (req, res) => {
         return;
     }
 
+    // Helper to verify optional Clerk session matches claimed userId (cached 5m to stay fast)
+    async function verifyClerkOwnership(req, claimedUserId) {
+        const sessionId = req.headers['x-clerk-session-id'];
+        const headerUserId = req.headers['x-clerk-user-id'];
+        if (headerUserId && claimedUserId && headerUserId !== claimedUserId) {
+            return false;
+        }
+        if (!sessionId || !process.env.CLERK_SECRET_KEY) {
+            return true;
+        }
+        const cacheKey = `clerk_own_${sessionId}_${claimedUserId}`;
+        const cached = getFromMemoryCache(cacheKey);
+        if (cached !== null) return cached;
+        try {
+            const sessionRes = await axios.get(`https://api.clerk.com/v1/sessions/${sessionId}`, {
+                headers: { 'Authorization': `Bearer ${process.env.CLERK_SECRET_KEY}` }
+            });
+            const ok = !!(sessionRes.data && sessionRes.data.user_id === claimedUserId);
+            setToMemoryCache(cacheKey, ok);
+            return ok;
+        } catch (err) {
+            return true;
+        }
+    }
+
     if (pathname === '/api/ai/history' && req.method === 'GET') {
         setCorsHeaders(res);
         try {
+            const filterUserId = parsedUrl.query.userId;
+            if (filterUserId && !(await verifyClerkOwnership(req, filterUserId))) {
+                res.writeHead(403, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: false, error: 'Unauthorized user data access' }));
+                return;
+            }
             let history = [];
             if (mongoDb) {
-                history = await mongoDb.collection('ai_agent_history').find({}).sort({ generated_at: -1 }).limit(100).toArray();
+                const query = filterUserId ? { user_id: filterUserId } : {};
+                history = await mongoDb.collection('ai_agent_history').find(query).sort({ generated_at: -1 }).limit(100).toArray();
             }
             res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ success: true, history }));
@@ -1558,45 +1590,88 @@ const requestListener = async (req, res) => {
         setCorsHeaders(res);
         try {
             const body = await getRequestBodySafe(req);
-            const { userId, name, email, imageUrl, handle, role, region, provider } = body;
+            const { userId, name, email, imageUrl, handle, role, region, provider, isCustomName } = body;
 
             if (!userId) {
                 res.writeHead(400, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ success: false, error: 'userId is required' }));
                 return;
             }
+            if (!(await verifyClerkOwnership(req, userId))) {
+                res.writeHead(403, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: false, error: 'Forbidden: userId mismatch' }));
+                return;
+            }
 
             const nowIso = new Date().toISOString();
+            const existingIdx = userProfiles.findIndex(p => p.userId === userId);
+            const existingLocal = existingIdx >= 0 ? userProfiles[existingIdx] : null;
+
+            const resolvedName = (name || (existingLocal && existingLocal.name) || '').trim();
+            const resolvedEmail = (email || (existingLocal && existingLocal.email) || '').trim().toLowerCase();
+            const resolvedImage = (imageUrl !== undefined && imageUrl !== null && String(imageUrl).trim() !== '')
+                ? String(imageUrl).trim()
+                : ((existingLocal && existingLocal.imageUrl) || '');
+
             const profileRecord = {
                 userId,
-                name: (name || '').trim(),
-                email: (email || '').trim().toLowerCase(),
-                imageUrl: imageUrl || '',
-                handle: handle || (name ? name.toLowerCase().replace(/[^a-z0-9_]/g, '_') : ''),
-                role: role || 'Verified Traveler & Reviewer',
-                region: region || 'Karnataka, India',
+                name: resolvedName,
+                email: resolvedEmail,
+                imageUrl: resolvedImage,
+                handle: handle || (resolvedName ? resolvedName.toLowerCase().replace(/[^a-z0-9_]/g, '_') : ''),
+                role: role || (existingLocal && existingLocal.role) || 'Verified Traveler & Reviewer',
+                region: region || (existingLocal && existingLocal.region) || 'Karnataka, India',
                 provider: provider || 'google',
+                isCustomName: typeof isCustomName === 'boolean' ? isCustomName : !!(existingLocal && existingLocal.isCustomName),
                 updatedAt: nowIso
             };
 
-            // 1. Upsert into local persistent JSON DB
-            const existingIdx = userProfiles.findIndex(p => p.userId === userId || (p.email && p.email === profileRecord.email));
+            // 1. Upsert strictly by unique Clerk userId into local persistent JSON DB (preserving user arrays)
             if (existingIdx >= 0) {
-                userProfiles[existingIdx] = { ...userProfiles[existingIdx], ...profileRecord };
+                userProfiles[existingIdx] = {
+                    ...userProfiles[existingIdx],
+                    ...profileRecord,
+                    favouriteFoods: Array.isArray(userProfiles[existingIdx].favouriteFoods) ? userProfiles[existingIdx].favouriteFoods : [],
+                    savedPlaces: Array.isArray(userProfiles[existingIdx].savedPlaces) ? userProfiles[existingIdx].savedPlaces : [],
+                    savedPlans: Array.isArray(userProfiles[existingIdx].savedPlans) ? userProfiles[existingIdx].savedPlans : []
+                };
             } else {
-                profileRecord.createdAt = nowIso;
-                userProfiles.push(profileRecord);
+                userProfiles.push({
+                    ...profileRecord,
+                    createdAt: nowIso,
+                    favouriteFoods: [],
+                    savedPlaces: [],
+                    savedPlans: []
+                });
             }
             saveUserProfilesDB();
 
-            // 2. Dual-write to MongoDB Atlas if connected
+            // 2. Dual-write to existing MongoDB 'user_profiles' collection keyed by unique Clerk userId
+            let fullProfile = userProfiles.find(p => p.userId === userId) || profileRecord;
             if (mongoDb) {
                 try {
                     await mongoDb.collection('user_profiles').updateOne(
                         { userId: userId },
-                        { $set: profileRecord },
+                        {
+                            $set: profileRecord,
+                            $setOnInsert: {
+                                createdAt: nowIso,
+                                favouriteFoods: [],
+                                savedPlaces: [],
+                                savedPlans: []
+                            }
+                        },
                         { upsert: true }
                     );
+                    const mongoDoc = await mongoDb.collection('user_profiles').findOne({ userId: userId });
+                    if (mongoDoc) {
+                        fullProfile = mongoDoc;
+                        const idx = userProfiles.findIndex(p => p.userId === userId);
+                        if (idx >= 0) {
+                            userProfiles[idx] = { ...userProfiles[idx], ...mongoDoc };
+                            saveUserProfilesDB();
+                        }
+                    }
                     console.log(`[MONGODB] User profile synced for ${profileRecord.name} (${userId})`);
                 } catch (mErr) {
                     console.warn('[MONGODB PROFILE SYNC ERROR]', mErr.message);
@@ -1627,10 +1702,10 @@ const requestListener = async (req, res) => {
                 saveLocalDB();
             }
 
-            console.log(`[PROFILE SYNC] Profile successfully synced for: ${profileRecord.name} (${profileRecord.email})`);
+            console.log(`[PROFILE SYNC] Profile successfully synced for: ${profileRecord.name} (${profileRecord.email}) [${userId}]`);
 
             res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ success: true, profile: profileRecord }));
+            res.end(JSON.stringify({ success: true, profile: fullProfile }));
         } catch (err) {
             console.error('[PROFILE SYNC ERROR]', err);
             res.writeHead(500, { 'Content-Type': 'application/json' });
@@ -1645,10 +1720,25 @@ const requestListener = async (req, res) => {
             const queryUserId = parsedUrl.query.userId;
             const queryEmail = parsedUrl.query.email ? parsedUrl.query.email.toLowerCase() : '';
 
-            let found = userProfiles.find(p => (queryUserId && p.userId === queryUserId) || (queryEmail && p.email === queryEmail));
+            if (queryUserId && !(await verifyClerkOwnership(req, queryUserId))) {
+                res.writeHead(403, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: false, error: 'Forbidden: userId mismatch' }));
+                return;
+            }
 
-            if (!found && mongoDb && queryUserId) {
+            let found = null;
+            if (mongoDb && queryUserId) {
                 found = await mongoDb.collection('user_profiles').findOne({ userId: queryUserId });
+            }
+            if (!found) {
+                if (queryUserId) {
+                    found = userProfiles.find(p => p.userId === queryUserId) || null;
+                } else if (queryEmail) {
+                    found = userProfiles.find(p => p.email === queryEmail) || null;
+                }
+            }
+            if (!found && mongoDb && !queryUserId && queryEmail) {
+                found = await mongoDb.collection('user_profiles').findOne({ email: queryEmail });
             }
 
             if (found) {
@@ -1658,6 +1748,116 @@ const requestListener = async (req, res) => {
                 res.writeHead(404, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ success: false, error: 'Profile not found' }));
             }
+        } catch (err) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: false, error: err.message }));
+        }
+        return;
+    }
+
+    // Per-User Isolated Data (Favourites, Saved Places, Plans) stored on existing user_profiles collection
+    if (pathname === '/api/user/data' && req.method === 'GET') {
+        setCorsHeaders(res);
+        try {
+            const userId = parsedUrl.query.userId;
+            if (!userId) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: false, error: 'userId is required' }));
+                return;
+            }
+            if (!(await verifyClerkOwnership(req, userId))) {
+                res.writeHead(403, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: false, error: 'Forbidden: userId mismatch' }));
+                return;
+            }
+
+            let profileDoc = null;
+            if (mongoDb) {
+                profileDoc = await mongoDb.collection('user_profiles').findOne({ userId: userId });
+            }
+            if (!profileDoc) {
+                profileDoc = userProfiles.find(p => p.userId === userId) || null;
+            }
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({
+                success: true,
+                userId,
+                favouriteFoods: profileDoc && Array.isArray(profileDoc.favouriteFoods) ? profileDoc.favouriteFoods : [],
+                savedPlaces: profileDoc && Array.isArray(profileDoc.savedPlaces) ? profileDoc.savedPlaces : [],
+                savedPlans: profileDoc && Array.isArray(profileDoc.savedPlans) ? profileDoc.savedPlans : []
+            }));
+        } catch (err) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: false, error: err.message }));
+        }
+        return;
+    }
+
+    if (pathname === '/api/user/data' && (req.method === 'POST' || req.method === 'PUT')) {
+        setCorsHeaders(res);
+        try {
+            const body = await getRequestBodySafe(req);
+            const userId = body.userId;
+            if (!userId) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: false, error: 'userId is required' }));
+                return;
+            }
+            if (!(await verifyClerkOwnership(req, userId))) {
+                res.writeHead(403, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: false, error: 'Forbidden: userId mismatch' }));
+                return;
+            }
+
+            const nowIso = new Date().toISOString();
+            const updates = { updatedAt: nowIso };
+            if (Array.isArray(body.favouriteFoods)) updates.favouriteFoods = body.favouriteFoods;
+            if (Array.isArray(body.savedPlaces)) updates.savedPlaces = body.savedPlaces;
+            if (Array.isArray(body.savedPlans)) updates.savedPlans = body.savedPlans;
+
+            const existingIdx = userProfiles.findIndex(p => p.userId === userId);
+            if (existingIdx >= 0) {
+                userProfiles[existingIdx] = { ...userProfiles[existingIdx], ...updates };
+            } else {
+                userProfiles.push({
+                    userId,
+                    name: '',
+                    email: '',
+                    imageUrl: '',
+                    createdAt: nowIso,
+                    favouriteFoods: [],
+                    savedPlaces: [],
+                    savedPlans: [],
+                    ...updates
+                });
+            }
+            saveUserProfilesDB();
+
+            if (mongoDb) {
+                try {
+                    await mongoDb.collection('user_profiles').updateOne(
+                        { userId: userId },
+                        {
+                            $set: updates,
+                            $setOnInsert: { userId, createdAt: nowIso }
+                        },
+                        { upsert: true }
+                    );
+                } catch (mErr) {
+                    console.warn('[MONGODB USER DATA SYNC ERROR]', mErr.message);
+                }
+            }
+
+            const current = userProfiles.find(p => p.userId === userId) || {};
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({
+                success: true,
+                userId,
+                favouriteFoods: current.favouriteFoods || [],
+                savedPlaces: current.savedPlaces || [],
+                savedPlans: current.savedPlans || []
+            }));
         } catch (err) {
             res.writeHead(500, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ success: false, error: err.message }));
@@ -1946,7 +2146,7 @@ const requestListener = async (req, res) => {
                 'Referrer-Policy': 'strict-origin-when-cross-origin',
                 'Permissions-Policy': 'camera=(), microphone=(), geolocation=(self)',
                 'X-XSS-Protection': '1; mode=block',
-                'Content-Security-Policy': "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.js https://*.clerk.accounts.dev https://js.stripe.com https://www.googletagmanager.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; font-src 'self' data: https:; frame-src 'self' https:;"
+                'Content-Security-Policy': "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.js https://*.clerk.accounts.dev https://cdn.jsdelivr.net https://unpkg.com https://js.stripe.com https://www.googletagmanager.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; font-src 'self' data: https:; frame-src 'self' https:;"
             };
 
             if (ext === '.html' || ext === '.js' || ext === '.css') {
