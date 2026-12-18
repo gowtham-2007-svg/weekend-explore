@@ -22,13 +22,13 @@
     --we-gold-light: rgba(217, 119, 6, 0.08);
     --we-gold-border: rgba(217, 119, 6, 0.24);
 
-    /* Red Accent */
-    --we-purple: #bd232f;
-    --we-purple-hover: #a81d27;
-    --we-purple-active: #8f1d26;
-    --we-purple-light: rgba(189, 35, 47, 0.08);
-    --we-purple-border: rgba(189, 35, 47, 0.22);
-    --we-purple-glow: rgba(189, 35, 47, 0.25);
+    /* Burgundy Wine Accent */
+    --we-purple: #7a0e29;
+    --we-purple-hover: #670920;
+    --we-purple-active: #54071a;
+    --we-purple-light: rgba(122, 14, 41, 0.08);
+    --we-purple-border: rgba(150, 22, 58, 0.24);
+    --we-purple-glow: rgba(122, 14, 41, 0.26);
 
     /* Text & Neutral Scale (Darker & Crisp High Contrast) */
     --we-text-title: #0F172A;       /* Deep obsidian dark */

@@ -3839,6 +3839,7 @@ function bindDoubleTapListeners() {
 }
 
 function renderFoodCategoryPage(cityId) {
+    if (typeof setNavbarMode === 'function') setNavbarMode('default');
     if (window.WeekendHistory) {
         window.WeekendHistory.pushRoute({ weRouteKey: 'food:' + cityId, weType: 'food', cityId });
     }
@@ -4626,16 +4627,24 @@ function initMobileLiveCardsScroller() {
     let didDrag = false;
     let floatPos = scroller.scrollLeft;
     let lastTime = performance.now();
-    const speedPxPerSec = 26;
+    const speedPxPerSec = 40;
 
     const getHalfWidth = () => track.scrollWidth / 2;
+
+    const wrapPos = (pos, half) => {
+        if (half <= 0) return pos;
+        let next = pos;
+        while (next < 0) next += half;
+        while (next >= half) next -= half;
+        return next;
+    };
 
     const pauseAuto = () => {
         isPaused = true;
         if (resumeTimer) clearTimeout(resumeTimer);
     };
 
-    const scheduleResume = (delay = 1400) => {
+    const scheduleResume = (delay = 1000) => {
         if (resumeTimer) clearTimeout(resumeTimer);
         floatPos = scroller.scrollLeft;
         resumeTimer = setTimeout(() => {
@@ -4645,13 +4654,20 @@ function initMobileLiveCardsScroller() {
         }, delay);
     };
 
-    scroller.addEventListener('touchstart', pauseAuto, { passive: true, signal: ac.signal });
-    scroller.addEventListener('touchend', () => scheduleResume(1400), { passive: true, signal: ac.signal });
-    scroller.addEventListener('touchcancel', () => scheduleResume(1400), { passive: true, signal: ac.signal });
+    scroller.addEventListener('touchstart', () => {
+        pauseAuto();
+        const half = getHalfWidth();
+        if (half > 0 && scroller.scrollLeft <= 2) {
+            scroller.scrollLeft = half + scroller.scrollLeft;
+            floatPos = scroller.scrollLeft;
+        }
+    }, { passive: true, signal: ac.signal });
+    scroller.addEventListener('touchend', () => scheduleResume(1000), { passive: true, signal: ac.signal });
+    scroller.addEventListener('touchcancel', () => scheduleResume(1000), { passive: true, signal: ac.signal });
     scroller.addEventListener('mouseenter', pauseAuto, { signal: ac.signal });
     scroller.addEventListener('mouseleave', () => {
         if (isPointerDown) isPointerDown = false;
-        scheduleResume(600);
+        scheduleResume(500);
     }, { signal: ac.signal });
 
     // Enable smooth pointer drag in desktop/emulator view without triggering accidental clicks
@@ -4669,12 +4685,7 @@ function initMobileLiveCardsScroller() {
         if (Math.abs(dx) > 6) didDrag = true;
         if (didDrag) {
             const half = getHalfWidth();
-            let next = scrollStartLeft - dx;
-            if (half > 0) {
-                while (next < 0) next += half;
-                while (next >= half) next -= half;
-            }
-            scroller.scrollLeft = next;
+            scroller.scrollLeft = wrapPos(scrollStartLeft - dx, half);
             floatPos = scroller.scrollLeft;
         }
     }, { signal: ac.signal });
@@ -4685,7 +4696,7 @@ function initMobileLiveCardsScroller() {
             scroller.dataset.justDragged = '1';
             setTimeout(() => { delete scroller.dataset.justDragged; }, 80);
         }
-        scheduleResume(1200);
+        scheduleResume(900);
     }, { signal: ac.signal });
 
     scroller.addEventListener('click', (e) => {
@@ -4702,6 +4713,7 @@ function initMobileLiveCardsScroller() {
                 scroller.scrollLeft -= half;
             }
             floatPos = scroller.scrollLeft;
+            if (!isPointerDown) scheduleResume(900);
         }
     }, { passive: true, signal: ac.signal });
 
@@ -4713,14 +4725,10 @@ function initMobileLiveCardsScroller() {
         const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
         lastTime = now;
 
-        const cs = getComputedStyle(scroller);
-        if (!isPaused && cs.display !== 'none') {
+        if (!isPaused && scroller.offsetWidth > 0) {
             const half = getHalfWidth();
             if (half > 0) {
-                floatPos += speedPxPerSec * dt;
-                if (floatPos >= half) {
-                    floatPos -= half;
-                }
+                floatPos = wrapPos(floatPos + speedPxPerSec * dt, half);
                 scroller.scrollLeft = floatPos;
             }
         } else {

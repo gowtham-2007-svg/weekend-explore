@@ -54,12 +54,12 @@
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  background: #bd232f !important;
-  background: linear-gradient(180deg, #c32431 0%, #bd232f 100%) !important;
+  background: #7a0e29 !important;
+  background: linear-gradient(135deg, #670920 0%, #861130 54%, #9e1b46 100%) !important;
   color: #ffffff !important;
   padding: max(14px, env(safe-area-inset-top, 14px)) 18px 14px 18px !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
-  box-shadow: 0 4px 16px rgba(189, 35, 47, 0.22) !important;
+  border-bottom: 1px solid rgba(255, 220, 232, 0.2) !important;
+  box-shadow: 0 4px 16px rgba(103, 9, 32, 0.28) !important;
   flex-shrink: 0 !important;
   width: 100% !important;
 }
@@ -84,7 +84,7 @@
   align-items: center !important;
   gap: 5px !important;
   background: #ffffff !important;
-  color: #bd232f !important;
+  color: #7a0e29 !important;
   border: none !important;
   border-radius: 999px !important;
   padding: 6px 12px !important;
@@ -123,7 +123,7 @@
 
 .exp-official-badge-tag {
   background: #ffffff !important;
-  color: #bd232f !important;
+  color: #7a0e29 !important;
   font-size: 0.68rem !important;
   font-weight: 800 !important;
   padding: 2px 8px !important;
@@ -162,9 +162,9 @@
   width: 124px !important;
   height: 124px !important;
   border-radius: 50% !important;
-  background: #bd232f !important;
+  background: linear-gradient(135deg, #670920 0%, #9e1b46 100%) !important;
   padding: 4.5px !important;
-  box-shadow: 0 10px 30px rgba(189, 35, 47, 0.28) !important;
+  box-shadow: 0 10px 30px rgba(103, 9, 32, 0.28) !important;
   cursor: pointer !important;
   margin-bottom: 18px !important;
   transition: transform 0.2s ease !important;
@@ -186,7 +186,7 @@
   font-family: 'Outfit', sans-serif !important;
   font-size: 3.2rem !important;
   font-weight: 800 !important;
-  color: #bd232f !important;
+  color: #7a0e29 !important;
   border: 2.5px solid #ffffff !important;
 }
 
@@ -206,7 +206,7 @@
   width: 34px !important;
   height: 34px !important;
   border-radius: 50% !important;
-  background: #bd232f !important;
+  background: #861130 !important;
   border: 2.5px solid #ffffff !important;
   display: flex !important;
   align-items: center !important;
@@ -244,15 +244,15 @@
   font-family: 'Inter', sans-serif !important;
   font-size: 0.95rem !important;
   font-weight: 600 !important;
-  color: #bd232f !important;
+  color: #7a0e29 !important;
   margin-bottom: 8px !important;
 }
 
 .exp-official-role-tag {
   display: inline-block !important;
-  background: rgba(189, 35, 47, 0.08) !important;
-  border: 1.5px solid rgba(189, 35, 47, 0.22) !important;
-  color: #bd232f !important;
+  background: rgba(122, 14, 41, 0.08) !important;
+  border: 1.5px solid rgba(150, 22, 58, 0.24) !important;
+  color: #7a0e29 !important;
   font-size: 0.82rem !important;
   font-weight: 700 !important;
   padding: 5px 16px !important;
@@ -328,7 +328,7 @@
   align-items: center !important;
   justify-content: center !important;
   gap: 8px !important;
-  background: #bd232f !important;
+  background: linear-gradient(90deg, #8b0d29 0%, #ae1d3c 100%) !important;
   color: #ffffff !important;
   border: none !important;
   border-radius: 14px !important;
@@ -336,7 +336,7 @@
   font-size: 0.92rem !important;
   font-weight: 700 !important;
   cursor: pointer !important;
-  box-shadow: 0 4px 14px rgba(189, 35, 47, 0.25) !important;
+  box-shadow: 0 4px 14px rgba(122, 14, 41, 0.26) !important;
   transition: all 0.2s ease !important;
 }
 
@@ -351,8 +351,8 @@
   justify-content: center !important;
   gap: 8px !important;
   background: #ffffff !important;
-  color: #bd232f !important;
-  border: 1.5px solid #bd232f !important;
+  color: #7a0e29 !important;
+  border: 1.5px solid #96163a !important;
   border-radius: 14px !important;
   padding: 13px 18px !important;
   font-size: 0.92rem !important;
@@ -363,7 +363,7 @@
 
 .exp-official-btn-secondary:active {
   transform: scale(0.97) !important;
-  background: rgba(189, 35, 47, 0.05) !important;
+  background: rgba(122, 14, 41, 0.05) !important;
 }
 
 .exp-official-btn-logout {
@@ -372,9 +372,9 @@
   align-items: center !important;
   justify-content: center !important;
   gap: 8px !important;
-  background: #fff5f5 !important;
-  color: #bd232f !important;
-  border: 1.5px solid rgba(189, 35, 47, 0.3) !important;
+  background: #fff4f7 !important;
+  color: #7a0e29 !important;
+  border: 1.5px solid rgba(150, 22, 58, 0.3) !important;
   border-radius: 14px !important;
   padding: 12px 18px !important;
   font-size: 0.92rem !important;
@@ -384,10 +384,10 @@
 }
 
 .exp-official-btn-logout:hover {
-  background: #bd232f !important;
+  background: #7a0e29 !important;
   color: #ffffff !important;
-  border-color: #bd232f !important;
-  box-shadow: 0 4px 14px rgba(189, 35, 47, 0.25) !important;
+  border-color: #7a0e29 !important;
+  box-shadow: 0 4px 14px rgba(122, 14, 41, 0.26) !important;
 }
 
 .exp-official-btn-logout:active {

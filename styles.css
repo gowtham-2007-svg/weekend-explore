@@ -1,6 +1,6 @@
 :root {
-    --primary-color: #bd232f;
-    --primary-light: #d43b48;
+    --primary-color: #7a0e29;
+    --primary-light: #a51b42;
     --text-dark: #1A1A1A;
     --text-light: #666666;
     --bg-white: #FFFFFF;
@@ -7563,8 +7563,8 @@ a,
 @media (max-width: 768px) {
     /* Root Variables Override on Mobile */
     :root {
-        --primary-color: #bd232f !important;
-        --primary-light: #c82332 !important;
+        --primary-color: #7a0e29 !important;
+        --primary-light: #a51b42 !important;
         --bg-white: #ffffff !important;
         --text-dark: #111111 !important;
     }
@@ -8509,7 +8509,7 @@ a,
 
     .place-rating,
     .card-rating-badge {
-        background: #bd232f !important;
+        background: linear-gradient(135deg, #7a0e29 0%, #a51b42 100%) !important;
         color: #ffffff !important;
     }
 
@@ -8822,7 +8822,7 @@ a,
         font-size: 0.68rem;
         font-weight: 800;
         line-height: 1.15;
-        color: #bd232f !important;
+        color: #7a0e29 !important;
     }
 
     /* ═══════════════════════════════════════════════════════════════════════
@@ -9267,9 +9267,280 @@ a,
         -webkit-backdrop-filter: none !important;
     }
     .launching-soon-btn {
-
         padding: 3px 8px !important;
-    border-radius: 6px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
-    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        border-radius: 6px !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+        border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    }
+}
+
+/* ==========================================================================
+   GLOBAL DEEP BURGUNDY & BLUSH ROSE THEME — ALL PAGES
+   Applies unified color system across Home, Cities, Categories, Food, Favorites & Modals
+   ========================================================================== */
+body.mangaluru-nav-active,
+body {
+    --primary-color: #7a0e29;
+    --primary-light: #a51b42;
+}
+
+@media (max-width: 768px) {
+    body::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        background: linear-gradient(180deg, rgba(255, 244, 248, 0.26) 0%, rgba(252, 224, 234, 0.34) 55%, rgba(240, 166, 192, 0.44) 100%);
+    }
+
+    body .mob-red-header-wrap {
+        background: linear-gradient(135deg, #670920 0%, #861130 54%, #9e1b46 100%) !important;
+        box-shadow: 0 10px 28px rgba(103, 9, 32, 0.28) !important;
+    }
+
+    body .mob-compass-wrap,
+    body .mob-compass-wrap svg,
+    body .mob-search-ico,
+    body .mob-filter-ico-btn svg,
+    body .mob-cat-icon-box svg,
+    body .mob-signin-btn,
+    body .mob-signin-btn svg {
+        color: #7a0e29 !important;
+        stroke: #7a0e29 !important;
+    }
+
+    body .mob-bell-pulse {
+        border-color: #861130 !important;
+    }
+
+    body .mob-bar-tab.active,
+    body .mob-bar-tab.active svg,
+    body .mob-bar-tab.active span {
+        color: #7a0e29 !important;
+    }
+
+    body .mob-bar-ai-bubble {
+        background: linear-gradient(135deg, #690c27 0%, #9b1c3c 100%) !important;
+        box-shadow: 0 6px 18px rgba(107, 14, 41, 0.36) !important;
+    }
+
+    body .mob-cat-item {
+        border-color: rgba(150, 22, 58, 0.14) !important;
+    }
+}
+
+.main-header {
+    background: linear-gradient(135deg, #670920 0%, #861130 54%, #9e1b46 100%) !important;
+    border-bottom: 1px solid rgba(255, 220, 232, 0.18) !important;
+    box-shadow: 0 4px 18px rgba(103, 9, 32, 0.34) !important;
+}
+
+.main-header .brand-text-main,
+.main-header .brand-text-sub,
+.main-header .nav-link,
+.main-header .mangaluru-nav-links a,
+.main-header .nav-live-link {
+    color: #ffffff !important;
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+.main-header .nav-link.active,
+.main-header .nav-link:hover {
+    color: #ffe4ec !important;
+    -webkit-text-fill-color: #ffe4ec !important;
+}
+
+.main-header .nav-icon svg,
+.main-header .mute-btn svg,
+.main-header .speaker-icon {
+    stroke: #ffffff !important;
+    color: #ffffff !important;
+}
+
+.main-header .hamburger-bar {
+    background-color: #ffffff !important;
+}
+
+.main-header .auth-nav-btn {
+    background: #ffffff !important;
+    color: #7a0e29 !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18) !important;
+}
+
+.main-header .auth-icon {
+    stroke: #7a0e29 !important;
+}
+
+.main-header .auth-btn-text {
+    color: #7a0e29 !important;
+}
+
+.nav-profile-btn {
+    border-color: #96163a !important;
+    box-shadow: 0 2px 10px rgba(122, 14, 41, 0.24) !important;
+}
+
+.nav-profile-avatar-circle {
+    background: #7a0e29 !important;
+}
+
+.back-btn,
+a.back-btn {
+    background: rgba(255, 255, 255, 0.96) !important;
+    color: #7a0e29 !important;
+    border: 1.5px solid #96163a !important;
+    box-shadow: 0 3px 12px rgba(122, 14, 41, 0.14) !important;
+}
+
+.back-btn svg {
+    stroke: #7a0e29 !important;
+}
+
+.must-watch-btn,
+.view-details-btn,
+.signin-btn,
+.itinerary-btn,
+.live-action-btn,
+.btn-primary,
+button.primary-btn,
+.open-gmaps-btn,
+.food-explore-btn,
+.review-submit-btn,
+.search-btn,
+.filter-btn.active,
+.geo-action-btn:not(#gmaps-save-place-btn),
+.launching-soon-btn {
+    background: linear-gradient(90deg, #8b0d29 0%, #ae1d3c 62%, #c4304d 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 5px 16px rgba(139, 13, 41, 0.32) !important;
+}
+
+#gmaps-save-place-btn {
+    color: #7a0e29 !important;
+    border-color: #96163a !important;
+}
+
+.explore-link {
+    color: #7a0e29 !important;
+}
+
+.famous-food-header-card {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border: 1.5px solid rgba(150, 22, 58, 0.16) !important;
+    box-shadow: 0 8px 24px rgba(122, 14, 41, 0.15) !important;
+}
+
+.famous-food-badge {
+    background: rgba(255, 255, 255, 0.95) !important;
+    color: #210c15 !important;
+    box-shadow: 0 2px 6px rgba(122, 14, 41, 0.1) !important;
+}
+
+.mangaluru-tab-btn.active {
+    background: linear-gradient(135deg, #7a0e29 0%, #a51b42 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(122, 14, 41, 0.28) !important;
+}
+
+.mob-live-action-card {
+    background: #6d0d29 !important;
+    border: 1.5px solid rgba(168, 26, 67, 0.44) !important;
+    box-shadow: 0 8px 22px rgba(109, 13, 41, 0.28) !important;
+}
+
+.mob-live-card-scrim {
+    background: linear-gradient(96deg, rgba(84, 8, 34, 0.96) 0%, rgba(130, 17, 54, 0.86) 46%, rgba(155, 26, 70, 0.28) 76%, rgba(20, 4, 12, 0.14) 100%) !important;
+}
+
+.mob-live-badge-pill {
+    background: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    color: #ffffff !important;
+}
+
+.mob-live-arrow-pill {
+    background: rgba(255, 255, 255, 0.94) !important;
+    color: #7a0e29 !important;
+}
+
+.mob-live-action-card.active {
+    box-shadow: 0 0 0 2.5px #ffffff, 0 8px 24px rgba(122, 14, 41, 0.45) !important;
+}
+
+.mob-live-action-card.active .mob-live-arrow-pill {
+    background: #7a0e29 !important;
+    color: #ffffff !important;
+}
+
+.section-title {
+    color: #1c0b18 !important;
+}
+
+.category-card,
+.place-card {
+    border: 1px solid rgba(150, 22, 58, 0.14) !important;
+    box-shadow: 0 8px 22px rgba(103, 9, 32, 0.14) !important;
+}
+
+.category-overlay {
+    background: linear-gradient(to top, rgba(24, 5, 16, 0.82) 0%, rgba(24, 5, 16, 0.34) 45%, transparent 75%) !important;
+}
+
+.menu-modal-header,
+.gmaps-drawer-header {
+    background: linear-gradient(135deg, #670920 0%, #861130 54%, #9e1b46 100%) !important;
+    color: #ffffff !important;
+}
+
+.launching-soon-badge {
+    background: linear-gradient(135deg, #7a0e29 0%, #a51b42 100%) !important;
+}
+
+.launching-soon-close-btn {
+    color: #7a0e29 !important;
+    border-color: rgba(122, 14, 41, 0.22) !important;
+}
+
+.launching-soon-close-btn:hover {
+    background: #7a0e29 !important;
+    color: #ffffff !important;
+}
+
+.wai-trigger-badge {
+    background: linear-gradient(135deg, #690c27 0%, #96193d 55%, #b12a4e 100%) !important;
+    border: 1.5px solid rgba(255, 226, 235, 0.78) !important;
+    box-shadow: 0 8px 24px rgba(105, 12, 39, 0.38) !important;
+}
+
+.wai-trigger-arrow-circle {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+}
+
+.wai-header {
+    background: linear-gradient(135deg, #690c27 0%, #96193d 100%) !important;
+}
+
+.wai-agent-avatar svg path {
+    fill: #7a0e29 !important;
+}
+
+.wai-message-user {
+    background: #8b0d29 !important;
+}
+
+.wai-chip {
+    color: #7a0e29 !important;
+    border-color: #96163a !important;
+}
+
+.wai-chip:hover,
+.wai-chip.wai-selected {
+    background: #7a0e29 !important;
+    border-color: #7a0e29 !important;
+    color: #ffffff !important;
 }
