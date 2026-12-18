@@ -219,7 +219,11 @@ if (isSupabaseConfigured()) {
 // MongoDB Atlas Database Connection
 // =============================================================================
 const mongoUri = process.env.MONGODB_URI || 'mongodb+srv://cluster0.mongodb.net/weekend_explore';
-const mongoClient = new MongoClient(mongoUri);
+const mongoClient = new MongoClient(mongoUri, {
+    serverSelectionTimeoutMS: 3500,
+    connectTimeoutMS: 3500,
+    maxPoolSize: 10
+});
 let mongoDb = null;
 
 async function connectMongoDB() {
@@ -231,6 +235,15 @@ async function connectMongoDB() {
         await mongoClient.connect();
         mongoDb = mongoClient.db('weekend_explore');
         console.log('[MONGODB] Connected successfully to database: weekend_explore');
+        // Ensure indexes exist for O(log N) lookups without blocking startup
+        Promise.all([
+            mongoDb.collection('user_profiles').createIndex({ userId: 1 }, { unique: true, background: true }),
+            mongoDb.collection('user_profiles').createIndex({ email: 1 }, { background: true }),
+            mongoDb.collection('analytics_sessions').createIndex({ session_id: 1 }, { unique: true, background: true }),
+            mongoDb.collection('analytics_sessions').createIndex({ user_id: 1 }, { background: true }),
+            mongoDb.collection('analytics_page_views').createIndex({ session_id: 1, viewed_at: -1 }, { background: true }),
+            mongoDb.collection('ai_agent_history').createIndex({ user_id: 1, generated_at: -1 }, { background: true })
+        ]).catch(() => {});
         return mongoDb;
     } catch (err) {
         console.warn('[MONGODB] Connection error:', err.message);
@@ -349,6 +362,37 @@ function getRequestBodySafe(req) {
         req.on('error', err => { reject(err); });
     });
 }
+
+// Module-scoped in-memory database state (loaded ONCE, shared across all requests)
+const DB_PATH = path.join(__dirname, 'analytics_db.json');
+const TMP_ANALYTICS_PATH = path.join('/tmp', 'analytics_db.json');
+const REVIEWS_DB_PATH = path.join(__dirname, 'reviews_db.json');
+const USER_PROFILES_DB_PATH = path.join(__dirname, 'user_profiles_db.json');
+const TMP_USER_PROFILES_PATH = path.join('/tmp', 'user_profiles_db.json');
+const MAX_ANALYTICS_PAGE_VIEWS = 10000;
+const SUPABASE_REVIEWS_SYNC_TTL_MS = 5 * 60 * 1000;
+
+let defaultReviewsData = [];
+try {
+    defaultReviewsData = require('./reviews_db.json');
+} catch (e) {
+    defaultReviewsData = [];
+}
+
+let databasesLoaded = false;
+let analyticsSessions = [];
+let analyticsPageViews = [];
+const analyticsSessionsById = new Map();
+let websiteReviews = Array.isArray(defaultReviewsData) && defaultReviewsData.length > 0
+    ? [...defaultReviewsData]
+    : [];
+let userProfiles = [];
+const userProfilesById = new Map();
+let localDbSaveTimer = null;
+let reviewsDbSaveTimer = null;
+let userProfilesSaveTimer = null;
+let reviewsSummaryCache = null;
+let lastSupabaseReviewsSyncAt = 0;
 
 // Create clean, robust HTTP server
 const requestListener = async (req, res) => {
@@ -827,11 +871,20 @@ const requestListener = async (req, res) => {
         }
     }
 
-    // Local file-based database for tracking metrics
-    const DB_PATH = path.join(__dirname, 'analytics_db.json');
-    const TMP_ANALYTICS_PATH = path.join('/tmp', 'analytics_db.json');
-    let analyticsSessions = [];
-    let analyticsPageViews = [];
+    function indexAnalyticsSessions() {
+        analyticsSessionsById.clear();
+        for (const s of analyticsSessions) {
+            if (s && s.session_id) analyticsSessionsById.set(s.session_id, s);
+        }
+    }
+
+    function writeJsonAsync(primaryPath, fallbackPath, payload, label) {
+        fs.promises.writeFile(primaryPath, payload, 'utf8').catch(() => {
+            return fs.promises.writeFile(fallbackPath, payload, 'utf8').catch((tmpErr) => {
+                console.error(`[${label}] Error saving database file:`, tmpErr.message);
+            });
+        });
+    }
 
     function loadLocalDB() {
         let loaded = false;
@@ -840,7 +893,8 @@ const requestListener = async (req, res) => {
                 const raw = fs.readFileSync(DB_PATH, 'utf8');
                 const data = JSON.parse(raw);
                 analyticsSessions = data.sessions || [];
-                analyticsPageViews = data.pageViews || [];
+                analyticsPageViews = (data.pageViews || []).slice(-MAX_ANALYTICS_PAGE_VIEWS);
+                indexAnalyticsSessions();
                 console.log(`[LOCAL DB] Loaded ${analyticsSessions.length} sessions and ${analyticsPageViews.length} page views`);
                 loaded = true;
             } catch (err) {
@@ -852,40 +906,44 @@ const requestListener = async (req, res) => {
                 const raw = fs.readFileSync(TMP_ANALYTICS_PATH, 'utf8');
                 const data = JSON.parse(raw);
                 analyticsSessions = data.sessions || [];
-                analyticsPageViews = data.pageViews || [];
+                analyticsPageViews = (data.pageViews || []).slice(-MAX_ANALYTICS_PAGE_VIEWS);
+                indexAnalyticsSessions();
                 console.log(`[LOCAL DB /tmp] Loaded ${analyticsSessions.length} sessions and ${analyticsPageViews.length} page views`);
             } catch (err) {}
         }
     }
 
-    function saveLocalDB() {
-        const payload = JSON.stringify({
-            sessions: analyticsSessions,
-            pageViews: analyticsPageViews
-        }, null, 2);
-        try {
-            fs.writeFileSync(DB_PATH, payload, 'utf8');
-        } catch (err) {
-            try {
-                fs.writeFileSync(TMP_ANALYTICS_PATH, payload, 'utf8');
-            } catch (tmpErr) {
-                console.error('[LOCAL DB] Error saving database file:', err.message);
-            }
+    function saveLocalDB(immediate = false) {
+        if (analyticsPageViews.length > MAX_ANALYTICS_PAGE_VIEWS) {
+            analyticsPageViews = analyticsPageViews.slice(-MAX_ANALYTICS_PAGE_VIEWS);
         }
+        if (immediate) {
+            if (localDbSaveTimer) {
+                clearTimeout(localDbSaveTimer);
+                localDbSaveTimer = null;
+            }
+            const payload = JSON.stringify({
+                sessions: analyticsSessions,
+                pageViews: analyticsPageViews
+            });
+            try {
+                fs.writeFileSync(DB_PATH, payload, 'utf8');
+            } catch (err) {
+                try { fs.writeFileSync(TMP_ANALYTICS_PATH, payload, 'utf8'); } catch (tmpErr) {}
+            }
+            return;
+        }
+        if (localDbSaveTimer) return;
+        localDbSaveTimer = setTimeout(() => {
+            localDbSaveTimer = null;
+            const payload = JSON.stringify({
+                sessions: analyticsSessions,
+                pageViews: analyticsPageViews
+            });
+            writeJsonAsync(DB_PATH, TMP_ANALYTICS_PATH, payload, 'LOCAL DB');
+        }, 3000);
+        if (localDbSaveTimer.unref) localDbSaveTimer.unref();
     }
-
-    // Local file-based database for website reviews
-    let defaultReviewsData = [];
-    try {
-        defaultReviewsData = require('./reviews_db.json');
-    } catch (e) {
-        defaultReviewsData = [];
-    }
-
-    const REVIEWS_DB_PATH = path.join(__dirname, 'reviews_db.json');
-    let websiteReviews = Array.isArray(defaultReviewsData) && defaultReviewsData.length > 0
-        ? [...defaultReviewsData]
-        : [];
 
     function loadReviewsDB() {
         if (fs.existsSync(REVIEWS_DB_PATH)) {
@@ -894,6 +952,7 @@ const requestListener = async (req, res) => {
                 const parsed = JSON.parse(raw);
                 if (Array.isArray(parsed) && parsed.length > 0) {
                     websiteReviews = parsed;
+                    reviewsSummaryCache = null;
                 }
                 console.log(`[REVIEWS DB] Loaded ${websiteReviews.length} website reviews`);
             } catch (err) {
@@ -902,22 +961,36 @@ const requestListener = async (req, res) => {
         }
     }
 
-    function saveReviewsDB() {
-        try {
-            fs.writeFileSync(REVIEWS_DB_PATH, JSON.stringify(websiteReviews, null, 2), 'utf8');
-        } catch (err) {
-            try {
-                fs.writeFileSync(path.join('/tmp', 'reviews_db.json'), JSON.stringify(websiteReviews, null, 2), 'utf8');
-            } catch (tmpErr) {
-                console.error('[REVIEWS DB] Error saving reviews database file:', err.message);
+    function saveReviewsDB(immediate = false) {
+        reviewsSummaryCache = null;
+        if (immediate) {
+            if (reviewsDbSaveTimer) {
+                clearTimeout(reviewsDbSaveTimer);
+                reviewsDbSaveTimer = null;
             }
+            const payload = JSON.stringify(websiteReviews, null, 2);
+            try {
+                fs.writeFileSync(REVIEWS_DB_PATH, payload, 'utf8');
+            } catch (err) {
+                try { fs.writeFileSync(path.join('/tmp', 'reviews_db.json'), payload, 'utf8'); } catch (tmpErr) {}
+            }
+            return;
         }
+        if (reviewsDbSaveTimer) return;
+        reviewsDbSaveTimer = setTimeout(() => {
+            reviewsDbSaveTimer = null;
+            const payload = JSON.stringify(websiteReviews, null, 2);
+            writeJsonAsync(REVIEWS_DB_PATH, path.join('/tmp', 'reviews_db.json'), payload, 'REVIEWS DB');
+        }, 400);
+        if (reviewsDbSaveTimer.unref) reviewsDbSaveTimer.unref();
     }
 
-    // Local file-based database for authenticated user profiles (Google / Clerk synced)
-    const USER_PROFILES_DB_PATH = path.join(__dirname, 'user_profiles_db.json');
-    const TMP_USER_PROFILES_PATH = path.join('/tmp', 'user_profiles_db.json');
-    let userProfiles = [];
+    function indexUserProfiles() {
+        userProfilesById.clear();
+        for (const p of userProfiles) {
+            if (p && p.userId) userProfilesById.set(p.userId, p);
+        }
+    }
 
     function loadUserProfilesDB() {
         let loaded = false;
@@ -927,6 +1000,7 @@ const requestListener = async (req, res) => {
                 const parsed = JSON.parse(raw);
                 if (Array.isArray(parsed)) {
                     userProfiles = parsed;
+                    indexUserProfiles();
                     console.log(`[USER PROFILES DB] Loaded ${userProfiles.length} user profiles`);
                     loaded = true;
                 }
@@ -940,34 +1014,59 @@ const requestListener = async (req, res) => {
                 const parsed = JSON.parse(raw);
                 if (Array.isArray(parsed)) {
                     userProfiles = parsed;
+                    indexUserProfiles();
                     console.log(`[USER PROFILES DB /tmp] Loaded ${userProfiles.length} user profiles`);
                 }
             } catch (err) {}
         }
     }
 
-    function saveUserProfilesDB() {
-        const payload = JSON.stringify(userProfiles, null, 2);
-        try {
-            fs.writeFileSync(USER_PROFILES_DB_PATH, payload, 'utf8');
-        } catch (err) {
-            try {
-                fs.writeFileSync(TMP_USER_PROFILES_PATH, payload, 'utf8');
-            } catch (tmpErr) {
-                console.error('[USER PROFILES DB] Error saving profiles file:', err.message);
+    function saveUserProfilesDB(immediate = false) {
+        indexUserProfiles();
+        if (immediate) {
+            if (userProfilesSaveTimer) {
+                clearTimeout(userProfilesSaveTimer);
+                userProfilesSaveTimer = null;
             }
+            const payload = JSON.stringify(userProfiles, null, 2);
+            try {
+                fs.writeFileSync(USER_PROFILES_DB_PATH, payload, 'utf8');
+            } catch (err) {
+                try { fs.writeFileSync(TMP_USER_PROFILES_PATH, payload, 'utf8'); } catch (tmpErr) {}
+            }
+            return;
         }
+        if (userProfilesSaveTimer) return;
+        userProfilesSaveTimer = setTimeout(() => {
+            userProfilesSaveTimer = null;
+            const payload = JSON.stringify(userProfiles, null, 2);
+            writeJsonAsync(USER_PROFILES_DB_PATH, TMP_USER_PROFILES_PATH, payload, 'USER PROFILES DB');
+        }, 400);
+        if (userProfilesSaveTimer.unref) userProfilesSaveTimer.unref();
+    }
+
+    function flushAllPendingSavesSync() {
+        if (localDbSaveTimer) saveLocalDB(true);
+        if (reviewsDbSaveTimer) saveReviewsDB(true);
+        if (userProfilesSaveTimer) saveUserProfilesDB(true);
+    }
+    if (!process._weFlushRegistered) {
+        process._weFlushRegistered = true;
+        process.once('SIGINT', () => { flushAllPendingSavesSync(); process.exit(0); });
+        process.once('SIGTERM', () => { flushAllPendingSavesSync(); process.exit(0); });
     }
 
     function getReviewsSummary() {
+        if (reviewsSummaryCache) return reviewsSummaryCache;
         const total = websiteReviews.length;
         if (total === 0) {
-            return {
+            reviewsSummaryCache = {
                 reviews: [],
                 totalReviews: 0,
                 overallRating: 0.0,
                 ratingDistribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }
             };
+            return reviewsSummaryCache;
         }
 
         let sumRating = 0;
@@ -986,12 +1085,13 @@ const requestListener = async (req, res) => {
             return new Date(b.createdAt || b.date).getTime() - new Date(a.createdAt || a.date).getTime();
         });
 
-        return {
+        reviewsSummaryCache = {
             reviews: sortedReviews,
             totalReviews: total,
             overallRating: avg,
             ratingDistribution: distribution
         };
+        return reviewsSummaryCache;
     }
 
     async function syncReviewsFromSupabase() {
@@ -1023,10 +1123,13 @@ const requestListener = async (req, res) => {
         return false;
     }
 
-    // Load DB on startup
-    loadLocalDB();
-    loadReviewsDB();
-    loadUserProfilesDB();
+    // Load DB once on first request/boot instead of every HTTP request
+    if (!databasesLoaded) {
+        databasesLoaded = true;
+        loadLocalDB();
+        loadReviewsDB();
+        loadUserProfilesDB();
+    }
 
     function getLocalAnalyticsSummary(range) {
         const now = Date.now();
@@ -1207,7 +1310,7 @@ const requestListener = async (req, res) => {
                 return;
             }
 
-            let session = analyticsSessions.find(s => s.session_id === sessionId);
+            let session = analyticsSessionsById.get(sessionId);
             if (!session) {
                 session = {
                     session_id: sessionId,
@@ -1222,6 +1325,7 @@ const requestListener = async (req, res) => {
                     duration_seconds: 0
                 };
                 analyticsSessions.push(session);
+                analyticsSessionsById.set(sessionId, session);
             } else {
                 session.last_active_at = new Date().toISOString();
                 if (userId) {
@@ -1284,7 +1388,7 @@ const requestListener = async (req, res) => {
                 return;
             }
 
-            let session = analyticsSessions.find(s => s.session_id === sessionId);
+            let session = analyticsSessionsById.get(sessionId);
             if (!session) {
                 // Auto-create session on heartbeat to handle server restarts smoothly
                 session = {
@@ -1300,6 +1404,7 @@ const requestListener = async (req, res) => {
                     duration_seconds: 15
                 };
                 analyticsSessions.push(session);
+                analyticsSessionsById.set(sessionId, session);
 
                 // Add an initial placeholder pageview for context
                 analyticsPageViews.push({
@@ -1338,7 +1443,7 @@ const requestListener = async (req, res) => {
                 return;
             }
 
-            const session = analyticsSessions.find(s => s.session_id === sessionId);
+            const session = analyticsSessionsById.get(sessionId);
             if (session) {
                 session.user_id = userId;
                 session.user_email = userEmail || null;
@@ -1646,11 +1751,11 @@ const requestListener = async (req, res) => {
             }
             saveUserProfilesDB();
 
-            // 2. Dual-write to existing MongoDB 'user_profiles' collection keyed by unique Clerk userId
-            let fullProfile = userProfiles.find(p => p.userId === userId) || profileRecord;
+            // 2. Dual-write to existing MongoDB 'user_profiles' collection keyed by unique Clerk userId (single round-trip)
+            let fullProfile = userProfilesById.get(userId) || profileRecord;
             if (mongoDb) {
                 try {
-                    await mongoDb.collection('user_profiles').updateOne(
+                    const mongoDoc = await mongoDb.collection('user_profiles').findOneAndUpdate(
                         { userId: userId },
                         {
                             $set: profileRecord,
@@ -1661,9 +1766,8 @@ const requestListener = async (req, res) => {
                                 savedPlans: []
                             }
                         },
-                        { upsert: true }
+                        { upsert: true, returnDocument: 'after' }
                     );
-                    const mongoDoc = await mongoDb.collection('user_profiles').findOne({ userId: userId });
                     if (mongoDoc) {
                         fullProfile = mongoDoc;
                         const idx = userProfiles.findIndex(p => p.userId === userId);
@@ -1727,15 +1831,14 @@ const requestListener = async (req, res) => {
             }
 
             let found = null;
-            if (mongoDb && queryUserId) {
+            if (queryUserId) {
+                found = userProfilesById.get(queryUserId) || null;
+            }
+            if (!found && mongoDb && queryUserId) {
                 found = await mongoDb.collection('user_profiles').findOne({ userId: queryUserId });
             }
-            if (!found) {
-                if (queryUserId) {
-                    found = userProfiles.find(p => p.userId === queryUserId) || null;
-                } else if (queryEmail) {
-                    found = userProfiles.find(p => p.email === queryEmail) || null;
-                }
+            if (!found && queryEmail) {
+                found = userProfiles.find(p => p.email === queryEmail) || null;
             }
             if (!found && mongoDb && !queryUserId && queryEmail) {
                 found = await mongoDb.collection('user_profiles').findOne({ email: queryEmail });
@@ -1771,12 +1874,12 @@ const requestListener = async (req, res) => {
                 return;
             }
 
-            let profileDoc = null;
-            if (mongoDb) {
-                profileDoc = await mongoDb.collection('user_profiles').findOne({ userId: userId });
-            }
-            if (!profileDoc) {
-                profileDoc = userProfiles.find(p => p.userId === userId) || null;
+            let profileDoc = userProfilesById.get(userId) || null;
+            if (!profileDoc && mongoDb) {
+                profileDoc = await mongoDb.collection('user_profiles').findOne(
+                    { userId: userId },
+                    { projection: { favouriteFoods: 1, savedPlaces: 1, savedPlans: 1, _id: 0 } }
+                );
             }
 
             res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -1911,8 +2014,13 @@ const requestListener = async (req, res) => {
     if (pathname === '/api/reviews') {
         setCorsHeaders(res);
         if (req.method === 'GET') {
-            if (supabase) {
-                await syncReviewsFromSupabase();
+            // Trigger Supabase refresh lazily in the background so GET /api/reviews never stalls on network I/O
+            if (supabase && Date.now() - lastSupabaseReviewsSyncAt > SUPABASE_REVIEWS_SYNC_TTL_MS) {
+                lastSupabaseReviewsSyncAt = Date.now();
+                Promise.race([
+                    syncReviewsFromSupabase(),
+                    new Promise((resolve) => setTimeout(resolve, 3500))
+                ]).catch(() => {});
             }
             const summary = getReviewsSummary();
             const body = JSON.stringify({ success: true, ...summary });
@@ -2055,18 +2163,24 @@ const requestListener = async (req, res) => {
     if (pathname === '/api/movies') {
         setCorsHeaders(res);
         try {
-            const moviesModule = require('../api/movies.js');
             const city = parsedUrl.query.city || 'Mangaluru';
             const language = parsedUrl.query.language || '';
             const genre = parsedUrl.query.genre || '';
             const budget = parsedUrl.query.budget || '1000';
             const people = parsedUrl.query.people || '1';
-            const data = moviesModule.getMovieRecommendations({ city, language, genre, budget, people });
+            const cacheKey = `movies:${city}:${language}:${genre}:${budget}:${people}`;
+            let payload = getFromMemoryCache(cacheKey);
+            if (!payload) {
+                const moviesModule = require('../api/movies.js');
+                const data = moviesModule.getMovieRecommendations({ city, language, genre, budget, people });
+                payload = JSON.stringify(data);
+                setToMemoryCache(cacheKey, payload);
+            }
             res.writeHead(200, {
                 'Content-Type': 'application/json',
                 'Cache-Control': 'public, max-age=60, stale-while-revalidate=120'
             });
-            res.end(JSON.stringify(data));
+            res.end(payload);
         } catch (err) {
             console.error('[MOVIES API ERROR]', err);
             res.writeHead(500, { 'Content-Type': 'application/json' });
@@ -2150,11 +2264,10 @@ const requestListener = async (req, res) => {
             };
 
             if (ext === '.html' || ext === '.js' || ext === '.css') {
-                headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
-                headers['Pragma'] = 'no-cache';
-                headers['Expires'] = '0';
+                // Allow browser HTTP cache to store & revalidate immediately via ETag -> 304 Not Modified
+                headers['Cache-Control'] = 'no-cache, must-revalidate';
             } else {
-                headers['Cache-Control'] = 'public, max-age=86400';
+                headers['Cache-Control'] = 'public, max-age=604800';
             }
 
 

@@ -675,8 +675,6 @@ main {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transform: translateZ(0);
-    will-change: transform;
 }
 
 .place-info {
@@ -9798,4 +9796,44 @@ button.primary-btn,
     background: #7a0e29 !important;
     border-color: #7a0e29 !important;
     color: #ffffff !important;
+}
+
+/* ==========================================================================
+   RUNTIME RENDERING, SCROLL & TOUCH PERFORMANCE TUNING
+   ========================================================================== */
+button,
+a,
+[role="button"],
+.place-card,
+.category-card,
+.mob-hero-dest-card,
+.mob-live-action-card,
+.mob-cat-item,
+.mob-other-card {
+    touch-action: manipulation;
+}
+
+.places-grid .place-card,
+.must-watch-grid .must-watch-card {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 360px;
+}
+
+@media (max-width: 768px) {
+    .gmaps-drawer-overlay,
+    .geo-toast,
+    .must-watch-modal-overlay,
+    .must-visit-modal-overlay,
+    #mandatory-auth-overlay {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    .mob-cat-scroll,
+    .mob-other-scroll,
+    .mob-live-cards-scroller,
+    .mob-home-wrapper {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+    }
 }

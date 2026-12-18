@@ -113,17 +113,17 @@
     const scheduleIdle = window.requestIdleCallback || (fn => setTimeout(fn, 150));
     scheduleIdle(() => sendTracking(currentPath, currentTitle));
 
-    // Send early heartbeat after 1.5s to establish live presence immediately
-    setTimeout(sendHeartbeat, 1500);
+    // Send early heartbeat after 2s to establish live presence immediately
+    setTimeout(sendHeartbeat, 2000);
 
-    // ── Heartbeat: 15s interval for accurate real-time active user tracking ──
-    const heartbeatInterval = setInterval(sendHeartbeat, 15000);
+    // ── Heartbeat: 30s interval, skipped when tab is backgrounded to conserve CPU & network ──
+    const heartbeatInterval = setInterval(() => {
+        if (!document.hidden) sendHeartbeat();
+    }, 30000);
 
-    // Heartbeat on visibility change (refreshes immediately when tab becomes visible)
+    // Heartbeat when tab returns to foreground
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
-            sendHeartbeat();
-        } else if (document.visibilityState === 'hidden') {
             sendHeartbeat();
         }
     });

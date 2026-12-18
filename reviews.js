@@ -418,10 +418,18 @@
 
     let autoPopupTriggered = false;
     let livePollInterval = null;
+    let lastRenderedReviewsSig = '';
+
+    function getReviewsSignature(data) {
+        if (!data || !Array.isArray(data.reviews)) return '';
+        const firstId = data.reviews[0] ? data.reviews[0].id : '';
+        return `${data.totalReviews || data.reviews.length}:${data.overallRating || ''}:${firstId}`;
+    }
 
     function startLivePoll() {
         stopLivePoll();
         livePollInterval = setInterval(() => {
+            if (document.hidden) return;
             const modalOverlay = document.getElementById('website-reviews-modal-overlay');
             if (!modalOverlay || !modalOverlay.classList.contains('active')) {
                 stopLivePoll();
@@ -431,16 +439,18 @@
             const isFormOpen = formCard && formCard.style.display === 'block';
             if (!isFormOpen) {
                 fetchReviews().then((fresh) => {
-                    if (fresh && fresh.reviews) {
+                    const sig = getReviewsSignature(fresh);
+                    if (fresh && fresh.reviews && sig !== lastRenderedReviewsSig) {
                         const body = document.getElementById('website-reviews-modal-body');
                         if (body && (!formCard || formCard.style.display !== 'block')) {
+                            lastRenderedReviewsSig = sig;
                             body.innerHTML = generateModalContentHTML();
                             bindModalEvents();
                         }
                     }
                 }).catch(() => {});
             }
-        }, 15000);
+        }, 30000);
     }
 
     function stopLivePoll() {
@@ -483,6 +493,8 @@
         // Force a reflow so the browser registers the initial opacity:0 state before adding .active
         void modalOverlay.offsetWidth;
 
+        lastRenderedReviewsSig = getReviewsSignature(reviewsData);
+
         requestAnimationFrame(() => {
             modalOverlay.classList.add('active');
         });
@@ -495,12 +507,14 @@
 
         // Background update if live API has fresher reviews
         fetchReviews().then((fresh) => {
-            if (fresh && fresh.reviews && fresh.reviews.length > 0) {
+            const sig = getReviewsSignature(fresh);
+            if (fresh && fresh.reviews && fresh.reviews.length > 0 && sig !== lastRenderedReviewsSig) {
                 const body = document.getElementById('website-reviews-modal-body');
                 const formCard = document.getElementById('review-form-collapsible');
                 const isFormOpen = formCard && formCard.style.display === 'block';
                 // Only re-render if user is not actively typing in the form
                 if (body && !isFormOpen) {
+                    lastRenderedReviewsSig = sig;
                     body.innerHTML = generateModalContentHTML();
                     bindModalEvents();
                 }
@@ -862,10 +876,14 @@
         // If auth overlay is open, wait until user closes it
         if (isAuthOverlayOpen()) {
             console.log('[REVIEWS] Auth overlay active. Waiting for dismissal before showing reviews popup...');
+            let authPollCount = 0;
             const authCheck = setInterval(() => {
-                if (!isAuthOverlayOpen()) {
+                authPollCount++;
+                if (!isAuthOverlayOpen() || authPollCount >= 150) {
                     clearInterval(authCheck);
-                    setTimeout(() => triggerReviewAfterPlanningRead(800), 400);
+                    if (!isAuthOverlayOpen()) {
+                        setTimeout(() => triggerReviewAfterPlanningRead(800), 400);
+                    }
                 }
             }, 400);
             return;

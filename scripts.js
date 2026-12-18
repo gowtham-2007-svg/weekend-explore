@@ -4638,8 +4638,34 @@ function initMobileLiveCardsScroller() {
     let floatPos = scroller.scrollLeft;
     let lastTime = performance.now();
     const speedPxPerSec = 40;
+    let cachedHalfWidth = track.scrollWidth / 2;
+    let isScrollerInView = true;
 
-    const getHalfWidth = () => track.scrollWidth / 2;
+    const getHalfWidth = () => {
+        if (cachedHalfWidth <= 0) cachedHalfWidth = track.scrollWidth / 2;
+        return cachedHalfWidth;
+    };
+
+    if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(() => {
+            cachedHalfWidth = track.scrollWidth / 2;
+        });
+        ro.observe(track);
+        ac.signal.addEventListener('abort', () => ro.disconnect(), { once: true });
+    }
+
+    if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+            isScrollerInView = entries[0] ? entries[0].isIntersecting : true;
+            if (isScrollerInView) lastTime = performance.now();
+        }, { threshold: 0.05 });
+        io.observe(scroller);
+        ac.signal.addEventListener('abort', () => io.disconnect(), { once: true });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) lastTime = performance.now();
+    }, { signal: ac.signal });
 
     const wrapPos = (pos, half) => {
         if (half <= 0) return pos;
@@ -4735,14 +4761,12 @@ function initMobileLiveCardsScroller() {
         const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
         lastTime = now;
 
-        if (!isPaused && scroller.offsetWidth > 0) {
+        if (!isPaused && !document.hidden && isScrollerInView) {
             const half = getHalfWidth();
             if (half > 0) {
                 floatPos = wrapPos(floatPos + speedPxPerSec * dt, half);
                 scroller.scrollLeft = floatPos;
             }
-        } else {
-            floatPos = scroller.scrollLeft;
         }
         window._mobLiveScrollerRaf = requestAnimationFrame(step);
     };
@@ -8361,30 +8385,6 @@ const mockReviewsData = {
                 profile_photo_url: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=70&w=100&fm=webp',
                 rating: 5,
                 relative_time_description: '2 days ago',
-                text: 'Breathtaking clifftop views of the Swarna river valley and Western Ghats. Best spot for sunset in Manipal!'
-            }
-        ]
-    },
-    'mannapalla lake park': {
-        rating: 4.6,
-        user_ratings_total: 6200,
-        formatted_address: 'Manipal Lake Rd, Manipal, Karnataka 576104',
-        formatted_phone_number: '+91 820 257 0000',
-        website: 'https://www.karnatakatourism.org/tourist-place/manipal-lake',
-        opening_hours: {
-            open_now: true,
-            weekday_text: [
-                'Monday: 6:00 AM – 7:00 PM',
-                'Tuesday: 6:00 AM – 7:00 PM',
-                'Wednesday: 6:00 AM – 7:00 PM',
-                'Thursday: 6:00 AM – 7:00 PM',
-                'Friday: 6:00 AM – 7:00 PM',
-                'Saturday: 6:00 AM – 7:00 PM',
-                'Sunday: 6:00 AM – 7:00 PM'
-            ]
-        },
-        photos: [
-            { localPath: 'https://th-i.thgim.com/public/news/cities/Mangalore/20mb2f/article70274376.ece/alternates/FREE_1200/IMG_3180.jpg' }
         ],
         reviews: [
             {
@@ -11447,14 +11447,18 @@ function initPlaceImageSliders() {
             if (window.Clerk) {
                 openSignInModal();
             } else {
+                let popupAttempts = 0;
                 const checkClerkForPopup = setInterval(() => {
+                    popupAttempts++;
                     if (window.Clerk) {
                         clearInterval(checkClerkForPopup);
                         if (!isUserAuthenticated()) {
                             openSignInModal();
                         }
+                    } else if (popupAttempts >= 150) {
+                        clearInterval(checkClerkForPopup);
                     }
-                }, 100);
+                }, 150);
             }
         }, 1500);
     };
@@ -11496,12 +11500,16 @@ function initPlaceImageSliders() {
         if (window.Clerk) {
             initializeClerk();
         } else {
+            let clerkAttempts = 0;
             const checkClerk = setInterval(() => {
+                clerkAttempts++;
                 if (window.Clerk) {
                     clearInterval(checkClerk);
                     initializeClerk();
+                } else if (clerkAttempts >= 150) {
+                    clearInterval(checkClerk);
                 }
-            }, 100);
+            }, 150);
         }
     }
 
@@ -11602,19 +11610,20 @@ function showWelcomeMessage(userName) {
         }
     }
 
-    // 4. Instant Hover Prefetching for Cards
+    // 4. Instant Hover Prefetching for Desktop Cards (skip touch devices & already-loaded images)
     function initCardHoverPrefetch() {
+        if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) return;
         document.addEventListener('mouseover', perfThrottle((e) => {
             const card = e.target.closest('.dest-card, .place-card, .category-card');
             if (card) {
                 const img = card.querySelector('img');
-                if (img && img.src && !img.dataset.preloaded) {
+                if (img && img.src && !img.complete && !img.dataset.preloaded) {
                     const preloadImg = new Image();
                     preloadImg.src = img.src;
                     img.dataset.preloaded = 'true';
                 }
             }
-        }, 100), { passive: true });
+        }, 120), { passive: true });
     }
 
     // 5. Card Hover Prefetch & Image decoding optimization
