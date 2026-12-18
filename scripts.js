@@ -8385,6 +8385,30 @@ const mockReviewsData = {
                 profile_photo_url: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=70&w=100&fm=webp',
                 rating: 5,
                 relative_time_description: '2 days ago',
+                text: 'Breathtaking clifftop views of the Swarna river valley and Western Ghats. Best spot for sunset in Manipal!'
+            }
+        ]
+    },
+    'mannapalla lake park': {
+        rating: 4.6,
+        user_ratings_total: 6200,
+        formatted_address: 'Manipal Lake Rd, Manipal, Karnataka 576104',
+        formatted_phone_number: '+91 820 257 0000',
+        website: 'https://www.karnatakatourism.org/tourist-place/manipal-lake',
+        opening_hours: {
+            open_now: true,
+            weekday_text: [
+                'Monday: 6:00 AM – 7:00 PM',
+                'Tuesday: 6:00 AM – 7:00 PM',
+                'Wednesday: 6:00 AM – 7:00 PM',
+                'Thursday: 6:00 AM – 7:00 PM',
+                'Friday: 6:00 AM – 7:00 PM',
+                'Saturday: 6:00 AM – 7:00 PM',
+                'Sunday: 6:00 AM – 7:00 PM'
+            ]
+        },
+        photos: [
+            { localPath: 'https://th-i.thgim.com/public/news/cities/Mangalore/20mb2f/article70274376.ece/alternates/FREE_1200/IMG_3180.jpg' }
         ],
         reviews: [
             {
