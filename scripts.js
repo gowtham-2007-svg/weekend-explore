@@ -4989,9 +4989,6 @@ function renderHome() {
                     <!-- Mobile Header -->
                     <header class="mob-header">
                         <div class="mob-brand" onclick="renderHome()">
-                            <div class="mob-compass-wrap">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a0e29" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-                            </div>
                             <div class="mob-brand-text">
                                 <span class="mob-brand-title">Weekend</span>
                                 <span class="mob-brand-sub">Explorer</span>
