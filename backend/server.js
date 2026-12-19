@@ -242,7 +242,8 @@ async function connectMongoDB() {
             mongoDb.collection('analytics_sessions').createIndex({ session_id: 1 }, { unique: true, background: true }),
             mongoDb.collection('analytics_sessions').createIndex({ user_id: 1 }, { background: true }),
             mongoDb.collection('analytics_page_views').createIndex({ session_id: 1, viewed_at: -1 }, { background: true }),
-            mongoDb.collection('ai_agent_history').createIndex({ user_id: 1, generated_at: -1 }, { background: true })
+            mongoDb.collection('ai_agent_history').createIndex({ user_id: 1, generated_at: -1 }, { background: true }),
+            mongoDb.collection('pwa_installations').createIndex({ installId: 1 }, { unique: true, background: true })
         ]).catch(() => {});
         return mongoDb;
     } catch (err) {
@@ -369,6 +370,8 @@ const TMP_ANALYTICS_PATH = path.join('/tmp', 'analytics_db.json');
 const REVIEWS_DB_PATH = path.join(__dirname, 'reviews_db.json');
 const USER_PROFILES_DB_PATH = path.join(__dirname, 'user_profiles_db.json');
 const TMP_USER_PROFILES_PATH = path.join('/tmp', 'user_profiles_db.json');
+const PWA_INSTALLS_DB_PATH = path.join(__dirname, 'pwa_installs_db.json');
+const TMP_PWA_INSTALLS_PATH = path.join('/tmp', 'pwa_installs_db.json');
 const MAX_ANALYTICS_PAGE_VIEWS = 10000;
 const SUPABASE_REVIEWS_SYNC_TTL_MS = 5 * 60 * 1000;
 
@@ -388,9 +391,12 @@ let websiteReviews = Array.isArray(defaultReviewsData) && defaultReviewsData.len
     : [];
 let userProfiles = [];
 const userProfilesById = new Map();
+let pwaInstalls = [];
+const pwaInstallsById = new Map();
 let localDbSaveTimer = null;
 let reviewsDbSaveTimer = null;
 let userProfilesSaveTimer = null;
+let pwaInstallsSaveTimer = null;
 let reviewsSummaryCache = null;
 let lastSupabaseReviewsSyncAt = 0;
 
@@ -1045,10 +1051,77 @@ const requestListener = async (req, res) => {
         if (userProfilesSaveTimer.unref) userProfilesSaveTimer.unref();
     }
 
+    function indexPwaInstalls() {
+        pwaInstallsById.clear();
+        for (const rec of pwaInstalls) {
+            if (rec && rec.installId) pwaInstallsById.set(rec.installId, rec);
+        }
+    }
+
+    function loadPwaInstallsDB() {
+        let loaded = false;
+        if (fs.existsSync(PWA_INSTALLS_DB_PATH)) {
+            try {
+                const parsed = JSON.parse(fs.readFileSync(PWA_INSTALLS_DB_PATH, 'utf8'));
+                if (Array.isArray(parsed)) {
+                    pwaInstalls = parsed;
+                    indexPwaInstalls();
+                    console.log(`[PWA INSTALLS DB] Loaded ${pwaInstalls.length} installations`);
+                    loaded = true;
+                }
+            } catch (err) {
+                console.error('[PWA INSTALLS DB] Error loading file:', err.message);
+            }
+        }
+        if (!loaded && fs.existsSync(TMP_PWA_INSTALLS_PATH)) {
+            try {
+                const parsed = JSON.parse(fs.readFileSync(TMP_PWA_INSTALLS_PATH, 'utf8'));
+                if (Array.isArray(parsed)) {
+                    pwaInstalls = parsed;
+                    indexPwaInstalls();
+                }
+            } catch (err) {}
+        }
+    }
+
+    function savePwaInstallsDB(immediate = false) {
+        if (immediate) {
+            if (pwaInstallsSaveTimer) {
+                clearTimeout(pwaInstallsSaveTimer);
+                pwaInstallsSaveTimer = null;
+            }
+            const payload = JSON.stringify(pwaInstalls, null, 2);
+            try {
+                fs.writeFileSync(PWA_INSTALLS_DB_PATH, payload, 'utf8');
+            } catch (err) {
+                try { fs.writeFileSync(TMP_PWA_INSTALLS_PATH, payload, 'utf8'); } catch (tmpErr) {}
+            }
+            return;
+        }
+        if (pwaInstallsSaveTimer) return;
+        pwaInstallsSaveTimer = setTimeout(() => {
+            pwaInstallsSaveTimer = null;
+            const payload = JSON.stringify(pwaInstalls, null, 2);
+            writeJsonAsync(PWA_INSTALLS_DB_PATH, TMP_PWA_INSTALLS_PATH, payload, 'PWA INSTALLS DB');
+        }, 400);
+        if (pwaInstallsSaveTimer.unref) pwaInstallsSaveTimer.unref();
+    }
+
+    async function getTotalPwaInstalls() {
+        if (mongoDb) {
+            try {
+                const count = await mongoDb.collection('pwa_installations').countDocuments();
+                return Math.max(count, pwaInstalls.length);
+            } catch (err) {}
+        }
+        return pwaInstalls.length;
+    }
+
     function flushAllPendingSavesSync() {
         if (localDbSaveTimer) saveLocalDB(true);
         if (reviewsDbSaveTimer) saveReviewsDB(true);
         if (userProfilesSaveTimer) saveUserProfilesDB(true);
+        if (pwaInstallsSaveTimer) savePwaInstallsDB(true);
     }
     if (!process._weFlushRegistered) {
         process._weFlushRegistered = true;
@@ -1129,6 +1202,7 @@ const requestListener = async (req, res) => {
         loadLocalDB();
         loadReviewsDB();
         loadUserProfilesDB();
+        loadPwaInstallsDB();
     }
 
     function getLocalAnalyticsSummary(range) {
@@ -1461,6 +1535,65 @@ const requestListener = async (req, res) => {
         return;
     }
 
+    // Route: Record Successful PWA Installation (deduplicated by installId)
+    if (pathname === '/api/pwa/install' && req.method === 'POST') {
+        setCorsHeaders(res);
+        const clientIpPwa = getClientIp(req);
+        if (!checkRateLimit(clientIpPwa, 'pwa_install', 15)) {
+            res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': '60' });
+            res.end(JSON.stringify({ success: false, error: 'Too many requests' }));
+            return;
+        }
+        try {
+            const body = await getRequestBodySafe(req);
+            const rawId = typeof body.installId === 'string' ? body.installId.trim() : '';
+            if (!rawId || rawId.length < 6 || rawId.length > 120) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: false, error: 'Valid installId is required' }));
+                return;
+            }
+
+            if (pwaInstallsById.has(rawId)) {
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: true, duplicate: true }));
+                return;
+            }
+
+            const allowedPlatforms = ['android', 'ios', 'other'];
+            const platform = allowedPlatforms.includes(body.platform) ? body.platform : 'other';
+            const record = {
+                installId: rawId,
+                platform,
+                source: typeof body.source === 'string' ? body.source.slice(0, 40) : 'appinstalled',
+                installedAt: new Date().toISOString()
+            };
+
+            pwaInstalls.push(record);
+            pwaInstallsById.set(rawId, record);
+            savePwaInstallsDB();
+
+            if (mongoDb) {
+                try {
+                    await mongoDb.collection('pwa_installations').updateOne(
+                        { installId: rawId },
+                        { $setOnInsert: record },
+                        { upsert: true }
+                    );
+                } catch (mErr) {
+                    console.warn('[MONGODB PWA INSTALL ERROR]', mErr.message);
+                }
+            }
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: true, duplicate: false }));
+        } catch (err) {
+            console.error('[PWA Install Track Error]', err.message);
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: false, error: 'Internal server error' }));
+        }
+        return;
+    }
+
     // Route: Admin Fetch Analytics
     if (pathname === '/api/admin/analytics' && req.method === 'GET') {
         try {
@@ -1511,6 +1644,8 @@ const requestListener = async (req, res) => {
                 data.clerk_total_users = data.total_users; // fallback
             }
 
+            data.total_pwa_installs = await getTotalPwaInstalls();
+
             res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify(data));
         } catch (err) {
@@ -1552,12 +1687,15 @@ const requestListener = async (req, res) => {
                 activeSet.add(adminUserId);
             }
 
+            const totalPwaInstalls = await getTotalPwaInstalls();
+
             res.writeHead(200, {
                 'Content-Type': 'application/json',
                 'Cache-Control': 'no-cache, no-store, must-revalidate'
             });
             res.end(JSON.stringify({
                 active_users: Math.max(1, activeSet.size),
+                total_pwa_installs: totalPwaInstalls,
                 timestamp: now
             }));
         } catch (err) {

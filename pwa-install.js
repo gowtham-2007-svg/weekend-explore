@@ -1,8 +1,58 @@
 (function () {
     'use strict';
 
+    const INSTALL_ID_KEY = 'we_pwa_install_id';
+    const INSTALL_RECORDED_KEY = 'we_pwa_install_recorded';
     let deferredPrompt = null;
     let isInstalled = false;
+
+    function getOrCreateInstallId() {
+        try {
+            let id = localStorage.getItem(INSTALL_ID_KEY);
+            if (!id) {
+                id = (window.crypto && typeof window.crypto.randomUUID === 'function')
+                    ? 'pwa_' + window.crypto.randomUUID()
+                    : 'pwa_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+                localStorage.setItem(INSTALL_ID_KEY, id);
+            }
+            return id;
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function detectPlatform() {
+        const ua = window.navigator.userAgent || '';
+        if (isIOSDevice()) return 'ios';
+        if (/Android/i.test(ua)) return 'android';
+        return 'other';
+    }
+
+    function recordSuccessfulInstall(source) {
+        try {
+            if (localStorage.getItem(INSTALL_RECORDED_KEY) === 'true') return;
+        } catch (e) {}
+
+        const installId = getOrCreateInstallId();
+        if (!installId) return;
+
+        fetch('/api/pwa/install', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                installId,
+                platform: detectPlatform(),
+                source: source || 'appinstalled'
+            }),
+            keepalive: true
+        })
+            .then((res) => {
+                if (res && res.ok) {
+                    try { localStorage.setItem(INSTALL_RECORDED_KEY, 'true'); } catch (e) {}
+                }
+            })
+            .catch(() => {});
+    }
 
     function isStandaloneMode() {
         return (
@@ -148,12 +198,13 @@
         syncInstallButtons();
     });
 
-    // Hide install buttons immediately after successful installation
+    // Hide install buttons immediately after successful installation & record install once
     window.addEventListener('appinstalled', () => {
         isInstalled = true;
         deferredPrompt = null;
         closeIOSModal();
         syncInstallButtons();
+        recordSuccessfulInstall('appinstalled');
     });
 
     // Re-evaluate on viewport resize or display-mode change
@@ -183,6 +234,10 @@
     function init() {
         bindModalEvents();
         syncInstallButtons();
+        // Best-effort iOS standalone install tracking (recorded once, never on button click)
+        if (isIOSDevice() && isStandaloneMode()) {
+            recordSuccessfulInstall('ios_standalone_launch');
+        }
     }
 
     if (document.readyState === 'loading') {

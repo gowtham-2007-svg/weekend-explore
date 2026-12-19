@@ -317,6 +317,15 @@ function startLiveActiveUsersPolling() {
                         activeEl.textContent = count;
                     }
                 }
+                if (liveData.total_pwa_installs !== undefined) {
+                    const installsEl = document.getElementById('stat-total-installs');
+                    if (installsEl) {
+                        const currentInstalls = parseInt(installsEl.textContent, 10);
+                        if (currentInstalls !== liveData.total_pwa_installs) {
+                            installsEl.textContent = liveData.total_pwa_installs;
+                        }
+                    }
+                }
             }
         } catch (pollErr) {
             // Silently ignore background polling errors
@@ -331,6 +340,10 @@ function renderAnalytics(data) {
     document.getElementById('stat-daily-visitors').textContent = data.daily_visitors || 0;
     document.getElementById('stat-total-visits').textContent = data.total_visits || 0;
     document.getElementById('stat-active-users').textContent = data.active_users !== undefined ? data.active_users : 1;
+    const installsEl = document.getElementById('stat-total-installs');
+    if (installsEl) {
+        installsEl.textContent = data.total_pwa_installs || 0;
+    }
 
     // Start Real-Time Live Active Users Polling
     startLiveActiveUsersPolling();
