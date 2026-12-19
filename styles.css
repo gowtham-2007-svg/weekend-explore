@@ -9837,3 +9837,204 @@ a,
         overscroll-behavior-x: contain;
     }
 }
+
+/* ==========================================================================
+   PWA INSTALL APP BUTTON (MOBILE ONLY) & iOS SAFARI GUIDE MODAL
+   ========================================================================== */
+.pwa-install-trigger {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    .mob-pwa-install-btn.pwa-install-visible {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        background: rgba(255, 255, 255, 0.96);
+        color: #7a0e29;
+        border: none;
+        border-radius: 9999px;
+        padding: 5px 10px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.72rem;
+        font-weight: 800;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+        transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .mob-pwa-install-btn.pwa-install-visible:active {
+        transform: scale(0.95);
+    }
+
+    .mob-pwa-install-btn svg {
+        stroke: #7a0e29;
+        flex-shrink: 0;
+    }
+
+    .pwa-drawer-install-wrap {
+        padding: 0 1.25rem 0.75rem;
+    }
+
+    .pwa-drawer-install-btn.pwa-install-visible {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 0.78rem 1rem;
+        border: none;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #96163a 0%, #7a0e29 100%);
+        color: #ffffff;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(122, 14, 41, 0.28);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .pwa-drawer-install-btn.pwa-install-visible:active {
+        transform: scale(0.97);
+    }
+}
+
+.ios-install-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000010;
+    background: rgba(15, 10, 14, 0.62);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+}
+
+.ios-install-modal-overlay.active {
+    opacity: 1;
+}
+
+.ios-install-modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 24px 20px 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    text-align: center;
+    font-family: 'Outfit', sans-serif;
+    transform: translateY(20px);
+    transition: transform 0.22s ease;
+}
+
+.ios-install-modal-overlay.active .ios-install-modal-card {
+    transform: translateY(0);
+}
+
+.ios-install-close-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(122, 14, 41, 0.18);
+    background: #fdf2f4;
+    color: #7a0e29;
+    font-size: 1.2rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.ios-install-icon-wrap {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 10px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(122, 14, 41, 0.12);
+    box-shadow: 0 6px 16px rgba(122, 14, 41, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+}
+
+.ios-install-icon-wrap img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+}
+
+.ios-install-title {
+    margin: 0 0 4px;
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: #1f1419;
+}
+
+.ios-install-subtitle {
+    margin: 0 0 14px;
+    font-size: 0.86rem;
+    color: #5c4952;
+}
+
+.ios-install-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 18px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ios-install-steps li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fdf5f7;
+    border: 1px solid rgba(122, 14, 41, 0.1);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.86rem;
+    color: #2b1a22;
+}
+
+.ios-step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #7a0e29;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ios-install-ok-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #96163a 0%, #7a0e29 100%);
+    color: #ffffff;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+}

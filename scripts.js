@@ -4998,6 +4998,14 @@ function renderHome() {
                             </div>
                         </div>
                         <div class="mob-header-actions">
+                            <button type="button" class="mob-pwa-install-btn pwa-install-trigger" id="mob-pwa-install-btn" onclick="window.WeekendPWAInstall && window.WeekendPWAInstall.trigger(event)" aria-label="Install App" style="display:none;" aria-hidden="true">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="7 10 12 15 17 10"/>
+                                    <line x1="12" y1="15" x2="12" y2="3"/>
+                                </svg>
+                                <span>Install App</span>
+                            </button>
                             <div class="mob-avatar-wrap" id="mob-nav-avatar-wrap" onclick="window.ExplorerProfile && window.ExplorerProfile.open()" title="Open Profile" style="display:none;"></div>
                             <button type="button" class="mob-signin-btn" id="mob-nav-signin-btn" onclick="if(window.openSignInModal){window.openSignInModal();}else{const b=document.getElementById('nav-auth-btn');if(b)b.click();}" aria-label="Sign In" style="display:none;">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -5091,6 +5099,9 @@ function renderHome() {
 
     setAppContent(homeHTML, () => {
         document.body.classList.add('is-home-view');
+        if (window.WeekendPWAInstall && typeof window.WeekendPWAInstall.sync === 'function') {
+            window.WeekendPWAInstall.sync();
+        }
         // Keep AI widget hidden on the home page
         if (window.WeekendAI && typeof window.WeekendAI.hide === 'function') {
             window.WeekendAI.hide();
