@@ -16,6 +16,7 @@
     <meta name="description"
         content="Discover the best travel destinations in Karnataka, from the hills of Kodagu to the ruins of Hampi. Plan your perfect trip today.">
     <meta name="theme-color" content="#7a0e29">
+    <link rel="manifest" href="/manifest.json">
 
     <!-- Open Graph (social sharing) -->
     <meta property="og:title" content="Weekend Explorer | South India Travel Guide">
@@ -490,6 +491,15 @@
 
     <!-- Analytics: lowest priority, uses idle time -->
     <script defer src="analytics.js"></script>
+
+    <!-- PWA Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/service-worker.js').catch(function () {});
+            });
+        }
+    </script>
 </body>
 
 
