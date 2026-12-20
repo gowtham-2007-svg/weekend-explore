@@ -69,7 +69,7 @@
     </noscript>
 
     <!-- ── Own Stylesheets (versioned = long-cache safe) ── -->
-    <link rel="stylesheet" href="styles.css?v=146">
+    <link rel="stylesheet" href="styles.css?v=147">
     <link rel="stylesheet" href="ai-agent.css?v=38">
     <link rel="stylesheet" href="onboarding.css?v=19">
     <link rel="stylesheet" href="reviews.css?v=22">
@@ -113,9 +113,23 @@
                 sessionStorage.removeItem('welcomed');
                 sessionStorage.removeItem('we_reviews_popup_shown');
             }
+            const isMobilePhone = (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) ||
+                                  /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+            const isStandaloneApp = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                                    window.navigator.standalone === true;
+            const isAlreadyLoggedIn = !!localStorage.getItem('we_auth_session') ||
+                                      localStorage.getItem('we_has_authenticated_once') === 'true';
             const isCompleted = localStorage.getItem('weekend_explorer_onboarding_completed') === 'true' ||
                                 sessionStorage.getItem('weekend_explorer_onboarding_completed') === 'true';
-            if (!isCompleted) {
+            const isReset = window.location.search.includes('reset') || window.location.hash.includes('reset');
+            const skipForPhone = isMobilePhone && !isReset && (isAlreadyLoggedIn || isStandaloneApp);
+            if (skipForPhone) {
+                try {
+                    localStorage.setItem('weekend_explorer_onboarding_completed', 'true');
+                    sessionStorage.setItem('weekend_explorer_onboarding_completed', 'true');
+                } catch (e) {}
+            }
+            if (!isCompleted && !skipForPhone) {
                 document.documentElement.classList.add('we-onboarding-active');
             }
         })();
@@ -493,7 +507,7 @@
     <script defer src="shortcut.js?v=3"></script>
     <script defer src="profile.js?v=1134"></script>
     <script defer src="ai-agent.js?v=40"></script>
-    <script defer src="onboarding.js?v=19"></script>
+    <script defer src="onboarding.js?v=20"></script>
 
     <!-- Third-party deferred (loaded after own scripts) -->
     <script defer src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
@@ -533,6 +547,15 @@
 
     <!-- PWA Install Button Logic -->
     <script defer src="pwa-install.js?v=2"></script>
+
+    <!-- Mobile-only Vertical Floating Website Rating Tab (all pages except Home) -->
+    <button type="button" id="mob-feedback-tab" class="mob-feedback-tab" aria-label="Website Rating &amp; Reviews"
+        onclick="if(window.WeekendReviews&amp;&amp;typeof window.WeekendReviews.openReviewsModal==='function'){window.WeekendReviews.openReviewsModal();}else{var b=document.getElementById('nav-reviews')||document.getElementById('menu-reviews');if(b)b.click();}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        <span class="mob-feedback-tab-text">Rating</span>
+    </button>
 
     <!-- PWA Service Worker Registration -->
     <script>

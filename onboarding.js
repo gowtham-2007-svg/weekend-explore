@@ -40,19 +40,31 @@
     };
 
     // Check for ?reset or #reset in URL to allow easy testing
-    if (window.location.search.includes('reset') || window.location.hash.includes('reset') || window.location.search.includes('intro') || window.location.hash.includes('intro')) {
+    const isResetParam = window.location.search.includes('reset') || window.location.hash.includes('reset') || window.location.search.includes('intro') || window.location.hash.includes('intro');
+    if (isResetParam) {
         sessionStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(ANSWERS_STORAGE_KEY);
         sessionStorage.removeItem('welcomed');
     }
 
-    // Clear old permanent localStorage block so it displays properly
-    // localStorage.removeItem(STORAGE_KEY);
+    // Check if user already finished onboarding OR is a logged-in / installed-PWA phone user
+    const isMobilePhone = (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) ||
+                          /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+    const isStandaloneApp = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                            window.navigator.standalone === true;
+    const isAlreadyLoggedIn = !!localStorage.getItem('we_auth_session') ||
+                              localStorage.getItem('we_has_authenticated_once') === 'true';
+    const skipForPhone = isMobilePhone && !isResetParam && (isAlreadyLoggedIn || isStandaloneApp);
+    if (skipForPhone) {
+        try {
+            localStorage.setItem(STORAGE_KEY, 'true');
+            sessionStorage.setItem(STORAGE_KEY, 'true');
+        } catch (e) {}
+    }
 
-    // Check if user already finished onboarding (returning visitor: 2nd visit onwards never asked again)
     const isCompleted = localStorage.getItem(STORAGE_KEY) === 'true' || sessionStorage.getItem(STORAGE_KEY) === 'true';
-    if (isCompleted) {
+    if (isCompleted || skipForPhone) {
         document.documentElement.classList.remove('we-onboarding-active');
         const existingOverlay = document.getElementById('we-onboarding-overlay');
         if (existingOverlay) {
