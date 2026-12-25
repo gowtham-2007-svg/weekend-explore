@@ -7,4 +7,4 @@ Disallow: /old_index.html
 Disallow: /old_modal.html
 Disallow: /test_animation.html
 
-Sitemap: https://weekendexplore.fun/sitemap.xml
+Sitemap: https://www.weekendexplore.fun/sitemap.xml
