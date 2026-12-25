@@ -5285,7 +5285,7 @@ function renderDestination(id) {
 
             ${isPremiumCity ? `
             <section class="festive-ny-banner" aria-label="Happy New Year greeting">
-                <img src="assets/new_year_banner.jpg" alt="" class="festive-ny-bg" decoding="async">
+                <img src="assets/new_year_banner.jpg" alt="Happy New Year weekend travel banner" class="festive-ny-bg" decoding="async">
                 <div class="festive-fall-layer" aria-hidden="true">
                     <span class="festive-bauble b-red" style="--x:66%;--sz:12px;--dur:4.2s;--del:0s;"></span>
                     <span class="festive-bauble b-gold" style="--x:74%;--sz:14px;--dur:4.8s;--del:-1.3s;"></span>
@@ -5342,7 +5342,7 @@ function renderDestination(id) {
                     <div class="mob-live-cards-scroller" role="region" aria-label="Live Sections">
                         <div class="mob-live-cards-marquee" id="mob-live-cards-marquee">
                             <button type="button" class="mob-live-action-card mob-live-card-events" data-tab="events" onclick="switchMangaluruTab('events')">
-                                <img src="assets/live_events_card.jpg" alt="" class="mob-live-card-bg" decoding="async" loading="eager">
+                                <img src="assets/live_events_card.jpg" alt="Live local events in ${dest.name}" class="mob-live-card-bg" decoding="async" loading="eager">
                                 <span class="mob-live-card-scrim" aria-hidden="true"></span>
                                 <span class="mob-live-card-body">
                                     <span class="mob-live-badge-pill"><span class="mob-live-pulse-dot"></span>LIVE</span>
@@ -5354,7 +5354,7 @@ function renderDestination(id) {
                                 </span>
                             </button>
                             <button type="button" class="mob-live-action-card mob-live-card-offers" data-tab="offers" onclick="switchMangaluruTab('offers')">
-                                <img src="assets/live_offers_card.jpg" alt="" class="mob-live-card-bg" decoding="async" loading="eager">
+                                <img src="assets/live_offers_card.jpg" alt="Live food and dining offers in ${dest.name}" class="mob-live-card-bg" decoding="async" loading="eager">
                                 <span class="mob-live-card-scrim" aria-hidden="true"></span>
                                 <span class="mob-live-card-body">
                                     <span class="mob-live-badge-pill"><span class="mob-live-pulse-dot"></span>LIVE</span>
@@ -5366,7 +5366,7 @@ function renderDestination(id) {
                                 </span>
                             </button>
                             <button type="button" class="mob-live-action-card mob-live-card-events" data-tab="events" aria-hidden="true" tabindex="-1" onclick="switchMangaluruTab('events')">
-                                <img src="assets/live_events_card.jpg" alt="" class="mob-live-card-bg" decoding="async" loading="eager">
+                                <img src="assets/live_events_card.jpg" alt="Live local events in ${dest.name}" class="mob-live-card-bg" decoding="async" loading="eager">
                                 <span class="mob-live-card-scrim" aria-hidden="true"></span>
                                 <span class="mob-live-card-body">
                                     <span class="mob-live-badge-pill"><span class="mob-live-pulse-dot"></span>LIVE</span>
@@ -5378,7 +5378,7 @@ function renderDestination(id) {
                                 </span>
                             </button>
                             <button type="button" class="mob-live-action-card mob-live-card-offers" data-tab="offers" aria-hidden="true" tabindex="-1" onclick="switchMangaluruTab('offers')">
-                                <img src="assets/live_offers_card.jpg" alt="" class="mob-live-card-bg" decoding="async" loading="eager">
+                                <img src="assets/live_offers_card.jpg" alt="Live food and dining offers in ${dest.name}" class="mob-live-card-bg" decoding="async" loading="eager">
                                 <span class="mob-live-card-scrim" aria-hidden="true"></span>
                                 <span class="mob-live-card-body">
                                     <span class="mob-live-badge-pill"><span class="mob-live-pulse-dot"></span>LIVE</span>
