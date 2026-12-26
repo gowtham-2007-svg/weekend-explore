@@ -50,7 +50,7 @@
 .website-reviews-modal-overlay {
     position: fixed;
     inset: 0;
-    background: #FFFFFF;
+    background: rgba(15, 10, 14, 0.35);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     z-index: 1000005;
@@ -61,8 +61,8 @@
     box-sizing: border-box;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-        visibility 0.28s ease;
+    transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.38s ease;
     font-family: var(--reviews-font);
     color: var(--we-text-body);
 }
@@ -72,7 +72,7 @@
     visibility: visible;
 }
 
-/* ─── Modal Shell (Full-Screen Clean Display) ─── */
+/* ─── Modal Shell (Full-Screen Slide In Right-to-Left) ─── */
 .website-reviews-modal-shell {
     background: #FFFFFF;
     border: none;
@@ -86,13 +86,14 @@
     flex-direction: column;
     position: relative;
     overflow: hidden;
-    box-shadow: none;
-    transform: translateY(12px);
-    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.18);
+    transform: translateX(100%);
+    will-change: transform;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .website-reviews-modal-overlay.active .website-reviews-modal-shell {
-    transform: translateY(0);
+    transform: translateX(0);
 }
 
 /* ─── Header: Burgundy Theme Fullscreen Header ─── */

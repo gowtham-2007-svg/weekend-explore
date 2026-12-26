@@ -118,11 +118,15 @@
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
     </noscript>
 
+    <!-- Cursive font for mobile app launch typing splash -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"
+        media="print" onload="this.media='all'">
+
     <!-- ── Own Stylesheets (versioned = long-cache safe) ── -->
-    <link rel="stylesheet" href="styles.css?v=149">
+    <link rel="stylesheet" href="styles.css?v=151">
     <link rel="stylesheet" href="ai-agent.css?v=38">
     <link rel="stylesheet" href="onboarding.css?v=19">
-    <link rel="stylesheet" href="reviews.css?v=22">
+    <link rel="stylesheet" href="reviews.css?v=23">
     <link rel="stylesheet" href="profile.css?v=1128">
 
     <!-- ── Non-blocking Zoom Guard (allows smooth native single-finger scroll & rapid taps) ── -->
@@ -187,6 +191,37 @@
 </head>
 
 <body class="is-home-view">
+    <!-- Mobile App Launch Splash: W Logo + Cursive "Weekend Explore" Typing Animation -->
+    <div id="we-launch-splash" class="we-launch-splash" aria-hidden="true" style="display:none;">
+        <img src="/icons/icon-192x192.png" alt="Weekend Explore" class="we-splash-logo" width="128" height="128">
+        <div class="we-splash-typing-wrap">
+            <span class="we-splash-typing-text">Weekend Explore</span>
+        </div>
+    </div>
+    <script>
+        (function () {
+            var isMobile = (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) ||
+                /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+            var isBot = /Googlebot|Bingbot|Slurp|DuckDuckBot|Baiduspider|YandexBot/i.test(navigator.userAgent || '');
+            var shown = false;
+            try { shown = sessionStorage.getItem('we_splash_shown') === '1'; } catch (e) {}
+            var splash = document.getElementById('we-launch-splash');
+            if (!splash) return;
+            if (!isMobile || isBot || shown) {
+                splash.remove();
+                return;
+            }
+            try { sessionStorage.setItem('we_splash_shown', '1'); } catch (e) {}
+            splash.style.display = 'flex';
+            setTimeout(function () {
+                splash.classList.add('is-leaving');
+                setTimeout(function () {
+                    if (splash && splash.parentNode) splash.remove();
+                }, 480);
+            }, 2350);
+        })();
+    </script>
+
     <!-- First-Visit Onboarding Experience Overlay -->
     <div id="we-onboarding-overlay" class="we-onboarding-overlay" style="display:none;">
         <div class="we-ambient-orb we-ambient-orb-1"></div>
@@ -553,7 +588,7 @@
 
     <!-- Core app scripts - execute in dependency order -->
     <script defer src="reviews.js?v=21"></script>
-    <script defer src="scripts.js?v=1089"></script>
+    <script defer src="scripts.js?v=1094"></script>
     <script defer src="shortcut.js?v=3"></script>
     <script defer src="profile.js?v=1134"></script>
     <script defer src="ai-agent.js?v=40"></script>

@@ -785,6 +785,136 @@ const mangaloreCategoryData = {
                     { name: 'Thimmappa Seafood Thali', img: 'https://i.ytimg.com/vi/qRzZpIYwsQQ/maxresdefault.jpg', price: '₹220 (Approx)' },
                     { name: 'Chicken Sukka', img: 'https://mangaloreheritage.com/wp-content/uploads/2020/05/Chicken-Sukka-1024x683.jpg', price: '₹260 (Approx)' }
                 ]
+            },
+            {
+                name: 'Pabbas Ideal Cafe',
+                image: 'assets/places/rest_pabbas.jpg',
+                description: 'Mangaluru\'s most iconic ice cream parlour and cafe in Lalbagh, world-famous for its signature Gadbad, Tiramisu, and evening snacks.',
+                openHours: '9:30 AM – 10:00 PM',
+                busRoutes: `<strong>Bus Numbers:</strong> 1, 2, 7, 14, 15<br><strong>📍 Board At:</strong> State Bank Bus Stand or KSRTC Bus Stand<br><div class="bus-route-flow-container">🟢 State Bank Bus Stand<br>│<br>⚪ Hampankatta<br>│<br>⚪ PVS Circle<br>│<br>🔴 Lalbagh (Pabbas)<br>│<br>🚶 Walk 1 min<br>│<br>🍨 Pabbas Ideal Cafe</div>`,
+                bestFoods: [
+                    { name: 'Special Gadbad', img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&q=70&w=400', price: '₹150 (Approx)' },
+                    { name: 'Tiramisu Sundae', img: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&q=70&w=400', price: '₹180 (Approx)' },
+                    { name: 'Veg Cutlet', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&q=70&w=400', price: '₹70 (Approx)' },
+                    { name: 'Dilkush Ice Cream', img: 'https://images.unsplash.com/photo-1488900128323-21503983a07e?auto=format&fit=crop&q=70&w=400', price: '₹140 (Approx)' }
+                ]
+            },
+            {
+                name: 'Hotel Narayana',
+                image: 'assets/places/rest_narayana.jpg',
+                description: 'A legendary heritage seafood eatery in Bunder, cherished by locals for authentic Mangalorean fish meals and crisp morning tawa fries.',
+                openHours: '11:30 AM – 3:30 PM',
+                busRoutes: `<strong>Bus Numbers:</strong> 1, 1A, 3, 7<br><strong>📍 Board At:</strong> State Bank Bus Stand<br><div class="bus-route-flow-container">🟢 State Bank Bus Stand<br>│<br>⚪ Bunder<br>│<br>🔴 Old Port Road Stop<br>│<br>🚶 Walk 2 min<br>│<br>🐟 Hotel Narayana</div>`,
+                bestFoods: [
+                    { name: 'Fish Meals (Thali)', img: 'assets/places/girimanjas_fish_thali.jpg', price: '₹160 (Approx)' },
+                    { name: 'Anjal Tawa Fry', img: 'assets/places/girimanjas_tawa_fry.jpg', price: '₹280 (Approx)' },
+                    { name: 'Prawns Masala Fry', img: 'assets/places/girimanjas_prawns_masala.jpg', price: '₹260 (Approx)' },
+                    { name: 'Bangude (Mackerel) Fry', img: 'assets/places/girimanjas_tawa_fry.jpg', price: '₹140 (Approx)' }
+                ]
+            },
+            {
+                name: 'Janatha Lunch Home',
+                image: 'assets/places/rest_vanitha.jpg',
+                description: 'A beloved family-run Mangalorean seafood spot known for homely coastal fish curries, freshly fried seafood, and generous portions.',
+                openHours: '12:00 PM – 3:30 PM, 7:00 PM – 10:00 PM',
+                busRoutes: `<strong>Bus Numbers:</strong> 14, 14A, 21, 30<br><strong>📍 Board At:</strong> State Bank Bus Stand or KSRTC Bus Stand<br><div class="bus-route-flow-container">🟢 State Bank Bus Stand<br>│<br>⚪ Jyothi Circle<br>│<br>🔴 Balmatta Stop<br>│<br>🚶 Walk 3 min<br>│<br>🍛 Janatha Lunch Home</div>`,
+                bestFoods: [
+                    { name: 'Coastal Fish Thali', img: 'assets/places/girimanjas_fish_thali.jpg', price: '₹180 (Approx)' },
+                    { name: 'Anjal Rava Fry', img: 'assets/places/girimanjas_tawa_fry.jpg', price: '₹290 (Approx)' },
+                    { name: 'Prawns Ghee Roast', img: 'assets/places/charminar_prawns_ghee_roast.jpg', price: '₹300 (Approx)' },
+                    { name: 'Chicken Sukka', img: 'assets/places/charminar_chicken_ghee_roast.jpg', price: '₹240 (Approx)' }
+                ]
+            },
+            {
+                name: 'Hao Hao',
+                image: 'assets/places/rest_haohao.jpg',
+                description: 'A long-standing Indo-Chinese favourite in Kankanady offering generous bowls of noodles, fried rice, momos, and sizzling Manchurian dishes.',
+                openHours: '12:00 PM – 10:45 PM',
+                busRoutes: `<strong>Bus Numbers:</strong> 14, 15, 27, 45<br><strong>📍 Board At:</strong> State Bank Bus Stand or KSRTC Bus Stand<br><div class="bus-route-flow-container">🟢 State Bank Bus Stand<br>│<br>⚪ Jyothi Circle<br>│<br>🔴 Kankanady Bus Stop<br>│<br>🚶 Walk 2 min<br>│<br>🍜 Hao Hao</div>`,
+                bestFoods: [
+                    { name: 'Chicken Hakka Noodles', img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&q=70&w=400', price: '₹220 (Approx)' },
+                    { name: 'Schezwan Fried Rice', img: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=70&w=400', price: '₹210 (Approx)' },
+                    { name: 'Crispy Chicken Manchurian', img: 'https://images.unsplash.com/photo-1525755662778-989d0524087e?auto=format&fit=crop&q=70&w=400', price: '₹250 (Approx)' },
+                    { name: 'Steamed Momos', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&q=70&w=400', price: '₹160 (Approx)' }
+                ]
+            },
+            {
+                name: 'Gajalee Sea Food',
+                image: 'assets/places/rest_gajalee.jpg',
+                description: 'Popular coastal seafood restaurant serving rich ghee roasts, bombil fry, butter garlic prawns, and classic Malvani-Mangalorean curries.',
+                openHours: '12:00 PM – 3:30 PM, 7:00 PM – 11:00 PM',
+                busRoutes: `<strong>Bus Numbers:</strong> 14, 15, 21, 27<br><strong>📍 Board At:</strong> State Bank Bus Stand or KSRTC Bus Stand<br><div class="bus-route-flow-container">🟢 State Bank Bus Stand<br>│<br>⚪ Balmatta<br>│<br>🔴 Kankanady Circle<br>│<br>🚶 Walk 2 min<br>│<br>🦐 Gajalee Sea Food</div>`,
+                bestFoods: [
+                    { name: 'Prawns Ghee Roast', img: 'assets/places/charminar_prawns_ghee_roast.jpg', price: '₹350 (Approx)' },
+                    { name: 'Butter Garlic Prawns', img: 'assets/places/girimanjas_prawns_masala.jpg', price: '₹360 (Approx)' },
+                    { name: 'Anjal Tawa Masala', img: 'assets/places/girimanjas_tawa_fry.jpg', price: '₹320 (Approx)' },
+                    { name: 'Seafood Thali', img: 'assets/places/girimanjas_fish_thali.jpg', price: '₹250 (Approx)' }
+                ]
+            },
+            {
+                name: 'Tandoor Restaurant',
+                image: 'assets/places/rest_tandoor.jpg',
+                description: 'Well-known Balmatta dining spot famous for smoky tandoori chicken, kebabs, butter naan, and flavourful North Indian curries.',
+                openHours: '12:00 PM – 11:00 PM',
+                busRoutes: `<strong>Bus Numbers:</strong> 14, 14A, 21, 30<br><strong>📍 Board At:</strong> State Bank Bus Stand or KSRTC Bus Stand<br><div class="bus-route-flow-container">🟢 State Bank Bus Stand<br>│<br>⚪ Jyothi Circle<br>│<br>🔴 Balmatta Junction<br>│<br>🚶 Walk 2 min<br>│<br>🍗 Tandoor Restaurant</div>`,
+                bestFoods: [
+                    { name: 'Tandoori Chicken Full', img: 'assets/places/al_faham_mandi.png', price: '₹480 (Approx)' },
+                    { name: 'Chicken Ghee Roast', img: 'assets/places/charminar_chicken_ghee_roast.jpg', price: '₹300 (Approx)' },
+                    { name: 'Chicken Dum Biryani', img: 'assets/places/charminar_main_biryani.jpg', price: '₹240 (Approx)' },
+                    { name: 'Mandi Platter', img: 'assets/places/mandi_feast.png', price: '₹550 (Approx)' }
+                ]
+            },
+            {
+                name: 'Danish Cafe',
+                image: 'assets/places/rest_danish.jpg?v=2',
+                description: 'A lively hangout cafe near Falnir offering freshly grilled shawarmas, loaded burgers, pastas, cold coffees, and quick evening bites.',
+                openHours: '11:00 AM – 11:00 PM',
+                busRoutes: `<strong>Bus Numbers:</strong> 14, 15, 19, 27<br><strong>📍 Board At:</strong> State Bank Bus Stand<br><div class="bus-route-flow-container">🟢 State Bank Bus Stand<br>│<br>⚪ Hampankatta<br>│<br>🔴 Falnir Road Stop<br>│<br>🚶 Walk 2 min<br>│<br>☕ Danish Cafe</div>`,
+                bestFoods: [
+                    { name: 'Grilled Chicken Burger', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=70&w=400', price: '₹180 (Approx)' },
+                    { name: 'Creamy Alfredo Pasta', img: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&q=70&w=400', price: '₹220 (Approx)' },
+                    { name: 'Cold Coffee Shake', img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&q=70&w=400', price: '₹120 (Approx)' },
+                    { name: 'Loaded Fries', img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=70&w=400', price: '₹130 (Approx)' }
+                ]
+            },
+            {
+                name: 'Sagar Ratna (The Ocean Pearl)',
+                image: 'assets/places/rest_sagarratna.jpg',
+                description: 'Upscale vegetarian dining at The Ocean Pearl near Navabharath Circle, renowned for crisp dosas, South Indian thalis, and warm ambience.',
+                openHours: '7:00 AM – 10:30 PM',
+                busRoutes: `<strong>Bus Numbers:</strong> 1, 2, 7, 14, 15<br><strong>📍 Board At:</strong> State Bank Bus Stand or KSRTC Bus Stand<br><div class="bus-route-flow-container">🟢 State Bank Bus Stand<br>│<br>⚪ Hampankatta<br>│<br>🔴 Navabharath Circle<br>│<br>🚶 Walk 1 min<br>│<br>🍽️ Sagar Ratna</div>`,
+                bestFoods: [
+                    { name: 'Ghee Roast Masala Dosa', img: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&q=70&w=400', price: '₹160 (Approx)' },
+                    { name: 'South Indian Veg Thali', img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&q=70&w=400', price: '₹280 (Approx)' },
+                    { name: 'Idli Vada Sambar', img: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&q=70&w=400', price: '₹110 (Approx)' },
+                    { name: 'Filter Coffee', img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&q=70&w=400', price: '₹60 (Approx)' }
+                ]
+            },
+            {
+                name: 'Woodlands Hotel',
+                image: 'assets/places/rest_woodlands.jpg',
+                description: 'A timeless Mangaluru favourite near Bunts Hostel for classic Udupi-style breakfasts, Mangalore buns, dosas, and steaming filter coffee.',
+                openHours: '7:00 AM – 10:00 PM',
+                busRoutes: `<strong>Bus Numbers:</strong> 2, 14, 15, 21, 27<br><strong>📍 Board At:</strong> State Bank Bus Stand or KSRTC Bus Stand<br><div class="bus-route-flow-container">🟢 State Bank Bus Stand<br>│<br>⚪ Jyothi Circle<br>│<br>🔴 Bunts Hostel Circle<br>│<br>🚶 Walk 2 min<br>│<br>🥞 Woodlands Hotel</div>`,
+                bestFoods: [
+                    { name: 'Masala Dosa', img: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&q=70&w=400', price: '₹90 (Approx)' },
+                    { name: 'Idli Sambar', img: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&q=70&w=400', price: '₹70 (Approx)' },
+                    { name: 'Veg Meals', img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&q=70&w=400', price: '₹140 (Approx)' },
+                    { name: 'Filter Coffee', img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&q=70&w=400', price: '₹40 (Approx)' }
+                ]
+            },
+            {
+                name: 'Juice Junction',
+                image: 'assets/places/rest_juicejunction.jpg?v=2',
+                description: 'Popular late-evening spot in Balmatta loved by students and families for thick fruit milkshakes, fresh juices, rolls, and quick snacks.',
+                openHours: '10:30 AM – 11:00 PM',
+                busRoutes: `<strong>Bus Numbers:</strong> 14, 14A, 21, 30<br><strong>📍 Board At:</strong> State Bank Bus Stand or KSRTC Bus Stand<br><div class="bus-route-flow-container">🟢 State Bank Bus Stand<br>│<br>⚪ Jyothi Circle<br>│<br>🔴 Balmatta Stop<br>│<br>🚶 Walk 1 min<br>│<br>🥤 Juice Junction</div>`,
+                bestFoods: [
+                    { name: 'Avocado Milkshake', img: 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&q=70&w=400', price: '₹110 (Approx)' },
+                    { name: 'Mango Thick Shake', img: 'https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&q=70&w=400', price: '₹100 (Approx)' },
+                    { name: 'Chicken Roll', img: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&q=70&w=400', price: '₹120 (Approx)' },
+                    { name: 'Fresh Lime Soda', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&q=70&w=400', price: '₹50 (Approx)' }
+                ]
             }
         ]
     },
@@ -5034,6 +5164,7 @@ window.filterMobileHomePlaces = function(query) {
 };
 
 function renderHome() {
+    if (typeof clearNonMangaluruTimer === 'function') clearNonMangaluruTimer();
     if (window.WeekendHistory) {
         window.WeekendHistory.pushRoute({ weRouteKey: 'home', weType: 'home' });
     }
@@ -5267,7 +5398,70 @@ function showUnderDevelopmentModal(cityName = 'Bangalore – East & West') {
     });
 }
 
+function clearNonMangaluruTimer() {
+    if (window._nonMangaluruNoticeTimer) {
+        clearTimeout(window._nonMangaluruNoticeTimer);
+        window._nonMangaluruNoticeTimer = null;
+    }
+}
+
+function closeNonMangaluruNotice() {
+    const existing = document.getElementById('mangaluru-focus-modal');
+    if (existing) existing.remove();
+    if (window.WeekendHistory && typeof window.WeekendHistory.clearOverlay === 'function') {
+        window.WeekendHistory.clearOverlay('mangaluru-focus');
+    }
+}
+window.closeNonMangaluruNotice = closeNonMangaluruNotice;
+
+function showNonMangaluruNotice() {
+    if (window.currentCityId === 'mangaluru' || !window.currentCityId) return;
+    if (document.body.classList.contains('is-home-view')) return;
+    if (document.getElementById('mangaluru-focus-modal')) return;
+
+    const modal = document.createElement('div');
+    modal.id = 'mangaluru-focus-modal';
+    modal.className = 'mangaluru-focus-overlay';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'mangaluru-focus-title');
+    modal.innerHTML = `
+        <div class="mangaluru-focus-card" onclick="event.stopPropagation()">
+            <button type="button" class="mangaluru-focus-close" aria-label="Close" onclick="closeNonMangaluruNotice()">×</button>
+            <div class="mangaluru-focus-badge">ACTIVE CITY</div>
+            <h3 id="mangaluru-focus-title" class="mangaluru-focus-title">Currently Working on Mangaluru</h3>
+            <p class="mangaluru-focus-desc">
+                <strong>Weekend Explore</strong> is currently working on <strong>Mangaluru</strong>. More features, places, and updates for other cities are coming soon!
+            </p>
+            <div class="mangaluru-focus-actions">
+                <button type="button" class="mangaluru-focus-btn mangaluru-focus-btn-primary" onclick="closeNonMangaluruNotice(); renderDestination('mangaluru');">Explore Mangaluru</button>
+                <button type="button" class="mangaluru-focus-btn mangaluru-focus-btn-secondary" onclick="closeNonMangaluruNotice();">Stay Here</button>
+            </div>
+        </div>
+    `;
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeNonMangaluruNotice();
+    });
+    document.body.appendChild(modal);
+    if (window.WeekendHistory && typeof window.WeekendHistory.pushOverlay === 'function') {
+        window.WeekendHistory.pushOverlay('mangaluru-focus', closeNonMangaluruNotice);
+    }
+}
+
+function scheduleNonMangaluruNotice(cityId) {
+    clearNonMangaluruTimer();
+    if (!cityId || cityId === 'mangaluru') return;
+    window._nonMangaluruNoticeTimer = setTimeout(() => {
+        window._nonMangaluruNoticeTimer = null;
+        if (window.currentCityId === cityId && !document.body.classList.contains('is-home-view')) {
+            showNonMangaluruNotice();
+        }
+    }, 10000);
+}
+
 function renderDestination(id) {
+    clearNonMangaluruTimer();
+    closeNonMangaluruNotice();
     if (id === 'bangalore_east_west') {
         document.body.classList.remove('is-home-view');
         showUnderDevelopmentModal('Bangalore – East & West');
@@ -5288,6 +5482,7 @@ function renderDestination(id) {
         setNavbarMode('mangaluru');
         initLiveNavListeners();
     } else {
+        scheduleNonMangaluruNotice(id);
         setNavbarMode('default');
     }
 
@@ -9998,51 +10193,12 @@ function initPlaceImageSliders() {
         }
     }
 
-    // Text to Speech Voice Explainer
-    function speakText(text) {
-        if (!window.speechSynthesis) return;
-
-        // Cancel any currently speaking text
-        window.speechSynthesis.cancel();
-
-        // Pause welcome voice if playing
-        if (typeof window.stopWelcomeAudio === 'function') {
-            window.stopWelcomeAudio();
+    // Text to Speech Voice Explainer disabled for navbar/menu sections
+    function speakText() {
+        if (window.speechSynthesis) {
+            window.speechSynthesis.cancel();
         }
-
-        // Check if welcome voice is muted (general voice/audio setting)
-        if (localStorage.getItem('welcome-voice-muted') === 'true') {
-            return;
-        }
-
-        const utterance = new SpeechSynthesisUtterance(text);
-        
-        // Find a female voice, prioritizing natural neural voices first
-        const voices = window.speechSynthesis.getVoices();
-        const femaleVoice = voices.find(voice => {
-            const name = voice.name.toLowerCase();
-            return name.includes('natural') && (name.includes('aria') || name.includes('samantha') || name.includes('female') || name.includes('en-'));
-        }) || voices.find(voice => {
-            const name = voice.name.toLowerCase();
-            return name.includes('female') || 
-                   name.includes('zira') || 
-                   name.includes('samantha') || 
-                   name.includes('hazel') ||
-                   name.includes('google uk english female') ||
-                   name.includes('google us english') ||
-                   name.includes('susan') ||
-                   name.includes('heera') ||
-                   name.includes('haruka') ||
-                   (name.includes('microsoft') && (name.includes('zira') || name.includes('en-us')));
-        }) || voices.find(voice => voice.lang.startsWith('en'));
-
-        if (femaleVoice) {
-            utterance.voice = femaleVoice;
-        }
-        
-        utterance.pitch = 1.05; // Slightly higher pitch for a soft, smooth, clear feminine tone
-        utterance.rate = 0.88;  // Slightly increased reading speed as requested
-        window.speechSynthesis.speak(utterance);
+        return;
     }
 
     // Load voices early to cache them
@@ -10831,10 +10987,6 @@ function initPlaceImageSliders() {
             
             const config = MENU_ACTIONS[id];
             openInteractiveModal(config.title, config.getHTML(), config.init);
-
-            if (config.speechText) {
-                speakText(config.speechText);
-            }
         };
 
         if (drawerLink) {
