@@ -4441,7 +4441,9 @@ function switchMangaluruTab(tab, skipScroll = false) {
         }
         navEvents?.classList.add('active');
         menuEvents?.classList.add('active');
-        showLaunchingSoonModal('Live Events');
+        if (typeof loadMangaluruLiveEvents === 'function') {
+            loadMangaluruLiveEvents();
+        }
     } else {
         // Default: categories
         if (offersPanel) { offersPanel.style.display = 'none'; offersPanel.classList.remove('active-panel'); }
@@ -4465,6 +4467,95 @@ function switchMangaluruTab(tab, skipScroll = false) {
     }
 }
 window.switchMangaluruTab = switchMangaluruTab;
+
+function escapeLiveEventHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+async function loadMangaluruLiveEvents() {
+    const container = document.getElementById('live-events-container');
+    if (!container) return;
+
+    const todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    if (window._liveEventsCache && window._liveEventsCache.cacheDate === todayKey && container.dataset.renderedDate === todayKey) {
+        return;
+    }
+
+    container.innerHTML = `<div class="live-events-status">Loading real upcoming events in Mangaluru…</div>`;
+
+    try {
+        const res = await fetch('/api/events?city=mangaluru');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const events = Array.isArray(data.events) ? data.events : [];
+        window._liveEventsCache = data;
+        container.dataset.renderedDate = data.cacheDate || todayKey;
+
+        if (events.length === 0) {
+            container.innerHTML = `
+                <div class="live-events-status">
+                    No upcoming live events are listed right now. Please check back later today.
+                </div>`;
+            return;
+        }
+
+        const cardsHtml = events.map((ev) => {
+            const safeName = escapeLiveEventHtml(ev.name);
+            const safeDesc = escapeLiveEventHtml(ev.description);
+            const safeDate = escapeLiveEventHtml(ev.dateLabel);
+            const safeTime = escapeLiveEventHtml(ev.timeLabel);
+            const safeVenue = escapeLiveEventHtml(ev.venue);
+            const safeAddr = escapeLiveEventHtml(ev.address);
+            const safePrice = escapeLiveEventHtml(ev.ticketPrice);
+            const safeStatus = ev.status === 'Ongoing' ? 'Ongoing' : 'Upcoming';
+            const badgeClass = ev.status === 'Ongoing' ? 'is-ongoing' : 'is-upcoming';
+            const posterHtml = ev.image
+                ? `<div class="live-ev-poster-wrap">
+                       <img src="${escapeLiveEventHtml(ev.image)}" alt="${safeName}" class="live-ev-poster" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'">
+                       <span class="live-ev-badge ${badgeClass}">${safeStatus}</span>
+                   </div>`
+                : `<div class="live-ev-badge-row"><span class="live-ev-badge ${badgeClass}">${safeStatus}</span></div>`;
+
+            return `
+                <article class="live-ev-card">
+                    ${posterHtml}
+                    <div class="live-ev-body">
+                        <h3 class="live-ev-title">${safeName}</h3>
+                        <p class="live-ev-desc">${safeDesc}</p>
+                        <div class="live-ev-meta">
+                            <div class="live-ev-meta-row"><strong>Date:</strong> <span>${safeDate}</span></div>
+                            <div class="live-ev-meta-row"><strong>Time:</strong> <span>${safeTime}</span></div>
+                            <div class="live-ev-meta-row"><strong>Venue:</strong> <span>${safeVenue}</span></div>
+                            ${safeAddr && safeAddr !== safeVenue ? `<div class="live-ev-meta-row live-ev-addr"><span>${safeAddr}</span></div>` : ''}
+                            <div class="live-ev-meta-row"><strong>Tickets:</strong> <span class="live-ev-price">${safePrice}</span></div>
+                        </div>
+                        <div class="live-ev-actions">
+                            <a href="${escapeLiveEventHtml(ev.bookingUrl)}" target="_blank" rel="noopener noreferrer" class="live-ev-btn live-ev-btn-primary">Book / Details</a>
+                            <a href="${escapeLiveEventHtml(ev.mapsUrl)}" target="_blank" rel="noopener noreferrer" class="live-ev-btn live-ev-btn-secondary">Google Maps</a>
+                            <a href="${escapeLiveEventHtml(ev.directionsUrl)}" target="_blank" rel="noopener noreferrer" class="live-ev-btn live-ev-btn-secondary">Get Directions</a>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join('');
+
+        container.innerHTML = `
+            <div class="live-events-grid">${cardsHtml}</div>
+            <p class="live-events-updated">Updated daily (${escapeLiveEventHtml(data.cacheDate || todayKey)}) • Source: ${escapeLiveEventHtml(data.source || 'AllEvents')}</p>
+        `;
+    } catch (err) {
+        container.innerHTML = `
+            <div class="live-events-status">
+                Unable to load live events right now. Please try again shortly.
+            </div>`;
+    }
+}
+window.loadMangaluruLiveEvents = loadMangaluruLiveEvents;
 
 function showLaunchingSoonModal(feature = 'Live Events') {
     const existing = document.getElementById('launching-soon-modal');
@@ -5450,21 +5541,10 @@ function renderDestination(id) {
                             <span>Live Events</span>
                         </div>
                         <h2 class="section-title">Live Events in Mangaluru</h2>
-                        <p class="section-subtitle">Happening now &amp; upcoming beach festivals, live music, and weekend cultural gatherings.</p>
+                        <p class="section-subtitle">Real upcoming &amp; ongoing events in Mangaluru — updated automatically every day.</p>
                     </div>
-                    <div class="live-launching-soon-box">
-                        <div class="launching-soon-icon-wrap" style="width: 70px; height: 70px; margin-bottom: 14px;">
-                            <span class="launching-soon-icon" style="font-size: 34px;">🎉</span>
-                        </div>
-                        <div class="launching-soon-badge" style="margin-bottom: 12px;">
-                            <span class="launching-soon-dot"></span>
-                            <span>Launching Soon</span>
-                        </div>
-                        <h3 style="font-size: 1.45rem; font-weight: 800; color: #111111; margin-bottom: 8px;">Live Coastal Events Arriving Soon</h3>
-                        <p style="font-size: 0.94rem; color: #555555; max-width: 500px; margin: 0 auto 20px; line-height: 1.55;">
-                            Real-time beach festivals, live music concerts, Yakshagana nights, and weekend cultural gatherings are on the way. Stay tuned!
-                        </p>
-                        <button type="button" class="launching-soon-btn" onclick="switchMangaluruTab('categories')">← Explore Mangaluru Categories</button>
+                    <div id="live-events-container" class="live-events-container">
+                        <div class="live-events-status">Loading live events in Mangaluru…</div>
                     </div>
                 </section>
             ` : ''}

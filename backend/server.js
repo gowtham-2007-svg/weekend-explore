@@ -2297,6 +2297,26 @@ const requestListener = async (req, res) => {
         }
     }
 
+    // 3.86 Live Events Endpoint (Real Upcoming & Ongoing Events in Mangaluru, Daily Auto-Refresh)
+    if (pathname === '/api/events') {
+        setCorsHeaders(res);
+        try {
+            const eventsModule = require('../api/events.js');
+            const forceRefresh = parsedUrl.query.refresh === '1';
+            const data = await eventsModule.fetchLiveMangaloreEvents({ forceRefresh });
+            res.writeHead(200, {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Cache-Control': 'public, max-age=3600, stale-while-revalidate=43200'
+            });
+            res.end(JSON.stringify(data));
+        } catch (err) {
+            console.error('[EVENTS API ERROR]', err.message);
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: false, error: 'Failed to fetch live events.', events: [] }));
+        }
+        return;
+    }
+
     // 3.85 Live Movies Recommendation Endpoint (BookMyShow)
     if (pathname === '/api/movies') {
         setCorsHeaders(res);

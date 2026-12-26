@@ -10,6 +10,10 @@
             "destination": "/api/movies.js"
         },
         {
+            "source": "/api/events",
+            "destination": "/api/events.js"
+        },
+        {
             "source": "/api/(.*)",
             "destination": "/api/index.js"
         }
