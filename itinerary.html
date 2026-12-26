@@ -2022,5 +2022,47 @@
 
   <!-- Website Reviews & Ratings Module -->
   <script src="reviews.js?v=17"></script>
+
+  <!-- Desktop/Laptop View Blocker (hidden on mobile & search crawlers) -->
+  <style>
+    .desktop-only-gate{display:none}
+    @media (min-width:769px){
+      html:not(.allow-desktop-view) body{overflow:hidden!important}
+      html:not(.allow-desktop-view) .desktop-only-gate{display:flex!important;position:fixed;inset:0;z-index:2147483000;align-items:center;justify-content:center;padding:24px;background:linear-gradient(145deg,#fdf2f4 0%,#f9e4ea 50%,#fff 100%);font-family:'Outfit',system-ui,sans-serif}
+    }
+    .desktop-gate-card{width:100%;max-width:440px;background:#fff;border:1.5px solid rgba(122,14,41,.14);border-radius:26px;padding:36px 30px;text-align:center;box-shadow:0 24px 60px rgba(122,14,41,.14)}
+    .desktop-gate-logo{width:68px;height:68px;border-radius:18px;border:1px solid rgba(122,14,41,.12);box-shadow:0 8px 20px rgba(122,14,41,.12);margin:0 auto 14px;display:block;object-fit:contain}
+    .desktop-gate-badge{display:inline-block;background:#fdf2f4;color:#7a0e29;border:1px solid rgba(122,14,41,.22);border-radius:9999px;padding:4px 12px;font-size:.72rem;font-weight:800;letter-spacing:.08em;margin-bottom:12px}
+    .desktop-gate-title{margin:0 0 10px;font-size:1.65rem;font-weight:800;color:#1f1419;letter-spacing:-.02em}
+    .desktop-gate-desc{margin:0 0 18px;font-size:.96rem;line-height:1.55;color:#5c4952}
+    .desktop-gate-url{background:#fdf5f7;border:1px dashed rgba(122,14,41,.28);border-radius:12px;padding:10px 14px;font-size:.88rem;font-weight:700;color:#7a0e29;margin-bottom:18px;word-break:break-all}
+    .desktop-gate-actions{display:flex;gap:10px;justify-content:center}
+    .desktop-gate-btn{flex:1;border:none;border-radius:12px;padding:12px 16px;font-family:'Outfit',system-ui,sans-serif;font-size:.92rem;font-weight:700;cursor:pointer}
+    .desktop-gate-btn-copy{background:linear-gradient(135deg,#96163a 0%,#7a0e29 100%);color:#fff}
+    .desktop-gate-btn-exit{background:#fdf2f4;color:#7a0e29;border:1px solid rgba(122,14,41,.2)}
+  </style>
+  <div id="desktop-only-gate" class="desktop-only-gate" role="dialog" aria-modal="true" aria-labelledby="desktop-gate-title">
+    <div class="desktop-gate-card">
+      <img src="/icons/icon-192x192.png" alt="Weekend Explore" class="desktop-gate-logo" width="68" height="68">
+      <div class="desktop-gate-badge">MOBILE ONLY</div>
+      <h2 id="desktop-gate-title" class="desktop-gate-title">Open on Your Phone</h2>
+      <p class="desktop-gate-desc">This website is available only on mobile phone view. Please open <strong>Weekend Explore</strong> on your phone for the best experience.</p>
+      <div class="desktop-gate-url">https://www.weekendexplore.fun</div>
+      <div class="desktop-gate-actions">
+        <button type="button" class="desktop-gate-btn desktop-gate-btn-copy" onclick="if(navigator.clipboard){navigator.clipboard.writeText('https://www.weekendexplore.fun');this.textContent='Link Copied!';var b=this;setTimeout(function(){b.textContent='Copy Link';},1800);}">Copy Link</button>
+        <button type="button" class="desktop-gate-btn desktop-gate-btn-exit" onclick="window.close();setTimeout(function(){window.location.href='about:blank';},150);">Exit</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var ua = navigator.userAgent || '';
+      if (/Googlebot|Bingbot|Slurp|DuckDuckBot|Baiduspider|YandexBot|facebookexternalhit|Twitterbot|WhatsApp/i.test(ua)) {
+        var g = document.getElementById('desktop-only-gate');
+        if (g) g.remove();
+        document.documentElement.classList.add('allow-desktop-view');
+      }
+    })();
+  </script>
 </body>
 </html>
