@@ -3,7 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover">
     <title>Weekend Explore – AI Weekend Planner &amp; Places to Visit in Mangalore</title>
     <meta name="google-site-verification" content="_NzxO0So5FKsdjMTWckS7P2pgHXqJ06LI6MEqHJC8vQ" />
 
@@ -90,16 +91,11 @@
     <link rel="dns-prefetch" href="https://unpkg.com">
 
     <!-- ── Preload Hero Image (LCP critical, viewport-scoped) ── -->
-    <link rel="preload" as="image"
-        href="assets/mobile_bg.jpg"
-        media="(max-width: 768px)"
-        fetchpriority="high">
+    <link rel="preload" as="image" href="assets/mobile_bg.jpg" media="(max-width: 768px)" fetchpriority="high">
     <link rel="preload" as="image"
         href="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&q=70&w=640&fm=webp"
         imagesrcset="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&q=70&w=640&fm=webp 640w, https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&q=75&w=1080&fm=webp 1080w, https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&q=75&w=1920&fm=webp 1920w"
-        imagesizes="100vw"
-        media="(min-width: 769px)"
-        fetchpriority="high">
+        imagesizes="100vw" media="(min-width: 769px)" fetchpriority="high">
 
     <!-- ── Critical Font Load (display=swap prevents FOIT) ── -->
     <link rel="preload" as="style"
@@ -112,8 +108,8 @@
     </noscript>
 
     <!-- ── Non-blocking Swiper CSS (loaded asynchronously) ── -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
-        media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print"
+        onload="this.media='all'">
     <noscript>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
     </noscript>
@@ -164,20 +160,20 @@
                 sessionStorage.removeItem('we_reviews_popup_shown');
             }
             const isMobilePhone = (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) ||
-                                  /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+                /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
             const isStandaloneApp = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-                                    window.navigator.standalone === true;
+                window.navigator.standalone === true;
             const isAlreadyLoggedIn = !!localStorage.getItem('we_auth_session') ||
-                                      localStorage.getItem('we_has_authenticated_once') === 'true';
+                localStorage.getItem('we_has_authenticated_once') === 'true';
             const isCompleted = localStorage.getItem('weekend_explorer_onboarding_completed') === 'true' ||
-                                sessionStorage.getItem('weekend_explorer_onboarding_completed') === 'true';
+                sessionStorage.getItem('weekend_explorer_onboarding_completed') === 'true';
             const isReset = window.location.search.includes('reset') || window.location.hash.includes('reset');
             const skipForPhone = isMobilePhone && !isReset && (isAlreadyLoggedIn || isStandaloneApp);
             if (skipForPhone) {
                 try {
                     localStorage.setItem('weekend_explorer_onboarding_completed', 'true');
                     sessionStorage.setItem('weekend_explorer_onboarding_completed', 'true');
-                } catch (e) {}
+                } catch (e) { }
             }
             if (!isCompleted && !skipForPhone) {
                 document.documentElement.classList.add('we-onboarding-active');
@@ -204,14 +200,14 @@
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
             var isBot = /Googlebot|Bingbot|Slurp|DuckDuckBot|Baiduspider|YandexBot/i.test(navigator.userAgent || '');
             var shown = false;
-            try { shown = sessionStorage.getItem('we_splash_shown') === '1'; } catch (e) {}
+            try { shown = sessionStorage.getItem('we_splash_shown') === '1'; } catch (e) { }
             var splash = document.getElementById('we-launch-splash');
             if (!splash) return;
             if (!isMobile || isBot || shown) {
                 splash.remove();
                 return;
             }
-            try { sessionStorage.setItem('we_splash_shown', '1'); } catch (e) {}
+            try { sessionStorage.setItem('we_splash_shown', '1'); } catch (e) { }
             splash.style.display = 'flex';
             setTimeout(function () {
                 splash.classList.add('is-leaving');
@@ -245,7 +241,8 @@
 
     <header class="main-header">
         <nav class="navbar">
-            <a href="#" class="navbar-brand" onclick="renderHome()" title="Go to Home (Ctrl + K / ⌘K)" aria-keyshortcuts="Control+K Meta+K">
+            <a href="#" class="navbar-brand" onclick="renderHome()" title="Go to Home (Ctrl + K / ⌘K)"
+                aria-keyshortcuts="Control+K Meta+K">
                 <span class="brand-text-main">Weekend</span><span class="brand-text-sub">Explorer</span>
             </a>
             <div class="nav-links default-nav-links" id="default-nav-links">
@@ -277,7 +274,8 @@
                         <path d="M19.07 4.93a10 10 0 0 1 0 14.14" class="sound-wave"></path>
                     </svg>
                 </button>
-                <button type="button" class="nav-icon" id="nav-favorites-btn" aria-label="Favourites" title="My Favorite Foods" style="background:none;border:none;color:inherit;">
+                <button type="button" class="nav-icon" id="nav-favorites-btn" aria-label="Favourites"
+                    title="My Favorite Foods" style="background:none;border:none;color:inherit;">
                     <!-- Inline SVG instead of external iconify request for favorite icon -->
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round" aria-label="Favourites">
@@ -294,7 +292,9 @@
                     </svg>
                     <span class="auth-btn-text">Sign In</span>
                 </button>
-                <div id="nav-user-profile-anchor" class="nav-user-profile-anchor" onclick="window.ExplorerProfile && window.ExplorerProfile.open(); event.stopPropagation();" style="display:none;align-items:center;cursor:pointer;"></div>
+                <div id="nav-user-profile-anchor" class="nav-user-profile-anchor"
+                    onclick="window.ExplorerProfile && window.ExplorerProfile.open(); event.stopPropagation();"
+                    style="display:none;align-items:center;cursor:pointer;"></div>
                 <button class="hamburger-menu-btn" id="hamburger-menu-btn" aria-label="Toggle Navigation Menu">
                     <span class="hamburger-bar bar-1"></span>
                     <span class="hamburger-bar bar-2"></span>
@@ -327,24 +327,33 @@
         <nav class="drawer-nav">
             <ul class="drawer-menu-list default-drawer-menu" id="default-drawer-menu">
                 <li class="drawer-menu-item" style="--item-index: 0;">
-                    <a href="#" id="menu-explorer-profile" onclick="window.ExplorerProfile && window.ExplorerProfile.open(); document.getElementById('drawer-close-btn') && document.getElementById('drawer-close-btn').click(); return false;">
+                    <a href="#" id="menu-explorer-profile"
+                        onclick="window.ExplorerProfile && window.ExplorerProfile.open(); document.getElementById('drawer-close-btn') && document.getElementById('drawer-close-btn').click(); return false;">
                         <span class="menu-item-icon">📸</span>
                         <span class="menu-item-text" style="font-weight:700;color:#c084fc;">My Explorer Profile</span>
                         <span class="menu-item-arrow">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="9 18 15 12 9 6"></polyline>
                             </svg>
                         </span>
                     </a>
                 </li>
                 <li class="drawer-menu-item" id="menu-logout-item" style="--item-index: 0; display:none;">
-                    <a href="#" id="menu-logout-btn" onclick="if(window.closeMenuDrawer) window.closeMenuDrawer(); if(window.ExplorerProfile) window.ExplorerProfile.signOut(); return false;">
+                    <a href="#" id="menu-logout-btn"
+                        onclick="if(window.closeMenuDrawer) window.closeMenuDrawer(); if(window.ExplorerProfile) window.ExplorerProfile.signOut(); return false;">
                         <span class="menu-item-icon" style="color:#7a0e29;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                <polyline points="16 17 21 12 16 7" />
+                                <line x1="21" y1="12" x2="9" y2="12" />
+                            </svg>
                         </span>
                         <span class="menu-item-text" style="font-weight:700;color:#7a0e29;">Log Out</span>
                         <span class="menu-item-arrow" style="color:#7a0e29;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="9 18 15 12 9 6"></polyline>
                             </svg>
                         </span>
@@ -464,7 +473,8 @@
                     </a>
                 </li>
                 <li class="drawer-menu-item" style="--item-index: 6;">
-                    <a href="#" id="menu-adventure-intro" onclick="if(window.closeMenuDrawer) window.closeMenuDrawer(); if(window.playAdventureAnimation) window.playAdventureAnimation(); return false;">
+                    <a href="#" id="menu-adventure-intro"
+                        onclick="if(window.closeMenuDrawer) window.closeMenuDrawer(); if(window.playAdventureAnimation) window.playAdventureAnimation(); return false;">
                         <span class="menu-item-icon">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -506,7 +516,8 @@
                 <li class="drawer-menu-item" style="--item-index: 1;">
                     <a href="#live-offers-section" id="menu-live-offers">
                         <span class="menu-item-icon">
-                            <span class="live-nav-dot pulse-red" style="width:10px;height:10px;display:inline-block;"></span>
+                            <span class="live-nav-dot pulse-red"
+                                style="width:10px;height:10px;display:inline-block;"></span>
                         </span>
                         <span class="menu-item-text">Live Offers</span>
                         <span class="menu-item-arrow">
@@ -520,7 +531,8 @@
                 <li class="drawer-menu-item" style="--item-index: 1;">
                     <a href="#live-events-section" id="menu-live-events">
                         <span class="menu-item-icon">
-                            <span class="live-nav-dot pulse-purple" style="width:10px;height:10px;display:inline-block;"></span>
+                            <span class="live-nav-dot pulse-purple"
+                                style="width:10px;height:10px;display:inline-block;"></span>
                         </span>
                         <span class="menu-item-text">Live Events</span>
                         <span class="menu-item-arrow">
@@ -532,7 +544,8 @@
                     </a>
                 </li>
                 <li class="drawer-menu-item" style="--item-index: 2;">
-                    <a href="#" id="menu-mangaluru-home" onclick="if(window.closeMenuDrawer) window.closeMenuDrawer(); renderHome(); return false;">
+                    <a href="#" id="menu-mangaluru-home"
+                        onclick="if(window.closeMenuDrawer) window.closeMenuDrawer(); renderHome(); return false;">
                         <span class="menu-item-icon">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -552,8 +565,11 @@
             </ul>
         </nav>
         <div class="pwa-drawer-install-wrap">
-            <button type="button" class="pwa-drawer-install-btn pwa-install-trigger" id="pwa-drawer-install-btn" onclick="window.WeekendPWAInstall && window.WeekendPWAInstall.trigger(event)" style="display:none;" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <button type="button" class="pwa-drawer-install-btn pwa-install-trigger" id="pwa-drawer-install-btn"
+                onclick="window.WeekendPWAInstall && window.WeekendPWAInstall.trigger(event)" style="display:none;"
+                aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>
                     <line x1="12" y1="15" x2="12" y2="3"></line>
@@ -579,19 +595,18 @@
         Formspree is defer (only needed on form submit)
         Analytics is last-in-body but defer (non-critical)
     -->
-    <script async crossorigin="anonymous"
-        id="clerk-browser-script"
+    <script async crossorigin="anonymous" id="clerk-browser-script"
         data-clerk-publishable-key="pk_test_c3RpcnJpbmctc2t5bGFyay05LmNsZXJrLmFjY291bnRzLmRldiQ"
         src="https://stirring-skylark-9.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
         onerror="(function(el){if(el.dataset.retried)return;el.dataset.retried='1';var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.setAttribute('data-clerk-publishable-key',el.getAttribute('data-clerk-publishable-key'));s.src='https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js';document.body.appendChild(s);})(this);"
         type="text/javascript"></script>
 
     <!-- Core app scripts - execute in dependency order -->
-    <script defer src="reviews.js?v=21"></script>
-    <script defer src="scripts.js?v=1096"></script>
+    <script defer src="reviews.js?v=22"></script>
+    <script defer src="scripts.js?v=1097"></script>
     <script defer src="shortcut.js?v=3"></script>
     <script defer src="profile.js?v=1134"></script>
-    <script defer src="ai-agent.js?v=40"></script>
+    <script defer src="ai-agent.js?v=42"></script>
     <script defer src="onboarding.js?v=20"></script>
 
     <!-- Third-party deferred (loaded after own scripts) -->
@@ -599,7 +614,8 @@
     <script defer src="https://unpkg.com/@formspree/ajax@1"></script>
 
     <!-- iOS Safari Install Instructions Modal -->
-    <div id="ios-install-modal" class="ios-install-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="ios-install-title" aria-hidden="true" style="display:none;">
+    <div id="ios-install-modal" class="ios-install-modal-overlay" role="dialog" aria-modal="true"
+        aria-labelledby="ios-install-title" aria-hidden="true" style="display:none;">
         <div class="ios-install-modal-card">
             <button type="button" id="ios-install-close-btn" class="ios-install-close-btn" aria-label="Close">×</button>
             <div class="ios-install-icon-wrap">
@@ -611,7 +627,13 @@
                 <li>
                     <span class="ios-step-num">1</span>
                     <span>Tap the <strong>Share</strong> button
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7a0e29" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin:0 2px;" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7a0e29" stroke-width="2.2"
+                            stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin:0 2px;"
+                            aria-hidden="true">
+                            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                            <polyline points="16 6 12 2 8 6" />
+                            <line x1="12" y1="2" x2="12" y2="15" />
+                        </svg>
                         at the bottom of Safari.</span>
                 </li>
                 <li>
@@ -636,25 +658,33 @@
     <!-- Mobile-only Vertical Floating Website Rating Tab (all pages except Home) -->
     <button type="button" id="mob-feedback-tab" class="mob-feedback-tab" aria-label="Website Rating &amp; Reviews"
         onclick="if(window.WeekendReviews&amp;&amp;typeof window.WeekendReviews.openReviewsModal==='function'){window.WeekendReviews.openReviewsModal();}else{var b=document.getElementById('nav-reviews')||document.getElementById('menu-reviews');if(b)b.click();}">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+            </polygon>
         </svg>
         <span class="mob-feedback-tab-text">Rating</span>
     </button>
 
     <!-- Desktop/Laptop View Blocker (hidden on mobile & search crawlers; /admin unaffected) -->
-    <div id="desktop-only-gate" class="desktop-only-gate" role="dialog" aria-modal="true" aria-labelledby="desktop-gate-title">
+    <div id="desktop-only-gate" class="desktop-only-gate" role="dialog" aria-modal="true"
+        aria-labelledby="desktop-gate-title">
         <div class="desktop-gate-card">
             <img src="/icons/icon-192x192.png" alt="Weekend Explore" class="desktop-gate-logo" width="68" height="68">
             <div class="desktop-gate-badge">MOBILE ONLY</div>
             <h2 id="desktop-gate-title" class="desktop-gate-title">Open on Your Phone</h2>
             <p class="desktop-gate-desc">
-                This website is available only on mobile phone view. Please open <strong>Weekend Explore</strong> on your phone for the best experience.
+                This website is available only on mobile phone view. Please open <strong>Weekend Explore</strong> on
+                your phone for the best experience.
             </p>
             <div class="desktop-gate-url">https://www.weekendexplore.fun</div>
             <div class="desktop-gate-actions">
-                <button type="button" class="desktop-gate-btn desktop-gate-btn-copy" onclick="if(navigator.clipboard){navigator.clipboard.writeText('https://www.weekendexplore.fun');this.textContent='Link Copied!';var b=this;setTimeout(function(){b.textContent='Copy Link';},1800);}">Copy Link</button>
-                <button type="button" class="desktop-gate-btn desktop-gate-btn-exit" onclick="window.close();setTimeout(function(){window.location.href='about:blank';},150);">Exit</button>
+                <button type="button" class="desktop-gate-btn desktop-gate-btn-copy"
+                    onclick="if(navigator.clipboard){navigator.clipboard.writeText('https://www.weekendexplore.fun');this.textContent='Link Copied!';var b=this;setTimeout(function(){b.textContent='Copy Link';},1800);}">Copy
+                    Link</button>
+                <button type="button" class="desktop-gate-btn desktop-gate-btn-exit"
+                    onclick="window.close();setTimeout(function(){window.location.href='about:blank';},150);">Exit</button>
             </div>
         </div>
     </div>
@@ -675,7 +705,7 @@
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function () {
-                navigator.serviceWorker.register('/service-worker.js').catch(function () {});
+                navigator.serviceWorker.register('/service-worker.js').catch(function () { });
             });
         }
     </script>

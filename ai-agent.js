@@ -1379,12 +1379,14 @@
     const card = document.createElement('div');
     card.className = 'wai-slider-card';
 
-    const BUDGET_STEPS = [0, 100, 200, 300, 400, 500, 750, 1000, 1250, 1500, 1800, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7500, 10000];
-    const BUDGET_BAR_HEIGHTS = [35, 50, 60, 70, 80, 100, 92, 98, 85, 80, 72, 68, 58, 50, 45, 40, 32, 28, 24, 20]; // 20 bars
+    const BUDGET_STEPS = [0, 100, 200, 300, 400, 500, 600, 750, 900, 1000, 1100, 1200, 1300, 1400, 1500];
+    const BUDGET_BAR_HEIGHTS = [35, 45, 55, 65, 75, 88, 95, 100, 94, 88, 80, 74, 68, 60, 54]; // 15 bars, max ₹1,500
+    const MAX_BUDGET = 1500;
 
-    let currentStepIdx = 7; // ₹1,000 default
+    let currentStepIdx = 5; // ₹500 default
     if (typeof STATE.budget === 'number') {
-      const foundIdx = BUDGET_STEPS.findIndex(b => b >= STATE.budget);
+      const clampedState = Math.min(MAX_BUDGET, Math.max(0, STATE.budget));
+      const foundIdx = BUDGET_STEPS.findIndex(b => b >= clampedState);
       if (foundIdx !== -1) currentStepIdx = foundIdx;
     }
 
@@ -1424,10 +1426,10 @@
       
       <div class="wai-slider-labels">
         <span>₹0 (Free)</span>
-        <span>₹500</span>
+        <span>₹300</span>
+        <span>₹750</span>
+        <span>₹1,200</span>
         <span>₹1,500</span>
-        <span>₹5,000</span>
-        <span>₹10,000+</span>
       </div>
 
       <div class="wai-slider-presets">
@@ -1435,16 +1437,15 @@
         <button type="button" class="wai-slider-preset-chip ${BUDGET_STEPS[currentStepIdx] === 100 ? 'active' : ''}" data-val="100">₹100 (Ultra)</button>
         <button type="button" class="wai-slider-preset-chip ${BUDGET_STEPS[currentStepIdx] === 500 ? 'active' : ''}" data-val="500">₹500</button>
         <button type="button" class="wai-slider-preset-chip ${BUDGET_STEPS[currentStepIdx] === 1000 ? 'active' : ''}" data-val="1000">₹1,000</button>
-        <button type="button" class="wai-slider-preset-chip ${BUDGET_STEPS[currentStepIdx] === 2500 ? 'active' : ''}" data-val="2500">₹2,500</button>
-        <button type="button" class="wai-slider-preset-chip ${BUDGET_STEPS[currentStepIdx] === 5000 ? 'active' : ''}" data-val="5000">₹5,000+</button>
+        <button type="button" class="wai-slider-preset-chip ${BUDGET_STEPS[currentStepIdx] === 1500 ? 'active' : ''}" data-val="1500">₹1,500</button>
       </div>
 
       <!-- Manual exact budget input -->
       <div class="wai-budget-manual-row">
-        <span class="wai-budget-manual-label">Or enter exact budget:</span>
+        <span class="wai-budget-manual-label">Or enter exact budget (max ₹1,500):</span>
         <div class="wai-budget-input-wrapper">
           <span class="wai-budget-rupee-sign">₹</span>
-          <input type="number" id="wai-budget-manual-input" class="wai-budget-manual-input" value="${BUDGET_STEPS[currentStepIdx]}" min="0" max="50000" placeholder="500">
+          <input type="number" id="wai-budget-manual-input" class="wai-budget-manual-input" value="${BUDGET_STEPS[currentStepIdx]}" min="0" max="1500" placeholder="500">
         </div>
       </div>
 
@@ -1519,7 +1520,9 @@
 
     if (manualInput) {
       manualInput.addEventListener('input', (e) => {
-        const val = Math.max(0, Number(e.target.value) || 0);
+        const raw = Number(e.target.value) || 0;
+        const val = Math.min(MAX_BUDGET, Math.max(0, raw));
+        if (raw > MAX_BUDGET) e.target.value = MAX_BUDGET;
         const formatted = `₹${val.toLocaleString('en-IN')}`;
         badge.textContent = formatted;
         subtext.textContent = getSubtext(val);
@@ -1538,7 +1541,9 @@
     if (generateBtn) {
       generateBtn.addEventListener('click', () => {
         card.classList.add('wai-card-disabled');
-        const finalAmount = manualInput ? Math.max(0, Number(manualInput.value) || BUDGET_STEPS[currentStepIdx]) : BUDGET_STEPS[currentStepIdx];
+        const finalAmount = manualInput
+          ? Math.min(MAX_BUDGET, Math.max(0, Number(manualInput.value) || BUDGET_STEPS[currentStepIdx]))
+          : BUDGET_STEPS[currentStepIdx];
         if (typeof onDirectGenerate === 'function') {
           onDirectGenerate(finalAmount);
         } else if (typeof onCustomize === 'function') {
@@ -1549,7 +1554,9 @@
 
     confirmBtn.addEventListener('click', () => {
       card.classList.add('wai-card-disabled');
-      const finalAmount = manualInput ? Math.max(0, Number(manualInput.value) || BUDGET_STEPS[currentStepIdx]) : BUDGET_STEPS[currentStepIdx];
+      const finalAmount = manualInput
+        ? Math.min(MAX_BUDGET, Math.max(0, Number(manualInput.value) || BUDGET_STEPS[currentStepIdx]))
+        : BUDGET_STEPS[currentStepIdx];
       if (typeof onCustomize === 'function') {
         onCustomize(finalAmount);
       } else if (typeof onDirectGenerate === 'function') {
@@ -1761,60 +1768,90 @@
       id: 'location',
       getQuestion: () => t('loc_q', STATE.language),
       getChips: () => [
-        { label: t('loc_detect', STATE.language), value: "__GEOLOCATE__" },
-        { label: "Mangaluru", value: "Mangaluru" },
-        { label: "Hassan", value: "Hassan" },
-        { label: "Bangalore", value: "Bangalore" },
-        { label: "Mysuru", value: "Mysuru" },
-        { label: "Manipal / Udupi", value: "Manipal" },
-        { label: "Chikmagalur", value: "Chikmagalur" },
-        { label: "Coorg (Madikeri)", value: "Coorg" },
-        { label: "Ooty", value: "Ooty" },
-        { label: "Goa", value: "Goa" }
+        { label: t('loc_detect', STATE.language), value: "__GEOLOCATE__" }
       ],
       onSelect: (val) => {
-        if (val === "__GEOLOCATE__") {
-          addUserMessage("Detecting location...");
-          showTypingIndicator(() => {
-            if (navigator.geolocation) {
-              navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                  const lat = pos.coords.latitude;
-                  const lon = pos.coords.longitude;
-                  fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)
-                    .then(r => r.json())
-                    .then(data => {
-                      const detected = (data.address && (data.address.city || data.address.town || data.address.state_district || data.address.county)) || 'Mangaluru';
-                      STATE.startLocation = detected;
-                      if (!STATE.destination) STATE.destination = detected;
-                      addAIMessage(t('loc_detected', STATE.language).replace('{city}', detected));
-                      setTimeout(advanceStep, 400);
-                    })
-                    .catch(() => {
-                      STATE.startLocation = 'Mangaluru';
-                      addAIMessage("Found your location nearby! Starting in Mangaluru.");
-                      setTimeout(advanceStep, 400);
-                    });
-                },
-                () => {
-                  STATE.startLocation = 'Mangaluru';
-                  addAIMessage("Location permission default set to Mangaluru.");
-                  setTimeout(advanceStep, 400);
-                },
-                { timeout: 4000 }
+        if (val !== "__GEOLOCATE__") return;
+
+        const isMangaloreText = (text) => {
+          const s = String(text || '').toLowerCase();
+          return /mangaluru|mangalore|dakshina kannada|surathkal|ullal|panambur|kavoor|bejai|kadri|hampankatta|kankanady|bantwal|mulki|moodabidri|moodbidri|derebail|bondel|pumpwell|falnir|attavar|balmatta|kottara|pandeshwar|thokkottu|konaje/.test(s);
+        };
+        const isMangaloreCoords = (lat, lon) =>
+          lat >= 12.74 && lat <= 13.12 && lon >= 74.74 && lon <= 75.08;
+
+        const showRetryLocation = (msg) => {
+          addAIMessage(msg);
+          if (!DOM || !DOM.chatBody) return;
+          const retryWrap = document.createElement('div');
+          retryWrap.className = 'wai-chips-container';
+          const retryBtn = document.createElement('button');
+          retryBtn.className = 'wai-chip';
+          retryBtn.textContent = t('loc_detect', STATE.language);
+          retryBtn.onclick = () => {
+            retryBtn.disabled = true;
+            retryBtn.classList.add('wai-selected');
+            STEPS[0].onSelect("__GEOLOCATE__");
+          };
+          retryWrap.appendChild(retryBtn);
+          DOM.chatBody.appendChild(retryWrap);
+          scrollToBottom();
+        };
+
+        const proceedInMangalore = () => {
+          STATE.startLocation = 'Mangaluru';
+          STATE.destination = 'Mangaluru';
+          addAIMessage(t('loc_detected', STATE.language).replace('{city}', 'Mangaluru'));
+          setTimeout(advanceStep, 400);
+        };
+
+        const rejectOutsideMangalore = (detectedCity) => {
+          const where = detectedCity ? ` (detected: <strong>${detectedCity}</strong>)` : '';
+          showRetryLocation(
+            `<div style="font-weight:700;color:#7a0e29;margin-bottom:4px;">Mangaluru Only</div>` +
+            `<div style="font-size:0.86rem;color:#334155;line-height:1.5;">Currently, this agent is working in <strong>Mangaluru only</strong>${where}. Please visit again when you are in Mangaluru.</div>`
+          );
+        };
+
+        addUserMessage("Detecting current location...");
+        showTypingIndicator(() => {
+          if (!navigator.geolocation) {
+            showRetryLocation("Location detection is not supported on this device. Currently, this agent is working in <strong>Mangaluru only</strong>.");
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const lat = pos.coords.latitude;
+              const lon = pos.coords.longitude;
+              fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)
+                .then(r => r.json())
+                .then(data => {
+                  const addr = (data && data.address) || {};
+                  const detectedCity = addr.city || addr.town || addr.village || addr.state_district || addr.county || '';
+                  const combined = [addr.city, addr.town, addr.suburb, addr.village, addr.county, addr.state_district, data && data.display_name].filter(Boolean).join(' ');
+                  if (isMangaloreText(combined) || isMangaloreCoords(lat, lon)) {
+                    proceedInMangalore();
+                  } else {
+                    rejectOutsideMangalore(detectedCity);
+                  }
+                })
+                .catch(() => {
+                  if (isMangaloreCoords(lat, lon)) {
+                    proceedInMangalore();
+                  } else {
+                    rejectOutsideMangalore('');
+                  }
+                });
+            },
+            () => {
+              showRetryLocation(
+                `<div style="font-weight:700;color:#7a0e29;margin-bottom:4px;">Location Required</div>` +
+                `<div style="font-size:0.86rem;color:#334155;line-height:1.5;">Please allow location access to continue. Currently, this agent is working in <strong>Mangaluru only</strong>.</div>`
               );
-            } else {
-              STATE.startLocation = 'Mangaluru';
-              addAIMessage("Starting in Mangaluru.");
-              setTimeout(advanceStep, 400);
-            }
-          });
-        } else {
-          STATE.startLocation = val;
-          STATE.destination = val;
-          addUserMessage(val);
-          advanceStep();
-        }
+            },
+            { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+          );
+        });
       }
     },
     {
@@ -3266,9 +3303,9 @@
     if (DOM.window) DOM.window.classList.remove('wai-open');
     if (DOM.backdrop) DOM.backdrop.classList.remove('wai-open');
     document.body.style.overflow = '';
-    const isHome = document.body.classList.contains('is-home-view');
+    const isCityOverview = document.body.classList.contains('is-city-overview-page');
     if (DOM.trigger) {
-      DOM.trigger.style.display = (!isHome && window.currentCityId) ? 'flex' : 'none';
+      DOM.trigger.style.display = isCityOverview ? 'flex' : 'none';
     }
   }
 
@@ -3632,9 +3669,13 @@
     initUI();
     const trigger = document.getElementById('wai-trigger') || DOM.trigger;
     if (trigger) {
-      trigger.style.display = 'flex';
-      trigger.style.visibility = 'visible';
-      trigger.style.opacity = '1';
+      if (document.body.classList.contains('is-city-overview-page')) {
+        trigger.style.display = 'flex';
+        trigger.style.visibility = 'visible';
+        trigger.style.opacity = '1';
+      } else {
+        trigger.style.display = 'none';
+      }
     }
   }
 
@@ -3653,7 +3694,7 @@
   // Auto-init on load — keep widget hidden on home page, show on destination page
   function checkInitialVisibility() {
     initUI();
-    if (window.currentCityId) {
+    if (document.body.classList.contains('is-city-overview-page')) {
       showWidget();
     } else {
       hideWidget();

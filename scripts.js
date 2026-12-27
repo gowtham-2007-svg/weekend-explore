@@ -4487,7 +4487,7 @@ window.unlockPageScroll = unlockPageScroll;
 // High-Performance GPU-Accelerated View Transition Runner
 function setAppContent(html, onMounted) {
     if (!app) return;
-    document.body.classList.remove('is-home-view');
+    document.body.classList.remove('is-home-view', 'is-city-overview-page');
     clearBackgroundIntervals();
     unlockPageScroll();
     app.classList.remove('page-transition-enter');
@@ -5744,6 +5744,7 @@ function renderDestination(id) {
     `;
 
     setAppContent(destHTML, () => {
+        document.body.classList.add('is-city-overview-page');
         initBestFoodSliders();
         if (dest.id === 'mangaluru') {
             initLiveNavListeners();
@@ -9190,9 +9191,6 @@ function openGeoModal(userLat, userLng, destLat, destLng, destName, distance, du
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/></svg>
                         View on Google Maps <span class="btn-arrow">→</span>
                     </button>
-                    <button type="button" class="geo-action-btn" id="gmaps-save-place-btn" style="margin-bottom: 0.5rem; background: #ffffff; color: #7a0e29; border: 1.5px solid #7a0e29;">
-                        ${window.WeekendUserData && window.WeekendUserData.isPlaceSaved(destName, cityId) ? '✓ Saved to My Places' : '+ Save to My Places'}
-                    </button>
  
                     <!-- Divider -->
                     <hr style="border: 0; border-top: 1px solid rgba(0,0,0,0.05); margin: 0;">
@@ -9238,18 +9236,6 @@ function openGeoModal(userLat, userLng, destLat, destLng, destName, distance, du
     navBtn.addEventListener('click', () => {
         window.open(mapsUrl, '_blank');
     });
-
-    const savePlaceBtn = document.getElementById('gmaps-save-place-btn');
-    if (savePlaceBtn && window.WeekendUserData) {
-        savePlaceBtn.addEventListener('click', () => {
-            const nowSaved = window.WeekendUserData.toggleSavedPlace({
-                name: destName,
-                cityId: cityId,
-                cityName: cityName
-            });
-            savePlaceBtn.textContent = nowSaved ? '✓ Saved to My Places' : '+ Save to My Places';
-        });
-    }
 
     // Close on Escape Key
     const escHandler = (e) => {

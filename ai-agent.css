@@ -22,6 +22,12 @@
 
 /* 1. Floating Trigger Badge */
 /* 1. Floating Trigger Badge with Alive AI Agent Movement */
+/* Show floating Ask AI Agent button ONLY on the 2nd page (city categories overview) */
+body:not(.is-city-overview-page) #wai-trigger,
+body:not(.is-city-overview-page) .wai-trigger-badge {
+  display: none !important;
+}
+
 .wai-trigger-badge {
   /* Hardware acceleration for mobile performance */
   will-change: transform;

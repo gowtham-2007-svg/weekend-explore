@@ -813,15 +813,31 @@
 
     // ─────────────────────────────────────────────────────────────────────────────
     // ─────────────────────────────────────────────────────────────────────────────
-    // AUTO-POPUP: Trigger Website Reviews Modal ONLY AFTER User Reads The Planning
+    // AUTO-POPUP: Never pop up right after generating a plan.
+    // Show ONLY on the user's 2nd+ visit, 10 seconds after they start exploring.
     // ─────────────────────────────────────────────────────────────────────────────
     const AUTO_POPUP_SESSION_KEY = 'we_reviews_popup_shown';
+    const VISIT_COUNT_KEY = 'we_visit_count';
+    const VISIT_COUNTED_SESSION_KEY = 'we_visit_counted_session';
 
     // Clear session lock if testing with ?reset or #reset
     if (window.location.search.includes('reset') || window.location.hash.includes('reset')) {
         sessionStorage.removeItem(AUTO_POPUP_SESSION_KEY);
         sessionStorage.removeItem('we_plan_read');
     }
+
+    // Increment visit count once per session
+    let currentVisitCount = 1;
+    try {
+        const storedVisits = parseInt(localStorage.getItem(VISIT_COUNT_KEY) || '0', 10) || 0;
+        if (sessionStorage.getItem(VISIT_COUNTED_SESSION_KEY) !== '1') {
+            currentVisitCount = storedVisits + 1;
+            localStorage.setItem(VISIT_COUNT_KEY, String(currentVisitCount));
+            sessionStorage.setItem(VISIT_COUNTED_SESSION_KEY, '1');
+        } else {
+            currentVisitCount = storedVisits || 1;
+        }
+    } catch (e) {}
 
     /**
      * Check if the user is currently still in the onboarding flow
@@ -832,12 +848,10 @@
         }
         const overlay = document.getElementById('we-onboarding-overlay');
         if (overlay && document.body.contains(overlay)) {
-            // If the overlay exists and is NOT yet fading out or removed
             if (!overlay.classList.contains('we-fade-out')) {
                 return true;
             }
         }
-        // If onboarding has not been completed in storage and overlay is in DOM
         if (sessionStorage.getItem('weekend_explorer_onboarding_completed') !== 'true' && document.getElementById('we-onboarding-overlay')) {
             return true;
         }
@@ -853,72 +867,44 @@
         return auth.style.display === 'flex' || window.getComputedStyle(auth).display === 'flex';
     }
 
-    /**
-     * Trigger review modal ONLY AFTER the user has read their weekend planning
-     */
-    function triggerReviewAfterPlanningRead(delayMs = 1200) {
+    // Do NOT pop up immediately after generating/reading a plan
+    function triggerReviewAfterPlanningRead() {
+        console.log('[REVIEWS] Immediate post-plan popup disabled; rating form auto-shows on 2nd+ visit after 10s exploring.');
+    }
+
+    function scheduleSecondVisitReviewPopup() {
         if (autoPopupTriggered) return;
+        if (currentVisitCount < 2) return;
         if (sessionStorage.getItem(AUTO_POPUP_SESSION_KEY)) return;
         if (document.getElementById('website-reviews-modal-overlay')) return;
 
-        // User must have generated and read an itinerary plan
-        const hasReadPlan = sessionStorage.getItem('we_plan_read') === 'true';
-        if (!hasReadPlan) {
-            console.log('[REVIEWS] User has not read planning yet. Review modal will not auto-open.');
-            return;
-        }
-
-        // If onboarding is active, wait
-        if (isOnboardingActive()) {
-            return;
-        }
-
-        // If auth overlay is open, wait until user closes it
-        if (isAuthOverlayOpen()) {
-            console.log('[REVIEWS] Auth overlay active. Waiting for dismissal before showing reviews popup...');
-            let authPollCount = 0;
-            const authCheck = setInterval(() => {
-                authPollCount++;
-                if (!isAuthOverlayOpen() || authPollCount >= 150) {
-                    clearInterval(authCheck);
-                    if (!isAuthOverlayOpen()) {
-                        setTimeout(() => triggerReviewAfterPlanningRead(800), 400);
-                    }
-                }
-            }, 400);
-            return;
-        }
-
-        autoPopupTriggered = true;
-        sessionStorage.setItem(AUTO_POPUP_SESSION_KEY, '1');
-        console.log('[REVIEWS] User has read the planning. Opening website reviews modal now...');
-
-        setTimeout(() => {
-            if (!document.getElementById('website-reviews-modal-overlay')) {
-                openReviewsModal();
+        // Wait until onboarding & auth overlays are cleared before starting the 10s exploring timer
+        const waitForExplore = () => {
+            if (isOnboardingActive() || isAuthOverlayOpen()) {
+                setTimeout(waitForExplore, 1000);
+                return;
             }
-        }, delayMs);
+            setTimeout(() => {
+                if (autoPopupTriggered) return;
+                if (sessionStorage.getItem(AUTO_POPUP_SESSION_KEY)) return;
+                if (document.getElementById('website-reviews-modal-overlay')) return;
+                if (isOnboardingActive() || isAuthOverlayOpen()) return;
+                autoPopupTriggered = true;
+                sessionStorage.setItem(AUTO_POPUP_SESSION_KEY, '1');
+                openReviewsModal();
+            }, 10000);
+        };
+
+        waitForExplore();
     }
 
-    // Export trigger method on public API
+    // Export trigger method on public API (no-op for immediate post-plan trigger)
     window.WeekendReviews.triggerAfterPlanning = triggerReviewAfterPlanningRead;
 
-    // Listen for custom event 'we-plan-read'
-    window.addEventListener('we-plan-read', () => {
-        triggerReviewAfterPlanningRead(1200);
-    });
-
-    // Check if user previously read the plan and returned to the page
-    function initPlanningReviewTrigger() {
-        if (sessionStorage.getItem('we_plan_read') === 'true') {
-            triggerReviewAfterPlanningRead(2000);
-        }
-    }
-
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initPlanningReviewTrigger);
+        document.addEventListener('DOMContentLoaded', scheduleSecondVisitReviewPopup);
     } else {
-        initPlanningReviewTrigger();
+        scheduleSecondVisitReviewPopup();
     }
 
 })();
