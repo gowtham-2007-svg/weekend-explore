@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'weekend-explore-pwa-v1';
+const CACHE_VERSION = 'weekend-explore-pwa-v2';
 const STATIC_SHELL = [
   '/',
   '/index.html',
@@ -63,7 +63,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML, CSS, JS, and manifest so updates arrive promptly
+  // Stale-While-Revalidate for versioned CSS & JS (instant 0ms repeat loads)
+  if (/\.(css|js)$/i.test(url.pathname) && url.search.includes('v=')) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        const networkFetch = fetch(request)
+          .then((response) => {
+            if (response && response.ok && response.type === 'basic') {
+              const copy = response.clone();
+              caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy)).catch(() => {});
+            }
+            return response;
+          })
+          .catch(() => cached || Response.error());
+        return cached || networkFetch;
+      })
+    );
+    return;
+  }
+
+  // Network-first for HTML, unversioned CSS/JS, and manifest so updates arrive promptly
   if (
     request.mode === 'navigate' ||
     /\.(html|css|js|json)(\?.*)?$/i.test(url.pathname + url.search) ||

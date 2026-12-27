@@ -10639,3 +10639,145 @@ a,
         display: none !important;
     }
 }
+
+/* ==========================================================================
+   UNIVERSAL MOBILE, TABLET & 60FPS SMOOTHNESS OPTIMIZATION LAYER
+   (Preserves existing design & features; removes lag, delay & layout jitter)
+   ========================================================================== */
+html,
+body {
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* Eliminate 300ms tap delay & flash highlight on all interactive controls */
+a,
+button,
+[role="button"],
+input,
+select,
+textarea,
+.mob-city-tab,
+.mob-cat-pill,
+.mob-bottom-item,
+.mob-dest-card,
+.place-card,
+.category-card,
+.live-offer-card,
+.live-event-card,
+.drawer-menu-item a,
+.pwa-install-trigger,
+.mob-feedback-tab {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Crisp responsive button press feedback without layout thrash */
+button:active,
+.mob-cat-pill:active,
+.mob-bottom-item:active {
+    transform: translateZ(0) scale(0.98);
+}
+
+/* Smooth momentum scrolling & scroll chaining prevention */
+.menu-drawer,
+.drawer-nav,
+.modal-content,
+.mob-cats-scroll,
+.mob-city-tabs,
+.live-offers-scroll,
+.live-events-scroll,
+.swiper-wrapper {
+    -webkit-overflow-scrolling: touch;
+}
+
+.menu-drawer,
+.drawer-nav,
+.ios-install-modal-card,
+.modal-content {
+    overscroll-behavior: contain;
+}
+
+/* Skip offscreen rendering cost for heavy below-the-fold sections */
+.live-offers-section,
+.live-events-section,
+.must-watch-section,
+.team-badges-section,
+.places-grid {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
+}
+
+/* Keep mobile & tablet GPUs locked near 60fps by trimming heavy blur filters */
+@media (max-width: 1024px) {
+    .place-card,
+    .category-card,
+    .live-offer-card,
+    .live-event-card,
+    .mob-dest-card,
+    .mob-cat-pill {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    /* Smooth font rendering on Android & iOS */
+    body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Safe-area support for iPhone notch & home indicator */
+    .mob-bottom-nav {
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+    }
+
+    .menu-drawer {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Prevent iOS auto-zoom on form inputs */
+    input[type="text"],
+    input[type="search"],
+    input[type="email"],
+    input[type="tel"],
+    textarea,
+    select {
+        font-size: max(16px, 1em);
+    }
+}
+
+/* Crisp compact phone layout (320px - 374px) */
+@media (max-width: 374px) {
+    .mob-city-tabs {
+        gap: 6px;
+    }
+
+    .mob-cat-pill {
+        min-width: 60px;
+    }
+
+    .we-splash-wordmark {
+        font-size: 1.95rem;
+    }
+}
+
+/* Large phones & compact tablets (600px - 768px) */
+@media (min-width: 600px) and (max-width: 768px) {
+    .places-grid,
+    .categories-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Respect OS reduced-motion preference for accessibility & battery life */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

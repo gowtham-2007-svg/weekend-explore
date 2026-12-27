@@ -5360,7 +5360,7 @@ function showUnderDevelopmentModal(cityName = 'Bangalore – East & West') {
                 
                 <!-- Smooth Light Header with seamless illustration -->
                 <div style="background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%); padding: 32px 24px 12px 24px; display: flex; justify-content: center; align-items: center;">
-                    <img src="${imageUrl}" alt="Under Construction" style="max-height: 170px; width: auto; object-fit: contain;">
+                    <img src="${imageUrl}" alt="Under Construction" loading="lazy" decoding="async" style="max-height: 170px; width: auto; object-fit: contain;">
                 </div>
 
                 <!-- Light Content Area -->
@@ -8059,7 +8059,6 @@ const mockReviewsData = {
         rating: 4.5,
         user_ratings_total: 12890,
         formatted_address: 'Raja Seat Rd, Stuart Hill, Madikeri, Karnataka 571201',
-        formatted_phone_number: '',
         website: 'https://coorgtourism.co.in/rajas-seat-coorg',
         opening_hours: {
             open_now: true,
@@ -9370,7 +9369,7 @@ function renderRealPlacesDetails(container, data) {
         photosHTML = `
             <div class="gmaps-photos-gallery" style="display: block;">
                 <div class="gmaps-photo-card" style="width: 100%; height: 260px; border-radius: var(--radius-md); overflow: hidden; margin-bottom: 1.25rem; box-shadow: var(--shadow-soft);">
-                    <img src="${imgSrc}" alt="${data.name} Photo" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;">
+                    <img src="${imgSrc}" alt="${data.name} Photo" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover;">
                 </div>
             </div>
         `;
@@ -10370,7 +10369,7 @@ function initPlaceImageSliders() {
                     <!-- Set 1 -->
                     <div class="team-badge-card" data-badge-img="assets/team/gowtham_badge.png" data-badge-name="Gautam N (Founder)" data-badge-link="https://gowthamnataraj.online" title="Click to view Gautam Nataraj's portfolio (gowthamnataraj.online) - opens in 3s">
                         <div class="team-badge-img-wrap">
-                            <img src="assets/team/gowtham_badge.png" alt="Gautam N - Founder of Weekend Explore Badge" loading="lazy" />
+                            <img src="assets/team/gowtham_badge.png" alt="Gautam N - Founder of Weekend Explore Badge" loading="lazy" decoding="async" />
                             <span class="team-badge-zoom-hint" title="Visit Portfolio in 3s (gowthamnataraj.online)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                             </span>
@@ -10378,7 +10377,7 @@ function initPlaceImageSliders() {
                     </div>
                     <div class="team-badge-card" data-badge-img="assets/team/divya_badge.png" data-badge-name="Divya Shettar (Co-Founder)" data-badge-link="https://my-portfolio-d7hh.vercel.app/" title="Click to view Divya Shettar's portfolio (my-portfolio-d7hh.vercel.app) - opens in 3s">
                         <div class="team-badge-img-wrap">
-                            <img src="assets/team/divya_badge.png" alt="Divya Shettar - Co-Founder of Weekend Explore Badge" loading="lazy" />
+                            <img src="assets/team/divya_badge.png" alt="Divya Shettar - Co-Founder of Weekend Explore Badge" loading="lazy" decoding="async" />
                             <span class="team-badge-zoom-hint" title="Visit Portfolio in 3s (my-portfolio-d7hh.vercel.app)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                             </span>
@@ -10386,7 +10385,7 @@ function initPlaceImageSliders() {
                     </div>
                     <div class="team-badge-card" data-badge-img="assets/team/deekishth_badge.png" data-badge-name="Deekishth KR (Co-Founder)" data-badge-link="https://deeksith.vercel.app/" title="Click to view Deekishth KR's portfolio (deeksith.vercel.app) - opens in 3s">
                         <div class="team-badge-img-wrap">
-                            <img src="assets/team/deekishth_badge.png" alt="Deekishth KR - Co-Founder of Weekend Explore Badge" loading="lazy" />
+                            <img src="assets/team/deekishth_badge.png" alt="Deekishth KR - Co-Founder of Weekend Explore Badge" loading="lazy" decoding="async" />
                             <span class="team-badge-zoom-hint" title="Visit Portfolio in 3s (deeksith.vercel.app)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                             </span>
@@ -10396,7 +10395,7 @@ function initPlaceImageSliders() {
                     <!-- Set 2 (for seamless loop) -->
                     <div class="team-badge-card" data-badge-img="assets/team/gowtham_badge.png" data-badge-name="Gautam N (Founder)" data-badge-link="https://gowthamnataraj.online" title="Click to view Gautam Nataraj's portfolio (gowthamnataraj.online) - opens in 3s">
                         <div class="team-badge-img-wrap">
-                            <img src="assets/team/gowtham_badge.png" alt="Gautam N Badge" loading="lazy" />
+                            <img src="assets/team/gowtham_badge.png" alt="Gautam N Badge" loading="lazy" decoding="async" />
                             <span class="team-badge-zoom-hint" title="Visit Portfolio in 3s (gowthamnataraj.online)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                             </span>
@@ -10404,7 +10403,7 @@ function initPlaceImageSliders() {
                     </div>
                     <div class="team-badge-card" data-badge-img="assets/team/divya_badge.png" data-badge-name="Divya Shettar (Co-Founder)" data-badge-link="https://my-portfolio-d7hh.vercel.app/" title="Click to view Divya Shettar's portfolio (my-portfolio-d7hh.vercel.app) - opens in 3s">
                         <div class="team-badge-img-wrap">
-                            <img src="assets/team/divya_badge.png" alt="Divya Shettar Badge" loading="lazy" />
+                            <img src="assets/team/divya_badge.png" alt="Divya Shettar Badge" loading="lazy" decoding="async" />
                             <span class="team-badge-zoom-hint" title="Visit Portfolio in 3s (my-portfolio-d7hh.vercel.app)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                             </span>
@@ -10412,7 +10411,7 @@ function initPlaceImageSliders() {
                     </div>
                     <div class="team-badge-card" data-badge-img="assets/team/deekishth_badge.png" data-badge-name="Deekishth KR (Co-Founder)" data-badge-link="https://deeksith.vercel.app/" title="Click to view Deekishth KR's portfolio (deeksith.vercel.app) - opens in 3s">
                         <div class="team-badge-img-wrap">
-                            <img src="assets/team/deekishth_badge.png" alt="Deekishth KR Badge" loading="lazy" />
+                            <img src="assets/team/deekishth_badge.png" alt="Deekishth KR Badge" loading="lazy" decoding="async" />
                             <span class="team-badge-zoom-hint" title="Visit Portfolio in 3s (deeksith.vercel.app)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                             </span>
@@ -10422,7 +10421,7 @@ function initPlaceImageSliders() {
                     <!-- Set 3 (widescreen guarantee) -->
                     <div class="team-badge-card" data-badge-img="assets/team/gowtham_badge.png" data-badge-name="Gautam N (Founder)" data-badge-link="https://gowthamnataraj.online" title="Click to view Gautam Nataraj's portfolio (gowthamnataraj.online) - opens in 3s">
                         <div class="team-badge-img-wrap">
-                            <img src="assets/team/gowtham_badge.png" alt="Gautam N Badge" loading="lazy" />
+                            <img src="assets/team/gowtham_badge.png" alt="Gautam N Badge" loading="lazy" decoding="async" />
                             <span class="team-badge-zoom-hint" title="Visit Portfolio in 3s (gowthamnataraj.online)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                             </span>
@@ -10430,7 +10429,7 @@ function initPlaceImageSliders() {
                     </div>
                     <div class="team-badge-card" data-badge-img="assets/team/divya_badge.png" data-badge-name="Divya Shettar (Co-Founder)" data-badge-link="https://my-portfolio-d7hh.vercel.app/" title="Click to view Divya Shettar's portfolio (my-portfolio-d7hh.vercel.app) - opens in 3s">
                         <div class="team-badge-img-wrap">
-                            <img src="assets/team/divya_badge.png" alt="Divya Shettar Badge" loading="lazy" />
+                            <img src="assets/team/divya_badge.png" alt="Divya Shettar Badge" loading="lazy" decoding="async" />
                             <span class="team-badge-zoom-hint" title="Visit Portfolio in 3s (my-portfolio-d7hh.vercel.app)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                             </span>
@@ -10438,7 +10437,7 @@ function initPlaceImageSliders() {
                     </div>
                     <div class="team-badge-card" data-badge-img="assets/team/deekishth_badge.png" data-badge-name="Deekishth KR (Co-Founder)" data-badge-link="https://deeksith.vercel.app/" title="Click to view Deekishth KR's portfolio (deeksith.vercel.app) - opens in 3s">
                         <div class="team-badge-img-wrap">
-                            <img src="assets/team/deekishth_badge.png" alt="Deekishth KR Badge" loading="lazy" />
+                            <img src="assets/team/deekishth_badge.png" alt="Deekishth KR Badge" loading="lazy" decoding="async" />
                             <span class="team-badge-zoom-hint" title="Visit Portfolio in 3s (deeksith.vercel.app)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                             </span>
@@ -11255,7 +11254,7 @@ function initPlaceImageSliders() {
         const fallbackSvg = `<svg viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c0-4.14 3.36-7.5 7.5-7.5s7.5 3.36 7.5 7.5"/></svg>`;
         const desktopFallback = window.innerWidth <= 768 ? fallbackSvg : initial;
         if (imageUrl) {
-            return `${desktopFallback}<img src="${imageUrl}" referrerpolicy="no-referrer" onerror="this.style.display='none';" alt="${displayName}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+            return `${desktopFallback}<img src="${imageUrl}" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none';" alt="${displayName}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
         }
         return desktopFallback;
     }
@@ -11269,7 +11268,7 @@ function initPlaceImageSliders() {
             avatarEls.forEach(el => {
                 el.style.display = 'flex';
                 el.innerHTML = imageUrl
-                    ? `${fallbackSvg}<img src="${imageUrl}" referrerpolicy="no-referrer" onerror="this.style.display='none';" alt="${displayName}">`
+                    ? `${fallbackSvg}<img src="${imageUrl}" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none';" alt="${displayName}">`
                     : fallbackSvg;
             });
             signInBtns.forEach(btn => {
