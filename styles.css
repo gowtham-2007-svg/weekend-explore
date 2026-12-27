@@ -10501,96 +10501,136 @@ a,
 }
 
 /* ==========================================================================
-   MOBILE APP LAUNCH SPLASH — W LOGO + CURSIVE TYPING ANIMATION
+   MOBILE APP LAUNCH SPLASH — OFFICIAL CLEAN BRAND REVEAL
    ========================================================================== */
 .we-launch-splash {
     position: fixed;
     inset: 0;
     z-index: 2147482000;
-    background: #ffffff;
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #fdf8fa 65%, #f9eff2 100%);
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 18px;
-    padding: 24px;
+    padding: 28px;
     opacity: 1;
-    transition: opacity 0.45s ease;
+    transform: scale(1);
+    transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
     pointer-events: auto;
+    will-change: opacity, transform;
 }
 
 .we-launch-splash.is-leaving {
     opacity: 0;
+    transform: scale(1.02);
     pointer-events: none;
 }
 
-.we-splash-logo {
-    width: 128px;
-    height: 128px;
-    object-fit: contain;
-    display: block;
-    animation: weSplashLogoPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.we-splash-typing-wrap {
-    display: inline-block;
-    max-width: 100%;
+.we-splash-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     text-align: center;
-    padding: 0 8px;
+    max-width: 100%;
 }
 
-.we-splash-typing-text {
-    display: inline-block;
-    font-family: 'Dancing Script', 'Brush Script MT', 'Segoe Script', cursive;
-    font-size: clamp(2.85rem, 12.2vw, 4.1rem);
-    font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: 0.015em;
-    color: #7a0e29;
-    -webkit-text-stroke: 0.7px #7a0e29;
-    text-shadow: 0 2px 10px rgba(122, 14, 41, 0.14);
+.we-splash-wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.26em;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: clamp(2.1rem, 9.2vw, 3.1rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
     white-space: nowrap;
-    padding-right: 6px;
-    border-right: 3px solid #96163a;
-    clip-path: inset(0 100% 0 0);
-    animation:
-        weSplashTypeReveal 1.65s steps(24, end) 0.2s forwards,
-        weSplashCursorBlink 0.65s step-end 3,
-        weSplashHideCursor 0.15s linear 1.95s forwards;
 }
 
-@keyframes weSplashLogoPop {
-    from {
+.we-splash-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding: 2px 1px;
+}
+
+.we-splash-word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(108%);
+    will-change: transform, opacity;
+}
+
+.we-splash-word-1 {
+    font-weight: 800;
+    color: #7a0e29;
+    animation: weSplashWordRise 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+}
+
+.we-splash-word-2 {
+    font-weight: 700;
+    color: #18181b;
+    animation: weSplashWordRise 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
+}
+
+.we-splash-accent-bar {
+    width: clamp(110px, 34vw, 160px);
+    height: 3px;
+    margin-top: 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(122, 14, 41, 0.15) 0%, #7a0e29 50%, rgba(122, 14, 41, 0.15) 100%);
+    transform: scaleX(0);
+    transform-origin: center;
+    opacity: 0;
+    animation: weSplashBarExpand 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.56s forwards;
+    will-change: transform, opacity;
+}
+
+.we-splash-tagline {
+    margin-top: 14px;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: clamp(0.68rem, 2.8vw, 0.78rem);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.34em;
+    color: #64748b;
+    opacity: 0;
+    transform: translateY(6px);
+    animation: weSplashTaglineFade 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.78s forwards;
+    will-change: transform, opacity;
+}
+
+@keyframes weSplashWordRise {
+    0% {
         opacity: 0;
-        transform: scale(0.9);
+        transform: translateY(108%);
     }
-    to {
+    100% {
         opacity: 1;
-        transform: scale(1);
+        transform: translateY(0);
     }
 }
 
-@keyframes weSplashTypeReveal {
-    from {
-        clip-path: inset(0 100% 0 0);
+@keyframes weSplashBarExpand {
+    0% {
+        opacity: 0;
+        transform: scaleX(0);
     }
-    to {
-        clip-path: inset(0 0 0 0);
-    }
-}
-
-@keyframes weSplashCursorBlink {
-    0%, 100% {
-        border-right-color: #96163a;
-    }
-    50% {
-        border-right-color: transparent;
+    100% {
+        opacity: 1;
+        transform: scaleX(1);
     }
 }
 
-@keyframes weSplashHideCursor {
-    to {
-        border-right-color: transparent;
+@keyframes weSplashTaglineFade {
+    0% {
+        opacity: 0;
+        transform: translateY(6px);
+        letter-spacing: 0.22em;
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+        letter-spacing: 0.34em;
     }
 }
 

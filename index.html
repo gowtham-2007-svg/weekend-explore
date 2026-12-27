@@ -118,12 +118,8 @@
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
     </noscript>
 
-    <!-- Bold cursive font for mobile app launch typing splash -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap"
-        media="print" onload="this.media='all'">
-
     <!-- ── Own Stylesheets (versioned = long-cache safe) ── -->
-    <link rel="stylesheet" href="styles.css?v=152">
+    <link rel="stylesheet" href="styles.css?v=153">
     <link rel="stylesheet" href="ai-agent.css?v=38">
     <link rel="stylesheet" href="onboarding.css?v=19">
     <link rel="stylesheet" href="reviews.css?v=23">
@@ -191,10 +187,15 @@
 </head>
 
 <body class="is-home-view">
-    <!-- Mobile App Launch Splash: Bold Cursive "Weekend Explore" Typing Animation Only -->
+    <!-- Mobile App Launch Splash: Clean Official Brand Reveal -->
     <div id="we-launch-splash" class="we-launch-splash" aria-hidden="true" style="display:none;">
-        <div class="we-splash-typing-wrap">
-            <span class="we-splash-typing-text">Weekend Explore</span>
+        <div class="we-splash-inner">
+            <div class="we-splash-wordmark">
+                <span class="we-splash-mask"><span class="we-splash-word we-splash-word-1">Weekend</span></span>
+                <span class="we-splash-mask"><span class="we-splash-word we-splash-word-2">Explore</span></span>
+            </div>
+            <div class="we-splash-accent-bar"></div>
+            <div class="we-splash-tagline">Discover &middot; Plan &middot; Go</div>
         </div>
     </div>
     <script>
@@ -217,7 +218,7 @@
                 setTimeout(function () {
                     if (splash && splash.parentNode) splash.remove();
                 }, 480);
-            }, 2350);
+            }, 2150);
         })();
     </script>
 
@@ -587,7 +588,7 @@
 
     <!-- Core app scripts - execute in dependency order -->
     <script defer src="reviews.js?v=21"></script>
-    <script defer src="scripts.js?v=1094"></script>
+    <script defer src="scripts.js?v=1095"></script>
     <script defer src="shortcut.js?v=3"></script>
     <script defer src="profile.js?v=1134"></script>
     <script defer src="ai-agent.js?v=40"></script>

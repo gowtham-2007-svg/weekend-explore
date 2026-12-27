@@ -409,7 +409,7 @@ const mangaloreCategoryData = {
             },
             { 
                 name: 'Polali Rajarajeshwari Temple', 
-                image: 'https://tempotravellermangalore.in/uploads/image/tour-packages/pilgrimage-places-in-mangalore/polali-rajarajeshwari-temple.jpg', 
+                image: 'assets/places/polali_rajarajeshwari_temple.jpg', 
                 description: 'Famous for its wooden idols and the historic Polali Chendu festival.',
                 openHours: '6:00 AM – 12:30 PM, 4:00 PM – 8:00 PM',
                 bestTime: 'Polali Chendu Festival (March/April)',
@@ -562,7 +562,7 @@ const mangaloreCategoryData = {
             },
             { 
                 name: 'Karinchieshwara Trek', 
-                image: 'assets/places/karinjeshwara_temple.jpg,f_auto,fl_progressive.strip_profile,g_center,h_518,q_auto,w_660/v1705557186/bbj/m1wifaroojflvk5woe3g.jpg', 
+                image: 'assets/places/karinjeshwara_temple.jpg', 
                 description: 'A steep trek blending nature and spirituality, ending at an ancient cliffside temple.',
                 rating: '4.6',
                 bestTime: '6:00 AM – 9:00 AM',
@@ -649,7 +649,7 @@ const mangaloreCategoryData = {
             },
             { 
                 name: 'Milagres Church', 
-                image: 'https://www.shatravelsmts.com/uploads/image/tour-packages/11-best-places-to-visit-in-mangalore/milagres-church.jpg', 
+                image: 'assets/places/milagres_church.jpg', 
                 description: 'A historic Roman Catholic church in the heart of Mangalore with rich heritage.',
                 openHours: '6:00 AM – 7:30 PM',
                 bestTime: 'Sunday Morning Mass',
@@ -1133,12 +1133,9 @@ const mangaloreCategoryData = {
             },
             {
                 name: 'SMAAASH (Fiza Mall)',
-                image: 'assets/places/karinjeshwara_temple.jpg,f_auto,fl_progressive.strip_profile,g_center,h_518,q_auto,w_660/v1700563337/bbj/an2lalqnlzjqw9smjyub.jpg',
+                image: 'assets/places/smaaash_fiza_mall.jpg',
                 images: [
-                    'assets/places/karinjeshwara_temple.jpg,f_auto,fl_progressive.strip_profile,g_center,h_518,q_auto,w_660/v1700563337/bbj/an2lalqnlzjqw9smjyub.jpg',
-                    'https://media.insider.in/image/upload/w_800/v1755668919/vbytwhehwcnpdabe7v8x.jpg',
-                    'https://media.insider.in/image/upload/c_crop,g_custom/v1772022726/gghpjfnzfdarqec5dagq.png',
-                    'https://media.insider.in/image/upload/w_800/v1762517379/fyzmqlfcbd5j13htztg6.jpg'
+                    'assets/places/smaaash_fiza_mall.jpg'
                 ],
                 description: 'The ultimate family entertainment center offering immersive VR games, bowling, arcade machines, cricket simulators, and interactive dance games.',
                 openHours: '11:00 AM – 10:00 PM',
